@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>セキュリティ試験 学習ポータル | Sec Exam</title>
+  <meta name="description" content="PEN-103 / PEN-200 対策のTCP/IP問題集・Bash問題集・サブネット暗算トレーニング・コマンド早見表のポータル。">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f5ef;
+      --paper: #fffefa;
+      --ink: #182e32;
+      --muted: #516568;
+      --line: #d5ddda;
+      --navy: #17373b;
+      --accent: #aa3f21;
+      --peach: #faece1;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.65 var(--sans); }
+    a { color: inherit; }
+    .wrap { width: min(1000px, calc(100% - 48px)); margin-inline: auto; }
+    .mast { background: var(--navy); color: #fff; }
+    .mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 12px; font: 700 17px/1 var(--mono); letter-spacing: .08em; }
+    .logo { display: grid; grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; transform: rotate(-1deg); }
+    .logo i { border-radius: 1px; background: #d9ebe2; }
+    .logo i:nth-child(2) { background: #ff966b; }
+    .mast small { font: 500 12px/1.3 var(--mono); color: #d0e0db; letter-spacing: .06em; }
+
+    main { padding: clamp(32px, 6vw, 64px) 0 56px; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.3; letter-spacing: -.045em; }
+    .lead { margin: 12px 0 0; color: var(--muted); font-size: .95rem; max-width: 46em; }
+
+    .cards { display: grid; gap: 16px; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; list-style: none; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .card a.hit {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 18px;
+      padding: clamp(18px, 2.4vw, 26px); text-decoration: none; border-radius: 12px;
+    }
+    .card a.hit:hover { background: #f7f8f3; }
+    .card a.hit:focus-visible { outline: 3px solid #c4642f; outline-offset: 3px; }
+    .glyph {
+      width: 44px; height: 44px; border-radius: 9px; display: grid; place-items: center;
+      background: var(--peach); border: 1px solid #edcdbb; color: #8e361d;
+      font: 600 19px/1 var(--mono);
+    }
+    .card h2 { margin: 2px 0 0; font-size: 1.12rem; letter-spacing: -.02em; }
+    .card h2 .arrow { color: var(--accent); margin-left: .4em; font-weight: 400; }
+    .card p { margin: 8px 0 0; color: var(--muted); font-size: .92rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .meta li {
+      font: 600 11.5px/1 var(--mono); letter-spacing: .04em; color: #3f5457;
+      background: #eef1ea; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px;
+    }
+
+    .note { margin: clamp(30px, 4vw, 44px) 0 0; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+    .note p { margin: 0; }
+
+    @media (max-width: 480px) {
+      .card a.hit { grid-template-columns: 1fr; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mast">
+    <div class="wrap">
+      <span class="brand">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        SEC EXAM
+      </span>
+      <small>PEN-103 / PEN-200</small>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header>
+      <h1>セキュリティ試験 学習ポータル</h1>
+      <p class="lead">PEN-103 / PEN-200 の対策用に作った4つの教材です。問題を解く → つまずいた計算を鍛える → コマンドを確認する、の順に使うと流れが作りやすいです。</p>
+    </header>
+
+    <ul class="cards">
+      <li class="card">
+        <a class="hit" href="tcpip_quiz.html">
+          <span class="glyph" aria-hidden="true">?</span>
+          <div>
+            <h2>TCP/IP 問題集<span class="arrow" aria-hidden="true">→</span></h2>
+            <p>OSIモデルからActive Directory、パケット解析まで。カテゴリ・コース・難易度を選んで出題でき、解答ごとに前提・解き方・誤答の理由まで解説します。</p>
+            <ul class="meta">
+              <li>全420問</li>
+              <li>21分野</li>
+              <li>単一選択・複数選択・記述</li>
+            </ul>
+          </div>
+        </a>
+      </li>
+
+      <li class="card">
+        <a class="hit" href="bash-exam.html">
+          <span class="glyph" aria-hidden="true">&gt;_</span>
+          <div>
+            <h2>Bash 完全問題集<span class="arrow" aria-hidden="true">&rarr;</span></h2>
+            <p>シェルの基本から grep・正規表現、awk/sed、権限調査、ループと関数、ファイル転送、スクリプト作成まで。章ごとに重要度つきで進められます。</p>
+            <ul class="meta">
+              <li>全120問</li>
+              <li>12章</li>
+              <li>PEN-200 / OSCP+</li>
+            </ul>
+          </div>
+        </a>
+      </li>
+
+      <li class="card">
+        <a class="hit" href="subnet-trainer.html">
+          <span class="glyph" aria-hidden="true">/</span>
+          <div>
+            <h2>サブネット暗算トレーニング<span class="arrow" aria-hidden="true">→</span></h2>
+            <p>1セット10問の計算ドリル。2の累乗、サブネットマスク、アドレス数・範囲、サブネット分割を暗算で解く練習です。早見表つき。</p>
+            <ul class="meta">
+              <li>6モード</li>
+              <li>1セット10問</li>
+              <li>手順つき解説</li>
+            </ul>
+          </div>
+        </a>
+      </li>
+
+      <li class="card">
+        <a class="hit" href="pen200-tcpip-command-reference.html">
+          <span class="glyph" aria-hidden="true">$</span>
+          <div>
+            <h2>TCP/IP コマンド早見表<span class="arrow" aria-hidden="true">→</span></h2>
+            <p>PEN-200で使うコマンドを用途別に整理。アドレス確認、ルーティング、待受ポート、DNS・HTTP、パケットキャプチャ、Wireshark表示フィルターまで。確認テストつき。</p>
+            <ul class="meta">
+              <li>35項目</li>
+              <li>Kali / Windows</li>
+              <li>確認テスト58問</li>
+            </ul>
+          </div>
+        </a>
+      </li>
+    </ul>
+
+    <div class="note">
+      <p>学習記録はブラウザー内にのみ保存されます。各ページは単体のHTMLファイルなので、オフラインでも開けます。</p>
+    </div>
+  </main>
+</body>
+</html>

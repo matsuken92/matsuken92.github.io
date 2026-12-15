@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>サブネット暗算トレーニング | Subnet Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f5ef;
+      --paper: #fffefa;
+      --ink: #182e32;
+      --muted: #516568;
+      --line: #d5ddda;
+      --navy: #17373b;
+      --accent: #aa3f21;
+      --peach: #faece1;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.65 var(--sans); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button, input { border-radius: 6px; }
+    button:focus-visible, input:focus-visible, [tabindex="-1"]:focus-visible { outline: 3px solid #c4642f; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1100px, calc(100% - 64px)); margin-inline: auto; }
+    .mast { background: var(--navy); color: #fff; }
+    .mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 12px; font: 700 17px/1 var(--mono); letter-spacing: .08em; }
+    .logo { display: grid; grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; transform: rotate(-1deg); }
+    .logo i { border-radius: 1px; background: #d9ebe2; }
+    .logo i:nth-child(2) { background: #ff966b; }
+    .mast small { font: 500 12px/1.3 var(--mono); color: #d0e0db; letter-spacing: .06em; }
+    main { padding: clamp(28px, 5vw, 59px) 0 48px; }
+    .heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.65rem); line-height: 1.3; letter-spacing: -.055em; }
+    .heading p { margin: 8px 0 0; color: var(--muted); font-size: .93rem; }
+    .quiet, .primary { border: 1px solid var(--line); min-height: 44px; padding: 9px 16px; font-weight: 650; }
+    .quiet { background: var(--paper); }
+    .quiet:hover { background: #e9eeea; border-color: #a6b5b0; }
+    .reference-btn { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font-size: .9rem; }
+    .book-icon { display: inline-block; width: 17px; height: 14px; border: 1.5px solid currentColor; border-radius: 2px; background: linear-gradient(90deg, transparent 45%, currentColor 45% 53%, transparent 53%); }
+    .layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    nav { padding: 20px 12px 12px; }
+    nav h2 { font-size: .84rem; color: var(--muted); margin: 0 10px 13px; }
+    .modes { display: grid; gap: 4px; }
+    .mode { display: flex; align-items: center; gap: 11px; text-align: left; background: transparent; border: 1px solid transparent; min-height: 46px; padding: 7px 10px; font-weight: 600; font-size: .94rem; }
+    .mode:hover { background: #f1f3ed; }
+    .mode[aria-pressed="true"] { color: #8e361d; background: var(--peach); border-color: #edcdbb; }
+    .mode span { width: 29px; flex-shrink: 0; height: 26px; display: grid; place-items: center; font: 600 15px/1 var(--mono); }
+    .mode:first-child { margin-bottom: 7px; }
+    .quiz { padding: clamp(16px, 3vw, 32px); min-width: 0; }
+    .q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topic-name { display: flex; align-items: center; gap: 9px; margin: 0; font-weight: 700; }
+    .topic-name::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: #be5833; }
+    .counter { font-size: .8rem; color: var(--muted); }
+    .counter b { font: 700 1.05rem/1 var(--mono); color: var(--ink); }
+    .steps { display: flex; gap: 4px; margin: 12px 0 23px; }
+    .steps i { height: 5px; flex: 1; border-radius: 2px; background: #e3e8e3; }
+    .steps .current { background: #ce7448; }
+    .steps .ok { background: #387a69; }
+    .steps .miss { background: #9c563c; }
+    .stimulus {
+      position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+      min-height: clamp(108px, 12vw, 144px); padding: 25px clamp(18px, 3.4vw, 38px);
+      color: #fcfcf2; background-color: var(--navy); border-radius: 8px;
+    }
+    .stimulus::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image: linear-gradient(90deg, #17373bf0, transparent), linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+      background-size: 100% 100%, 18px 18px, 18px 18px;
+    }
+    .stimulus::after { content: ""; position: absolute; right: 14px; top: 14px; width: 11px; height: 11px; border-block-start: 2px solid #de8a5d; border-inline-end: 2px solid #de8a5d; }
+    #detail { font: 600 clamp(1.6rem, 3.8vw, 3.15rem)/1.25 var(--mono), var(--sans); overflow-wrap: anywhere; letter-spacing: -.045em; }
+    #detail.long { font-size: clamp(1.35rem, 3vw, 2.3rem); }
+    #prompt { font-size: clamp(1.1rem, 2vw, 1.44rem); line-height: 1.6; margin: 23px 0 17px; }
+    label { display: block; font-size: .85rem; font-weight: 700; color: var(--muted); margin: 0 0 6px; }
+    .fields, .result-actions { display: flex; gap: 9px; }
+    input { min-width: 0; width: 100%; border: 1px solid #9fb0ac; padding: 9px 13px; font: 1.06rem/1.5 var(--mono), var(--sans); background: #fff; }
+    input::placeholder { color: #687877; font: .92rem var(--sans); }
+    input[readonly] { background: #eff2ee; }
+    .primary { background: var(--accent); color: white; border-color: var(--accent); white-space: nowrap; }
+    .primary:hover { background: #893319; }
+    .hint { margin-top: 12px; padding: 7px 0; background: none; border: 0; color: var(--muted); font-size: .87rem; font-weight: 650; }
+    .hint:hover { color: var(--accent); }
+    .hint::before { content: "+"; margin-right: .6em; font: 700 1rem var(--mono); }
+    .hint[aria-expanded="true"]::before { content: "−"; }
+    #hint-text { border-left: 2px solid #a6bcb3; margin: 4px 0 0; padding: 2px 12px; color: var(--muted); font-size: .9rem; }
+    .error { color: #973f24; font-size: .9rem; margin: 6px 0 0; }
+    .feedback { padding: 13px 16px; margin: 18px 0 12px; background: #e6f2e9; border-left: 3px solid #49856f; border-radius: 4px; }
+    .feedback[data-ok="false"] { background: #f9ede6; border-color: #ab5434; }
+    .feedback p { margin: 4px 0 0; font-size: .94rem; overflow-wrap: anywhere; }
+    #next { display: block; margin: 12px 0 0 auto; }
+    .result h2 { margin: 0 0 12px; font-size: 1.4rem; }
+    .score { color: var(--navy); margin: 0 0 15px; font-weight: 650; }
+    .score b { font: 650 2.6rem var(--mono); margin-right: 6px; }
+    .result-actions { flex-wrap: wrap; margin-top: 19px; }
+    ::backdrop { background: rgb(12 28 28 / .55); }
+    dialog { color: var(--ink); background: var(--paper); padding: 0; border: 1px solid var(--line); border-radius: 12px; width: min(610px, calc(100% - 24px)); max-height: 86vh; }
+    .dialog-header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: var(--paper); border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin: 0; font-size: 1.2rem; }
+    .dialog-header button { display: grid; place-items: center; width: 38px; height: 38px; background: transparent; border: 1px solid var(--line); font-size: 1.4rem; line-height: 1; }
+    .ref-content { padding: 0 20px 20px; font-size: .9rem; }
+    .ref-content h3 { font-size: 1.04rem; margin: 22px 0 10px; }
+    .ref-content p { margin: 8px 0; }
+    .ref-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { font-size: .78rem; color: var(--muted); }
+    .powers { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 5px; }
+    .powers span { padding: 7px; border: 1px solid var(--line); border-radius: 4px; display: grid; }
+    .powers small { color: var(--muted); }
+    .powers b { font: 700 1rem/1.5 var(--mono); }
+    noscript p { padding: 14px; background: var(--peach); }
+    @media(max-width: 760px) {
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      nav { padding: 12px; }
+      nav h2 { margin: 0 0 6px 4px; }
+      .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .mode { min-height: 40px; gap: 5px; }
+      .mode:first-child { margin: 0; }
+    }
+    @media(max-width: 540px) {
+      .wrap { width: calc(100% - 28px); }
+      .mast .wrap { min-height: 49px; }
+      .heading { align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+      .heading p { margin-top: 4px; font-size: .85rem; }
+      .reference-btn { min-height: 36px; padding: 4px 11px; font-size: .8rem; }
+      .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mode { padding: 4px 6px; font-size: .85rem; }
+      .steps { margin-bottom: 15px; }
+      .fields .primary { padding: 8px 11px; }
+      #prompt { margin: 17px 0 12px; }
+      .mast small { font-size: .69rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast"><div class="wrap">
+    <div class="brand" lang="en"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SUBNET LAB</div>
+    <small>PEN-200 / IPv4</small>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>サブネット暗算トレーニング</h1><p>1セット10問。答えを入力して、計算の手順を確かめましょう。</p></div>
+      <button class="quiet reference-btn" id="reference-open" type="button"><span class="book-icon" aria-hidden="true"></span>早見表</button>
+    </div>
+    <noscript><p>出題と採点には、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+    <div class="layout">
+      <nav class="panel" aria-label="練習メニュー">
+        <h2>練習メニュー</h2>
+        <div class="modes" id="modes">
+          <button type="button" class="mode" data-mode="mix" aria-pressed="true"><span aria-hidden="true">⁙</span>ミックス演習</button>
+          <button type="button" class="mode" data-mode="power" aria-pressed="false"><span aria-hidden="true">2ⁿ</span>2の累乗</button>
+          <button type="button" class="mode" data-mode="halving" aria-pressed="false"><span aria-hidden="true">½</span>/24からの半分ルール</button>
+          <button type="button" class="mode" data-mode="mask" aria-pressed="false"><span aria-hidden="true">/</span>サブネットマスク</button>
+          <button type="button" class="mode" data-mode="hosts" aria-pressed="false"><span aria-hidden="true">#</span>アドレス数</button>
+          <button type="button" class="mode" data-mode="range" aria-pressed="false"><span aria-hidden="true">↔</span>アドレス範囲</button>
+          <button type="button" class="mode" data-mode="split" aria-pressed="false"><span aria-hidden="true">⑂</span>サブネット分割</button>
+        </div>
+      </nav>
+      <section class="panel quiz" aria-label="演習">
+        <div class="q-head"><p class="topic-name" id="topic-name"></p><span class="counter" id="counter"></span></div>
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <div id="question-view">
+          <div class="stimulus"><span id="detail"></span></div>
+          <h2 id="prompt" tabindex="-1"></h2>
+          <form id="answer-form" novalidate>
+            <label for="answer">あなたの答え</label>
+            <div class="fields">
+              <input id="answer" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" aria-describedby="detail prompt">
+              <button type="submit" class="primary" id="grade">答え合わせ</button>
+            </div>
+            <p id="error" class="error" role="alert" hidden>答えを入力してください。</p>
+          </form>
+          <button type="button" id="hint" class="hint" aria-expanded="false" aria-controls="hint-text">ヒントを見る</button>
+          <p id="hint-text" hidden></p>
+          <div id="feedback" class="feedback" hidden><strong id="verdict"></strong><p id="explanation"></p></div>
+          <button type="button" class="primary" id="next" aria-describedby="verdict explanation" hidden>次の問題へ →</button>
+        </div>
+        <div id="result" class="result" hidden>
+          <h2 id="result-title" tabindex="-1">今回の結果</h2>
+          <p class="score" id="score"></p>
+          <p id="result-note"></p>
+          <div class="result-actions">
+            <button class="primary" id="review" type="button">間違えた問題を復習</button>
+            <button class="quiet" id="restart" type="button">新しい10問を解く</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="reference" aria-labelledby="ref-title">
+    <div class="dialog-header"><h2 id="ref-title">暗算の早見表</h2><button type="button" id="reference-close" aria-label="早見表を閉じる">×</button></div>
+    <div class="ref-content">
+      <h3>2の累乗</h3>
+      <div class="powers">
+        <span><small>2<sup>0</sup></small><b>1</b></span>
+        <span><small>2<sup>1</sup></small><b>2</b></span>
+        <span><small>2<sup>2</sup></small><b>4</b></span>
+        <span><small>2<sup>3</sup></small><b>8</b></span>
+        <span><small>2<sup>4</sup></small><b>16</b></span>
+        <span><small>2<sup>5</sup></small><b>32</b></span>
+        <span><small>2<sup>6</sup></small><b>64</b></span>
+        <span><small>2<sup>7</sup></small><b>128</b></span>
+        <span><small>2<sup>8</sup></small><b>256</b></span>
+        <span><small>2<sup>9</sup></small><b>512</b></span>
+        <span><small>2<sup>10</sup></small><b>1,024</b></span>
+        <span><small>2<sup>12</sup></small><b>4,096</b></span>
+        <span><small>2<sup>16</sup></small><b>65,536</b></span>
+      </div>
+      <h3>/24からの半分ルール</h3>
+      <p>/24 は末尾が 0〜255 の256個で1区画です。プレフィックス長が1増えるたびに、1区画の幅は半分になります。刻み幅にはネットワークアドレスとブロードキャストアドレスも含みます。</p>
+      <div class="ref-scroll">
+        <table>
+          <thead><tr><th scope="col">CIDR</th><th scope="col">刻み幅</th><th scope="col">各区画の開始値（第4オクテット）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">/24</th><td>256</td><td>0（1区画）</td></tr>
+            <tr><th scope="row">/25</th><td>128</td><td>0, 128</td></tr>
+            <tr><th scope="row">/26</th><td>64</td><td>0, 64, 128, 192</td></tr>
+            <tr><th scope="row">/27</th><td>32</td><td>0, 32, 64, 96, …, 224</td></tr>
+            <tr><th scope="row">/28</th><td>16</td><td>0, 16, 32, 48, …, 240</td></tr>
+            <tr><th scope="row">/29</th><td>8</td><td>0, 8, 16, 24, …, 248</td></tr>
+            <tr><th scope="row">/30</th><td>4</td><td>0, 4, 8, 12, …, 252</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>たとえば 192.168.200.32/27 は32個刻みです。次の区画は .64 から始まるので、この区画全体は .32〜.63、ホストに使える範囲は .33〜.62 です。</p>
+      <h3>CIDRとホスト数</h3>
+      <div class="ref-scroll">
+        <table>
+          <thead><tr><th scope="col">CIDR</th><th scope="col">サブネットマスク</th><th scope="col">総アドレス数</th><th scope="col">利用可能数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">/16</th><td>255.255.0.0</td><td>65,536</td><td>65,534</td></tr>
+            <tr><th scope="row">/20</th><td>255.255.240.0</td><td>4,096</td><td>4,094</td></tr>
+            <tr><th scope="row">/22</th><td>255.255.252.0</td><td>1,024</td><td>1,022</td></tr>
+            <tr><th scope="row">/23</th><td>255.255.254.0</td><td>512</td><td>510</td></tr>
+            <tr><th scope="row">/24</th><td>255.255.255.0</td><td>256</td><td>254</td></tr>
+            <tr><th scope="row">/25</th><td>255.255.255.128</td><td>128</td><td>126</td></tr>
+            <tr><th scope="row">/26</th><td>255.255.255.192</td><td>64</td><td>62</td></tr>
+            <tr><th scope="row">/27</th><td>255.255.255.224</td><td>32</td><td>30</td></tr>
+            <tr><th scope="row">/28</th><td>255.255.255.240</td><td>16</td><td>14</td></tr>
+            <tr><th scope="row">/29</th><td>255.255.255.248</td><td>8</td><td>6</td></tr>
+            <tr><th scope="row">/30</th><td>255.255.255.252</td><td>4</td><td>2</td></tr>
+            <tr><th scope="row">/31</th><td>255.255.255.254</td><td>2</td><td>2（P2P）</td></tr>
+            <tr><th scope="row">/32</th><td>255.255.255.255</td><td>1</td><td>1（単一）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>通常のIPv4サブネットの利用可能数は 2<sup>32−プレフィックス長</sup> − 2。/31 のポイントツーポイントリンクでは両端の2アドレスを使え、/32 は単一アドレスを表します。</p>
+      <h3>サブネットの分割と範囲</h3>
+      <p>分割数は 2<sup>新しいプレフィックス長−元のプレフィックス長</sup>。/24 を /26 に分けると 2<sup>2</sup> ＝ 4 個です。</p>
+      <p>最初に 255 以外の値が現れるオクテットで、256 からマスク値を引くと境界の間隔が出ます。/26 なら 256 − 192 ＝ 64。末尾が 70 なら範囲は 64〜127、使えるのは 65〜126 です。</p>
+    </div>
+  </dialog>
+  <script>
+    const SubnetQuiz = (() => {
+      const topics = ["power", "mask", "hosts", "range", "split", "halving"];
+      const numberInput = "数値を入力";
+      const ipInput = "IPv4アドレスを入力";
+      const prefixInput = "/ の後の数値を入力";
+      const format = value => value.toLocaleString("ja-JP");
+      const integer = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+      function shuffle(items) {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = integer(0, i);
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function question(topic, prompt, detail, value, placeholder, hint, explanation) {
+        return {topic, prompt, detail, value: String(value), placeholder, hint, explanation};
+      }
+
+      function maskOctets(prefix) {
+        return [0, 8, 16, 24].map(start => {
+          const bits = Math.max(0, Math.min(8, prefix - start));
+          return 256 - 2 ** (8 - bits);
+        });
+      }
+
+      function bitExplanation(prefix) {
+        return maskOctets(prefix).map(octet => octet.toString(2).padStart(8, "0")).join(".");
+      }
+
+      function powerBank() {
+        const superscripts = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16].flatMap(n => {
+          const value = 2 ** n;
+          const power = "2" + [...String(n)].map(d => superscripts[Number(d)]).join("");
+          const explanation = n === 0 ? "0乗は1なので、2⁰ = 1 です。"
+            : n === 1 ? "1乗はその数自身なので、2¹ = 2 です。"
+            : `2の${n - 1}乗は ${format(value / 2)}。もう1回2倍すると ${format(value / 2)} × 2 = ${format(value)} です。`;
+          return [
+            question("power", "この累乗の値はいくつですか？", power, value, numberInput,
+              "2の0乗を1として、指数が1増えるごとに値を2倍します。", explanation),
+            question("power", "この数は2の何乗ですか？", format(value), n, numberInput,
+              "1になるまで2で割ります。割った回数が指数です。", `${power} = ${format(value)} なので、指数は ${n} です。`)
+          ];
+        });
+      }
+
+      function halvingBank(count) {
+        const prefixes = shuffle([24, 25, 26, 27, 28, 29, 30]);
+        const firstSet = [];
+        const extras = [];
+        const sequences = [];
+        const starts = [];
+        const ends = [];
+        const rule = "/24 は256個。プレフィックス長が1増えるたびに、区画の幅を半分にします。";
+        for (const [index, prefix] of prefixes.entries()) {
+          const width = 256 / 2 ** (prefix - 24);
+          const widths = Array.from({length: prefix - 23}, (_, i) => 256 / 2 ** i);
+          const working = prefix === 24 ? "/24 は末尾が0〜255の256個で1区画です。"
+            : `/24 から /${prefix} まで${prefix - 24}回半分にすると、${widths.join(" → ")}。幅は${width}個です。`;
+          const forward = question("halving", "この区画は何個刻みですか？", `/${prefix}`, width, numberInput, rule, working);
+          const reverse = question("halving", "この刻み幅に対応するプレフィックス長はいくつですか？",
+            `${width}個刻み`, `/${prefix}`, prefixInput, rule, working);
+          firstSet.push(index % 2 === 0 ? forward : reverse);
+          extras.push(index % 2 === 0 ? reverse : forward);
+
+          if (prefix > 24) {
+            const blocks = 256 / width;
+            const length = Math.min(4, blocks);
+            const offset = integer(0, blocks - length);
+            const series = Array.from({length}, (_, i) => (offset + i) * width);
+            const missing = integer(1, length - 1);
+            const shown = series.map((value, i) => i === missing ? "□" : value);
+            sequences.push(question("halving", "区画の開始値を順に並べました。□に入る第4オクテットの値は？",
+              `/${prefix}　${shown.join(", ")}`, series[missing], numberInput,
+              rule + " 開始値は0から刻み幅ずつ増えます。",
+              `${working} 直前の開始値に幅を足すと ${series[missing - 1]} + ${width} = ${series[missing]} です。`));
+          }
+
+          const block = integer(0, 256 / width - 1);
+          const start = block * width;
+          const host = start + integer(1, width - 2);
+          const base = "192.168.200.";
+          starts.push(question("halving", "このIPを含む区画の先頭アドレスを答えてください。",
+            `${base}${host}/${prefix}`, base + start, ipInput,
+            rule + " IPの末尾以下で、刻み幅の倍数のうち最大のものを探します。",
+            `${working} 末尾が ${host} なら ${start}〜${start + width - 1} の区画に入るので、先頭は ${base}${start} です。`));
+          const network = prefix === 27 ? 32 : start;
+          const last = network + width - 1;
+          ends.push(question("halving", "この区画の末尾アドレス（ブロードキャスト）を答えてください。",
+            `${base}${network}/${prefix}`, base + last, ipInput, rule + " 末尾は「先頭＋刻み幅−1」です。",
+            `${working} 先頭を1個目に数えるので、${network} + ${width} − 1 = ${last}。末尾は ${base}${last} です。`));
+        }
+        // Include each prefix and all three boundary exercises in a ten-question set.
+        for (const group of [sequences, starts, ends]) {
+          const [selected, ...remaining] = shuffle(group);
+          firstSet.push(selected);
+          extras.push(...remaining);
+        }
+        return [...shuffle(firstSet), ...shuffle(extras)].slice(0, count);
+      }
+
+      function maskBank() {
+        return Array.from({length: 17}, (_, i) => 16 + i).flatMap(prefix => {
+          const mask = maskOctets(prefix).join(".");
+          const explanation = `/${prefix} は先頭から${prefix}ビットが1です。2進表記は ${bitExplanation(prefix)} で、10進表記は ${mask} です。`;
+          return [
+            question("mask", "サブネットマスクをドット区切りで答えてください。", `/${prefix}`, mask, ipInput,
+              "先頭からプレフィックス長の分だけ1を並べ、8ビットずつ10進数に変換します。", explanation),
+            question("mask", "このマスクのプレフィックス長はいくつですか？", mask, `/${prefix}`, prefixInput,
+              "各オクテットを2進数に直し、左から連続する1の数を合計します。", explanation)
+          ];
+        });
+      }
+
+      function hostsBank() {
+        const bank = [];
+        for (const prefix of [16, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]) {
+          const bits = 32 - prefix;
+          const total = 2 ** bits;
+          const calc = `ホスト部は 32 − ${prefix} = ${bits} ビット。アドレスの総数は2の${bits}乗で ${format(total)} 個です。`;
+          bank.push(question("hosts", "アドレスは全部でいくつありますか？", `/${prefix}`, total, numberInput,
+            "IPv4は32ビットです。ホスト部のビット数を求め、その数を2の指数にします。", calc));
+          if (prefix <= 30) {
+            bank.push(question("hosts", "通常のLANでホストに割り当てられるアドレスは何個ですか？", `/${prefix}`,
+              total - 2, numberInput, "総数からネットワークアドレスとブロードキャストアドレスを1個ずつ引きます。",
+              `${calc} 両端を除くので ${format(total)} − 2 = ${format(total - 2)} 個です。`));
+          } else if (prefix === 31) {
+            bank.push(question("hosts", "ポイントツーポイント回線の両端に割り当てられるアドレスは何個ですか？",
+              "/31", 2, numberInput, "RFC 3021のポイントツーポイント回線では両端のアドレスが使えます。",
+              "ホスト部は1ビットで総数は2個です。RFC 3021では両方が回線の端点を示すため、2個とも使えます。"));
+          }
+        }
+        for (const required of [5, 8, 14, 30, 50, 62, 100, 200, 300, 600]) {
+          const bits = Math.ceil(Math.log2(required + 2));
+          const total = 2 ** bits;
+          bank.push(question("hosts", "全台を収容できる最小のサブネットのプレフィックス長はいくつですか？",
+            `通常のLAN・${required} 台`, `/${32 - bits}`, prefixInput,
+            "必要台数に2を足し、その数以上になる最小の2の累乗を探します。",
+            `${required} + 2 = ${required + 2} 個が必要です。${total / 2} 個では足りず、${format(total)} 個（ホスト部${bits}ビット）で収まるので /${32 - bits} です。`));
+        }
+        return bank;
+      }
+
+      function splitBank() {
+        const bank = [];
+        for (const original of [16, 20, 22, 23, 24, 25, 26, 27, 28, 29]) {
+          for (let added = 1; added <= Math.min(8, 30 - original); added++) {
+            const child = original + added;
+            const count = 2 ** added;
+            const hint = "プレフィックスを1ビット延ばすたびに、同じ大きさのサブネットが2倍に増えます。";
+            const explanation = `プレフィックス長の差は ${child} − ${original} = ${added} ビットです。/${original} を /${child} に分けると、2の${added}乗で ${count} 個のサブネットができます。`;
+            bank.push(question("split", "同じ大きさのサブネットがいくつできますか？",
+              `/${original} → /${child}`, count, numberInput, hint, explanation));
+            bank.push(question("split", "等分した後のプレフィックス長はいくつですか？",
+              `/${original} を ${count} 等分`, `/${child}`, prefixInput, hint, explanation));
+          }
+        }
+        return bank;
+      }
+
+      function dotted(number) {
+        return [24, 16, 8, 0].map(bits => Math.floor(number / 2 ** bits) % 256).join(".");
+      }
+
+      function rangeBank(size) {
+        const forms = [
+          ["ネットワークアドレスを答えてください。", "先頭"],
+          ["ブロードキャストアドレスを答えてください。", "末尾"],
+          ["割り当て可能な最初のホストアドレスを答えてください。", "先頭の次"],
+          ["割り当て可能な最後のホストアドレスを答えてください。", "末尾の前"]
+        ];
+        const bank = [];
+        const seen = new Set();
+        while (bank.length < size) {
+          const prefix = integer(20, 30);
+          const total = 2 ** (32 - prefix);
+          const start = 10 * 2 ** 24 + integer(0, 2 ** 24 / total - 1) * total;
+          const end = start + total - 1;
+          const address = start + integer(1, total - 2);
+          const detail = `${dotted(address)}/${prefix}`;
+          if (seen.has(detail)) continue;
+          seen.add(detail);
+          const form = bank.length % forms.length;
+          const value = dotted([start, end, start + 1, end - 1][form]);
+          const [prompt, position] = forms[form];
+          const octet = Math.floor(prefix / 8);
+          const mask = maskOctets(prefix)[octet];
+          const step = 256 - mask;
+          const octetValue = Number(dotted(address).split(".")[octet]);
+          const lower = Math.floor(octetValue / step) * step;
+          const explanation = `第${octet + 1}オクテットは 256 − ${mask} = ${step} 刻みです。${octetValue} は ${lower}〜${lower + step - 1} の区間に入ります。全範囲は ${dotted(start)}〜${dotted(end)} で、${position}のアドレスは ${value} です。`;
+          bank.push(question("range", prompt, detail, value, ipInput,
+            "マスクの最初の255でない値を256から引くと、そのオクテットでの境界の刻みが分かります。", explanation));
+        }
+        return bank;
+      }
+
+      function makeSession(topic = "mix", count = 10) {
+        if (!Number.isSafeInteger(count) || count < 1) throw new RangeError("問題数には正の整数を指定してください。");
+        if (topic !== "mix" && !topics.includes(topic)) throw new RangeError("未対応の分野です。");
+        const order = [];
+        while (order.length < count) {
+          const block = topic === "mix" ? shuffle(topics) : [topic];
+          if (block.length > 1 && block[0] === order[order.length - 1]) {
+            [block[0], block[1]] = [block[1], block[0]];
+          }
+          order.push(...block.slice(0, count - order.length));
+        }
+        const factories = {power: powerBank, mask: maskBank, hosts: hostsBank, range: rangeBank, split: splitBank, halving: halvingBank};
+        const pools = {};
+        for (const key of new Set(order)) {
+          const needed = order.filter(item => item === key).length;
+          const size = key === "range" ? Math.max(needed, 12) : needed;
+          pools[key] = shuffle(factories[key](size));
+          if (pools[key].length < needed) throw new RangeError("この分野の問題数を超えています。");
+        }
+        return order.map(key => pools[key].pop());
+      }
+
+      function check(item, input) {
+        const text = String(input ?? "").trim().replace(/[！-～]/g, char => String.fromCharCode(char.charCodeAt(0) - 0xfee0));
+        const expected = item.value;
+        if (expected.includes(".")) return text.replace(/\s*\.\s*/g, ".") === expected;
+        if (expected.startsWith("/")) return /^\/?\s*\d+$/.test(text) && Number(text.replace(/^\/\s*/, "")) === Number(expected.slice(1));
+        const numeric = /^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:[\s\u3000]\d{3})+)$/.test(text);
+        return numeric && Number(text.replace(/[,\s]/g, "")) === Number(expected);
+      }
+
+      return {makeSession, check};
+    })();
+  </script>
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      const modeButtons = [...document.querySelectorAll("[data-mode]")];
+      const labels = Object.fromEntries(modeButtons.map(button => [
+        button.dataset.mode, button.lastChild.textContent.trim()
+      ]));
+      const answer = byId("answer");
+      const next = byId("next");
+      const sessions = new Map();
+      let mode = "mix";
+
+      function start(questions, review = false) {
+        sessions.set(mode, {questions, review, index: 0, answers: [], draft: "", hint: false});
+      }
+
+      function renderSteps(session) {
+        const steps = session.questions.map((_, index) => {
+          const step = document.createElement("i");
+          if (session.answers[index]) {
+            step.className = session.answers[index].correct ? "ok" : "miss";
+          } else if (index === session.index) {
+            step.className = "current";
+          }
+          return step;
+        });
+        byId("steps").replaceChildren(...steps);
+      }
+
+      function missed(session) {
+        return session.questions.filter((_, index) => !session.answers[index].correct);
+      }
+
+      function render() {
+        const session = sessions.get(mode);
+        const {index, questions, answers, review} = session;
+        const count = questions.length;
+        const item = questions[index];
+        byId("question-view").hidden = !item;
+        byId("result").hidden = Boolean(item);
+        byId("error").hidden = true;
+        answer.removeAttribute("aria-invalid");
+        byId("topic-name").textContent = (review ? "復習 · " : "") + labels[item ? item.topic : mode];
+        const number = document.createElement("b");
+        number.textContent = String(item ? index + 1 : count);
+        byId("counter").replaceChildren(number, " / " + count + " 問");
+        renderSteps(session);
+        if (!item) {
+          const wrong = missed(session).length;
+          const score = document.createElement("b");
+          score.textContent = String(count - wrong);
+          byId("score").replaceChildren(score, " / " + count + " 問正解");
+          byId("result-note").textContent = wrong ? "間違えた" + wrong + "問をもう一度練習できます。" : "全問正解です。";
+          byId("review").hidden = !wrong;
+          return;
+        }
+
+        const record = answers[index];
+        byId("detail").textContent = item.detail;
+        byId("detail").classList.toggle("long", item.detail.length > 12);
+        byId("prompt").textContent = item.prompt;
+        answer.value = session.draft;
+        answer.placeholder = item.placeholder;
+        answer.inputMode = item.value.includes(".") ? "text" : "numeric";
+        answer.readOnly = Boolean(record);
+        byId("grade").hidden = Boolean(record);
+        byId("hint").hidden = Boolean(record);
+        byId("hint").setAttribute("aria-expanded", String(session.hint));
+        byId("hint").textContent = session.hint ? "ヒントを閉じる" : "ヒントを見る";
+        byId("hint-text").textContent = item.hint;
+        byId("hint-text").hidden = !session.hint || Boolean(record);
+        byId("feedback").hidden = !record;
+        next.hidden = !record;
+        if (record) {
+          byId("feedback").dataset.ok = String(record.correct);
+          byId("verdict").textContent = record.correct ? "正解！" : "不正解　正解は " + item.value;
+          byId("explanation").textContent = item.explanation;
+          next.textContent = index + 1 === count ? "結果を見る →" : "次の問題へ →";
+        }
+      }
+
+      function selectMode(selected) {
+        mode = selected;
+        if (!sessions.has(mode)) start(SubnetQuiz.makeSession(mode));
+        for (const button of modeButtons) {
+          button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+        }
+        render();
+      }
+
+      for (const button of modeButtons) {
+        button.addEventListener("click", () => selectMode(button.dataset.mode));
+      }
+      answer.addEventListener("input", () => {
+        sessions.get(mode).draft = answer.value;
+        answer.removeAttribute("aria-invalid");
+        byId("error").hidden = true;
+      });
+      byId("answer-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const session = sessions.get(mode);
+        if (session.answers[session.index] || session.index >= session.questions.length) return;
+        session.draft = answer.value;
+        if (!answer.value.trim()) {
+          byId("error").hidden = false;
+          answer.setAttribute("aria-invalid", "true");
+          answer.focus();
+          return;
+        }
+        session.answers.push({correct: SubnetQuiz.check(session.questions[session.index], answer.value)});
+        render();
+        next.focus();
+      });
+      byId("hint").addEventListener("click", () => {
+        const session = sessions.get(mode);
+        session.hint = !session.hint;
+        render();
+      });
+      next.addEventListener("click", () => {
+        const session = sessions.get(mode);
+        if (!session.answers[session.index]) return;
+        session.index += 1;
+        session.draft = "";
+        session.hint = false;
+        render();
+        if (session.index === session.questions.length) byId("result-title").focus();
+        else answer.focus();
+      });
+      byId("review").addEventListener("click", () => {
+        start(missed(sessions.get(mode)), true);
+        render();
+        answer.focus();
+      });
+      byId("restart").addEventListener("click", () => {
+        start(SubnetQuiz.makeSession(mode));
+        render();
+        answer.focus();
+      });
+      const reference = byId("reference");
+      byId("reference-open").addEventListener("click", () => reference.showModal());
+      byId("reference-close").addEventListener("click", () => reference.close());
+      selectMode(mode);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PEN-200 TCP/IP コマンド早見表</title>
+<style>
+:root{color-scheme:light;--ink:#142437;--mute:#435a70;--line:#d9e3ec;--blue:#174e78;--pale:#edf5fb;--page:#f4f7fa}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 system-ui,sans-serif}main{max-width:1040px;padding:28px clamp(15px,4vw,44px) 45px;margin:auto}header{background:#122e48;color:#fff;border-radius:18px;padding:26px clamp(18px,4vw,34px)}header p{margin:.35em 0 0;color:#e0edfa}.kicker{font-size:.83rem;font-weight:700;letter-spacing:.1em}h1{font-size:clamp(1.5rem,4.5vw,2.5rem);line-height:1.28;margin:.28em 0}h2{margin:0 0 12px;font-size:1.3rem;line-height:1.4}h2 small{display:inline-block;margin-left:.4em;font-size:.75rem;color:var(--mute);white-space:nowrap}nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}nav a{border:1px solid var(--line);border-radius:20px;background:#fff;padding:2px 10px;text-decoration:none}a{color:var(--blue)}a:hover,a:focus{text-decoration:underline}section,.walk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2.5vw,22px);margin:16px 0}.walk{background:var(--pale)}table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left}th,td{padding:8px 6px;overflow-wrap:anywhere;vertical-align:top;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:.87rem}th:first-child{width:40%}tr:last-child td{border-bottom:none}code{font: .9em/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;color:#103c62;background:#eff5fa;border-radius:4px;padding:.1em .24em;overflow-wrap:anywhere}.os{display:block;color:var(--mute);font-size:.72rem;font-weight:650}footer{margin-top:22px;font-size:.9rem;color:var(--mute)}ol{margin:4px 0 0;padding-left:1.55em}@media(max-width:480px){body{font-size:14px}th:first-child{width:43%}}@media print{body{background:white}main{padding:0}header{color:var(--ink);background:white;border:1px solid var(--line)}header p{color:var(--mute)}nav{display:none}tr{break-inside:avoid}}
+[hidden] { display: none !important; }
+#quiz h2 { margin-bottom: .35rem; }
+#quiz .intro { margin: 0 0 1rem; color: var(--mute); }
+#quiz button, #quiz select, #quiz textarea { font: inherit; color: inherit; }
+#quiz button, #quiz select {
+  min-height: 42px; border: 1px solid #90a7ba; border-radius: 7px; background: white;
+  padding: .4rem .8rem;
+}
+#quiz button { font-weight: 650; cursor: pointer; }
+#quiz button:hover:enabled { background: var(--pale); }
+#quiz button:disabled { opacity: .45; cursor: default; }
+#quiz :is(button, select, textarea, input, summary, a):focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 3px;
+}
+.quiz-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1.2rem; }
+.quiz-controls select { display: block; max-width: 100%; margin-top: .2rem; }
+.quiz-controls label { max-width: 100%; font-weight: 650; }
+.quiz-review-toggle { display: inline-flex; align-items: center; gap: .4rem; min-height: 42px; }
+.quiz-review-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--blue); }
+.quiz-stats { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em;
+  margin: .8rem 0 1rem; font-size: .86rem; color: var(--mute); }
+.quiz-stats progress { width: 6.5rem; height: .6rem; accent-color: var(--blue); }
+.quiz-topic h3 { margin: 1.3rem 0 .25rem; font-size: 1.05rem; }
+.quiz > li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.quiz .prompt { margin: 0 0 .8rem; }
+.quiz summary { cursor: pointer; width: fit-content; padding: .35rem 0; color: var(--blue); font-weight: 650; }
+.quiz .hint { margin-bottom: .55rem; }
+.quiz .hint summary { color: #745113; }
+.quiz .hint p { margin: .25rem 0; padding: .55rem .85rem; border-left: 3px solid #b68538; background: #fff8e9; }
+.answer { margin: .4rem 0; padding: .75rem 1rem; border-radius: 7px; background: var(--pale); }
+.answer p { margin: 0 0 .4rem; }
+.answer .solution { font-weight: 650; }
+.answer a { font-size: .85rem; }
+.quiz-enhanced .quiz-card {
+  border-block: 1px solid var(--line); padding: 1.1rem 0; margin-top: .65rem;
+}
+.quiz-enhanced .quiz { padding: 0; margin: 0; list-style: none; }
+.quiz-enhanced .quiz > li { padding: 0; border: 0; }
+.quiz-enhanced .quiz-topic h3 { font-size: .9rem; color: var(--blue); margin: .2rem 0 .45rem; }
+.quiz-enhanced .prompt { font-size: 1.12rem; font-weight: 650; line-height: 1.65; }
+.quiz-position { margin: 0; color: var(--mute); font-size: .86rem; }
+.quiz-memo label { display: block; font-size: .85rem; font-weight: 650; }
+#quiz-memo { width: 100%; resize: vertical; padding: .45rem .6rem; margin: .25rem 0 .5rem;
+  border: 1px solid #90a7ba; border-radius: 6px; background: #fff; line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.quiz-grades { margin-top: .7rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.quiz-grades p { font-size: .85rem; font-weight: 650; }
+.quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#quiz .quiz-grades button[aria-pressed="true"] {
+  border-color: var(--blue); color: white; background: var(--blue);
+}
+.quiz-navigation { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
+#quiz-next:enabled { background: var(--blue); border-color: var(--blue); color: white; }
+#quiz-next:hover:enabled { background: #123e5f; }
+.quiz-empty { background: var(--pale); padding: .85rem; border-radius: 7px; }
+.quiz-empty p { margin: 0 0 .5rem; }
+@media print {
+  #quiz-tools, #quiz-position, #quiz-memo-box, #quiz-grades, #quiz-navigation, #quiz-empty {
+    display: none !important;
+  }
+  #quiz-card, .quiz-topic { display: block !important; }
+  .quiz-enhanced .quiz { list-style: decimal; padding-left: 1.55em; }
+  .quiz > li { display: list-item !important; break-inside: avoid; }
+  .quiz-enhanced .quiz-topic h3 { margin: 1rem 0 .4rem; }
+  .quiz .prompt { font-size: 1rem; }
+}
+</style></head>
+<body><main><header><p class="kicker">PEN-200 学習メモ</p><h1>TCP/IP コマンド早見表</h1><p>元の会話を用途別に整理。35項目＋停止キー、Wireshark表示フィルター付き。</p></header>
+<nav aria-label="目次"><a href="#interface">IPアドレスとインターフェース</a><a href="#route">近隣・ルーティング・疎通</a><a href="#sockets">待受ポート・TCP接続・ファイアウォール</a><a href="#application">DNS・HTTP・TCP疎通</a><a href="#capture">パケットキャプチャ</a><a href="#lab">ローカルHTTP演習の準備</a><a href="#filters">Wireshark表示フィルター</a><a href="#quiz">確認テスト（58問）</a></nav>
+<aside class="walk" aria-labelledby="start"><h2 id="start">最初に試す順番</h2><ol><li>自分のKaliで <code>ip addr</code> → <code>ip route</code>。自分のIPと通信経路を確認。</li><li>下の<a href="#lab">演習の準備</a>でローカルHTTPサーバーを起動。別ターミナルの <code>ss -tlnp</code> で待受を見つける。</li><li><code>curl -v</code> と <code>tcpdump</code> で、同じHTTP通信をアプリ側とパケット側から観察。</li></ol></aside>
+<section id="interface"><h2>IPアドレスとインターフェース <small>§2・§13・§15</small></h2><table><thead><tr><th scope="col">環境・コマンド</th><th scope="col">何が分かるか／用途</th></tr></thead><tbody><tr><td><span class="os">Kali / Linux</span><code>ip addr show</code></td><td>各インターフェースのIPv4/IPv6アドレスを表示。ip addr でも同じ用途。VPN接続後には tun0 などが現れる場合があります。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>ip link</code></td><td>インターフェース名、MACアドレス、リンク状態を確認。IPアドレスを見たいときは ip addr。</td></tr>
+<tr><td><span class="os">Windows</span><code>ipconfig /all</code></td><td>IP、サブネットマスク、デフォルトゲートウェイ、DNS、DHCPなどをまとめて表示。ipconfig だけなら簡易表示。</td></tr>
+<tr><td><span class="os">Windows PowerShell</span><code>Get-NetAdapter</code></td><td>アダプター名、状態、リンク速度などを表示。</td></tr>
+<tr><td><span class="os">Linux（旧式）</span><code>ifconfig</code></td><td>アドレスやインターフェースを確認する旧来のツール。新しいLinuxでは通常 ip addr / ip link。</td></tr></tbody></table></section>
+<section id="route"><h2>近隣・ルーティング・疎通 <small>§4・§8・§9・§13・§15</small></h2><table><thead><tr><th scope="col">環境・コマンド</th><th scope="col">何が分かるか／用途</th></tr></thead><tbody><tr><td><span class="os">Kali / Linux</span><code>ip neigh</code></td><td>近隣キャッシュを表示。IPv4ではIPとMACの対応、IPv6では近隣探索の結果も確認できます。</td></tr>
+<tr><td><span class="os">Linux / Windows</span><code>arp -a</code></td><td>IPv4のARPキャッシュを一覧表示。表示されない機器がオフラインとは限りません。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>ip route</code></td><td>ルーティングテーブルを表示。default は、より具体的な経路に一致しないときの経路。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>ip route get 192.168.1.20</code></td><td>指定先に使う経路、送信元IP、インターフェースなどを確認。パケットを送る疎通試験ではありません。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>sysctl net.ipv4.ip_forward</code></td><td>IPv4転送の現在値を読む。0 は無効、1 は有効。この書き方は設定を変更しません。</td></tr>
+<tr><td><span class="os">Windows</span><code>route print</code></td><td>IPv4/IPv6のルーティングテーブルを表示。</td></tr>
+<tr><td><span class="os">Linux（旧式）</span><code>route</code></td><td>ルーティングテーブルを見る旧来のツール。現在のLinuxでは ip route が基本。</td></tr>
+<tr><td><span class="os">Linux / Windows</span><code>ping</code></td><td>ICMP Echoによる疎通確認。応答がなくても、ICMPだけ遮断されている場合があります。</td></tr>
+<tr><td><span class="os">Linux / Windows</span><code>traceroute / tracert</code></td><td>宛先までの途中経路を調べる。Linuxは traceroute、Windowsは tracert。途中の * だけで通信断とは判断できません。</td></tr></tbody></table></section>
+<section id="sockets"><h2>待受ポート・TCP接続・ファイアウォール <small>§6・§10・§15・§16</small></h2><table><thead><tr><th scope="col">環境・コマンド</th><th scope="col">何が分かるか／用途</th></tr></thead><tbody><tr><td><span class="os">Kali / Linux</span><code>ss -tulnp</code></td><td>TCP・UDPの待受ソケットを数値表示。-t TCP、-u UDP、-l 待受、-n 数値表示、-p プロセス情報。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>ss -tnp</code></td><td>TCPの接続を数値表示。待受状態に絞る -l は付けず、既定では待受ソケットを表示しません。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>ss -tlnp</code></td><td>TCPの待受だけを確認。ローカル演習では 127.0.0.1:8080 と LISTEN を探します。</td></tr>
+<tr><td><span class="os">Linux（旧式）</span><code>netstat</code></td><td>接続や待受などを確認する旧来のツール。現在のLinuxでは通常 ss を使います。</td></tr>
+<tr><td><span class="os">Windows</span><code>netstat -ano</code></td><td>接続と待受を数値形式で一覧表示し、PIDを確認。-a すべて、-n 数値、-o PID。</td></tr>
+<tr><td><span class="os">Windows PowerShell</span><code>Get-NetTCPConnection</code></td><td>ローカル・リモートのアドレス、ポート、接続状態などを表示。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>nft list ruleset</code></td><td>nftablesのルールセットを表示する読み取りコマンド。通常は管理権限が必要。</td></tr>
+<tr><td><span class="os">Windows PowerShell</span><code>Get-NetFirewallRule</code></td><td>Windowsファイアウォールのルールを表示。個々のルールが対象とするポートは別情報です。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>nmap -sT -p 8080 127.0.0.1</code></td><td>自分の端末のTCP 8080だけを確認。-sT は通常のTCP接続を利用し、-p はポートを指定。サービス停止前後で open / closed を比較できます。</td></tr></tbody></table></section>
+<section id="application"><h2>DNS・HTTP・TCP疎通 <small>§12・§15・§16</small></h2><table><thead><tr><th scope="col">環境・コマンド</th><th scope="col">何が分かるか／用途</th></tr></thead><tbody><tr><td><span class="os">Kali / Linux</span><code>dig example.com A</code></td><td>DNSサーバーにIPv4アドレス（Aレコード）を問い合わせます。</td></tr>
+<tr><td><span class="os">Linux / Windows</span><code>nslookup example.com</code></td><td>DNSの名前解決を簡単に確認。問い合わせ先のDNSサーバーも表示されます。</td></tr>
+<tr><td><span class="os">Linux / Windows</span><code>curl -v http://127.0.0.1:8080/</code></td><td>ローカルのHTTPを確認。-v は接続情報とリクエスト・レスポンスのヘッダー等を表示。Windowsでは curl.exe と書くと実行ファイルを明示できます。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>nc</code></td><td>netcat。会話では単一のTCPポートへの疎通を試すツールとして紹介。実装によってオプションが異なります。</td></tr>
+<tr><td><span class="os">Windows PowerShell</span><code>Test-NetConnection</code></td><td>PowerShellで疎通を確認。ポートを指定するとTCP接続の可否も確認できます。</td></tr></tbody></table></section>
+<section id="capture"><h2>パケットキャプチャ <small>§14・§16</small></h2><table><thead><tr><th scope="col">環境・コマンド</th><th scope="col">何が分かるか／用途</th></tr></thead><tbody><tr><td><span class="os">Kali / Linux</span><code>sudo tcpdump -i lo -nn</code></td><td>自分の端末のループバックを観測。-i はインターフェース、-n はアドレスの名前解決を抑止、-nn はポートのサービス名表示も抑止。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>sudo tcpdump -i lo -nn tcp port 8080</code></td><td>TCP 8080の通信だけを観測。ローカルHTTPで SYN、SYN-ACK、ACK や、閉じたポートへの RST を比較できます。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>tcpdump の -w / -r</code></td><td>-w はキャプチャをファイルに保存、-r は既存ファイルを読み込み。保存したPCAPは通信内容を含み得るので共有には注意。</td></tr></tbody></table></section>
+<section id="lab"><h2>ローカルHTTP演習の準備 <small>§16</small></h2><table><thead><tr><th scope="col">環境・コマンド</th><th scope="col">何が分かるか／用途</th></tr></thead><tbody><tr><td><span class="os">Bash</span><code>mkdir -p /tmp/tcpip-lab</code></td><td>練習用ディレクトリを作成。-p は親ディレクトリも必要に応じて作り、既に存在する場合もエラーにしません。</td></tr>
+<tr><td><span class="os">Bash</span><code>cd /tmp/tcpip-lab</code></td><td>作業場所を練習用ディレクトリに移します。</td></tr>
+<tr><td><span class="os">Bash</span><code>echo &quot;Hello TCP/IP&quot; &gt; index.html</code></td><td>文字列を練習用の index.html に書き込みます。&gt; は既存ファイルを上書きするので作業場所を確認してください。</td></tr>
+<tr><td><span class="os">Kali / Linux</span><code>python3 -m http.server 8080 --bind 127.0.0.1</code></td><td>現在のディレクトリをTCP 8080で配信。127.0.0.1 に限定するため、同じ端末からのみ接続できます。</td></tr>
+<tr><td><span class="os">キーボード</span><code>Ctrl+C</code></td><td>手前で実行中のHTTPサーバーやtcpdumpを停止。シェルコマンドではありません。</td></tr></tbody></table></section>
+<section id="filters"><h2>Wireshark表示フィルター <small>§14</small></h2><p>Wiresharkの表示フィルター欄に入力します。シェルコマンドではありません。スラッシュで並べた例は一つずつ入力します。</p>
+<table><thead><tr><th scope="col">フィルター</th><th scope="col">表示対象</th></tr></thead><tbody><tr><td><code>tcp / udp / icmp</code></td><td>各プロトコルのパケットだけを表示。</td></tr><tr><td><code>dns / http</code></td><td>WiresharkがDNSまたはHTTPとして解析したパケットだけを表示。</td></tr><tr><td><code>tcp.port == 80</code></td><td>送信元か宛先のTCPポートが80のパケット。ローカル演習に合わせるなら80を8080に変更。</td></tr><tr><td><code>ip.addr == 192.168.1.10</code></td><td>指定のIPv4アドレスが送信元か宛先に含まれるパケット。</td></tr><tr><td><code>tcp.flags.syn == 1</code></td><td>SYNが立っているパケット。SYN-ACKも含まれます。</td></tr><tr><td><code>tcp.flags.reset == 1</code></td><td>RSTが立っているパケット。</td></tr></tbody></table></section>
+<section id="quiz" aria-labelledby="quiz-title">
+  <h2 id="quiz-title">確認テスト <small>全58問・7分野</small></h2>
+  <p class="intro">迷ったら「ヒントを見る」を開けます。回答したら「解答と解説を表示」で確かめましょう。</p>
+  <div id="quiz-tools" hidden>
+    <div class="quiz-controls">
+      <label>出題範囲
+        <select id="quiz-topic-filter">
+          <option value="">全分野（58問）</option>
+          <option value="interface">IPアドレスとインターフェース（6問）</option>
+          <option value="route">近隣・ルーティング・疎通（11問）</option>
+          <option value="sockets">待受ポート・TCP接続・ファイアウォール（12問）</option>
+          <option value="application">DNS・HTTP・TCP疎通（7問）</option>
+          <option value="capture">パケットキャプチャ（6問）</option>
+          <option value="lab">ローカルHTTP演習の準備（6問）</option>
+          <option value="filters">Wireshark表示フィルター（10問）</option>
+        </select>
+      </label>
+      <label class="quiz-review-toggle"><input type="checkbox" id="quiz-review-only">要復習だけ出題</label>
+    </div>
+    <div class="quiz-stats">
+      <progress id="quiz-progress" max="58" value="0" aria-label="全問題のうち覚えた問題数"></progress>
+      <span id="quiz-counts" role="status"></span>
+    </div>
+  </div>
+  <div id="quiz-card" class="quiz-card">
+    <p id="quiz-position" class="quiz-position" hidden></p>
+    <div class="quiz-topic" data-topic="interface">
+      <h3>IPアドレスとインターフェース</h3>
+      <ol class="quiz">
+        <li id="question-interface-1">
+          <p class="prompt">KaliでVPNに接続しました。仮想インターフェースの名前と、そこに割り当てられたIPアドレスを一覧で確認するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ip の後に、何を一覧にしたいかを英語で指定します。出力で探すのは inet や inet6 の行です。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ip addr show</code>（<code>ip addr</code> でも可）</p>
+              <p>インターフェースごとにアドレスが表示されます。VPN用の名前は環境によって異なり、たとえば <code>tun0</code> と表示されます。</p>
+              <a href="#interface">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-interface-2">
+          <p class="prompt">Linuxでインターフェースのリンク状態とMACアドレスを確認するには、ipのどのサブコマンドを使いますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>MACアドレスはデータリンク層の情報です。この層の名前に含まれる英単語を思い出してみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ip link</code></p>
+              <p><code>state</code> でリンク状態を、Ethernetなら <code>link/ether</code> に続く値でMACアドレスを確認できます。</p>
+              <a href="#interface">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-interface-3">
+          <p class="prompt">Windowsで、IPアドレスに加えてDNSサーバーとDHCPの有効・無効まで一覧に出すには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>WindowsでIP設定を簡易表示するコマンドに、スラッシュで始まる「すべて」のオプションを加えます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ipconfig /all</code></p>
+              <p><code>ipconfig</code> は簡易表示です。<code>/all</code> を付けると、アダプターごとの詳細設定を読めます。</p>
+              <a href="#interface">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-interface-4">
+          <p class="prompt">Windows PowerShellで、アダプター名、状態、リンク速度をまとめて表示するコマンドレットは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>PowerShellの名前は「動詞-名詞」の順です。取得を表す動詞と、ネットワークアダプターを表す名詞を組み合わせます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>Get-NetAdapter</code></p>
+              <p>どのアダプターが使われているかを、名前や <code>Status</code>、<code>LinkSpeed</code> の列で確認できます。</p>
+              <a href="#interface">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-interface-5">
+          <p class="prompt">Linuxの古い手順書でインターフェースのアドレスを表示するコマンドと、現在のLinuxで同じ情報を調べるコマンドをそれぞれ答えてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>旧来の名前は interface と configuration を縮めたものです。現在は ip の後に表示対象を指定します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">旧来は <code>ifconfig</code>、現在は <code>ip addr show</code>。</p>
+              <p>新しい環境では <code>ifconfig</code> が含まれていない場合があります。アドレスは <code>ip addr</code>、リンク状態は <code>ip link</code> で確認できます。</p>
+              <a href="#interface">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-interface-6">
+          <p class="prompt"><code>ip addr</code> の出力で、eth0の行に <code>link/ether 02:00:00:00:00:10</code>、続く行に <code>inet 192.168.1.10/24</code> とあります。IPv4アドレスとMACアドレスはそれぞれどれですか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>IPv4はドットで区切った4つの数、EthernetのMACアドレスはコロンで区切った6組の16進数です。スラッシュの後ろはプレフィックス長です。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">IPv4は <code>192.168.1.10</code>、MACは <code>02:00:00:00:00:10</code>。</p>
+              <p><code>inet</code> はIPv4アドレスを示します。その後ろの <code>/24</code> はプレフィックス長です。</p>
+              <a href="#interface">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+    <div class="quiz-topic" data-topic="route">
+      <h3>近隣・ルーティング・疎通</h3>
+      <ol class="quiz">
+        <li id="question-route-1">
+          <p class="prompt">Kaliで、同じリンク上のIPアドレスとMACアドレスの対応を近隣キャッシュから確認するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ip の後には、同じリンクで通信する「隣人」を表す英単語の短縮形が入ります。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ip neigh</code></p>
+              <p>IPv4のARPやIPv6の近隣探索で得た情報を表示します。各行には対応するインターフェースも載ります。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-2">
+          <p class="prompt">WindowsでIPv4のARPキャッシュを一覧表示するコマンドは？ 一覧にない機器について何が言えますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>コマンド名の手がかりはキャッシュの名前です。まだ通信していない機器の対応までキャッシュに載るかも考えてみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>arp -a</code>。一覧にない機器の稼働状態は、この結果だけでは分かりません。</p>
+              <p>キャッシュには端末が学習して保持している対応が載ります。未学習や期限切れの機器もあります。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-3">
+          <p class="prompt">KaliでIPv4のルーティングテーブル全体を表示するには？ その中の <code>default</code> はどんな宛先に使われますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ip の後に「経路」を表す英単語を続けます。宛先に一致する経路がいくつかあると、範囲の狭い経路が優先されます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ip route</code>。より具体的な経路が一致しない宛先には <code>default</code> の経路を使います。</p>
+              <p>たとえば <code>default via 192.168.1.1 dev eth0</code> なら、この経路の次の転送先は192.168.1.1で、送信に使うインターフェースはeth0です。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-4">
+          <p class="prompt">Kaliで宛先192.168.1.20に使う経路と送信元IPを、宛先に試験パケットを送らずに調べるには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>経路表を表示する書き方に、「取得する」を表す動詞と、判断してほしい宛先を続けます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ip route get 192.168.1.20</code></p>
+              <p>カーネルがその宛先に対して選ぶ経路を表示します。これはローカルでの経路選択の結果です。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-5">
+          <p class="prompt">経路の照会結果が <code>192.168.1.20 dev eth0 src 192.168.1.10</code> でした。送信に使うインターフェースと送信元IPv4アドレスは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>dev は device、src は source の略です。それぞれの目印のすぐ右を読みましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">インターフェースは <code>eth0</code>、送信元は <code>192.168.1.10</code>。</p>
+              <p><code>dev</code> の直後がインターフェース、<code>src</code> の直後が送信元です。先頭の192.168.1.20は照会した宛先です。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-6">
+          <p class="prompt">LinuxでIPv4転送の設定を読み取るコマンドは？ 値が0のときと1のときでは何が違いますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>カーネル設定の照会には、ドットで階層を区切った設定名を使います。末尾はIPパケットの転送を意味します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>sysctl net.ipv4.ip_forward</code>。0はIPv4転送が無効、1は有効です。</p>
+              <p>別の宛先へIPv4パケットを中継する機能の設定です。このコマンドは現在値を表示します。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-7">
+          <p class="prompt">Windowsで、IPv4とIPv6のルーティングテーブルを表示するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>「経路」を表す英単語に、一覧を画面へ「印字する」という意味のサブコマンドを続けます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>route print</code></p>
+              <p>宛先やゲートウェイなど、Windowsが持つ経路を確認できます。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-8">
+          <p class="prompt">古いLinuxの手順書でルーティングテーブルを表示する短いコマンドは？ 現在のLinuxでの書き方も答えてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>旧来の名前は「経路」を表す英単語そのものです。現在の書き方では、同じ語が2番目に来ます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">旧来は <code>route</code>、現在は <code>ip route</code>。</p>
+              <p>Windowsで同じ目的に使う <code>route print</code> と区別しましょう。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-9">
+          <p class="prompt">自分の端末の127.0.0.1にICMP Echoを送るには？ 相手からEchoの応答がない場合、その結果だけでWebサーバーの停止を判断できますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>こだまの往復時間を測るツール名を思い出しましょう。そこで送るメッセージと、ブラウザーが送るHTTPリクエストはどう違いますか。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ping 127.0.0.1</code>。Echoの応答の有無だけではWebサーバーの状態は分かりません。</p>
+              <p>ICMPとHTTPは異なるプロトコルです。HTTPの動作はHTTPリクエストへの応答で確認します。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-10">
+          <p class="prompt">宛先までの途中のホップを調べるコマンド名を、LinuxとWindowsでそれぞれ答えてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>どちらの名前も「たどる」と「経路」に由来します。Windowsでは後半の綴りが短くなります。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">Linuxは <code>traceroute</code>、Windowsは <code>tracert</code>。</p>
+              <p>どちらも宛先までの途中で得られた応答をホップごとに表示します。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-route-11">
+          <p class="prompt">途中経路を調べると、2ホップ目が <code>* * *</code>、3ホップ目にはアドレスが出ました。2ホップ目の表示はどう読みますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>3ホップ目からは応答が届いています。途中の機器がパケットを先に転送することと、その機器自身が応答を返すことを分けて考えましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">2ホップ目の試行では、待ち時間内に応答を得られなかったという意味です。</p>
+              <p>途中の機器が応答を返さない場合もあります。ここでは後続のホップから応答が返っています。</p>
+              <a href="#route">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+    <div class="quiz-topic" data-topic="sockets">
+      <h3>待受ポート・TCP接続・ファイアウォール</h3>
+      <ol class="quiz">
+        <li id="question-sockets-1">
+          <p class="prompt">KaliでTCPとUDPの待受ソケットを数値形式で一覧にし、プロセス情報も表示するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ソケットを調べる2文字のツールを使います。TCPとUDPの指定に、listening、numeric、processに対応する指定を組み合わせましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ss -tulnp</code></p>
+              <p><code>-t</code> はTCP、<code>-u</code> はUDP、<code>-l</code> は待受、<code>-n</code> は数値表示、<code>-p</code> はプロセス情報です。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-2">
+          <p class="prompt">Kaliで待受を除いたTCP接続を調べます。ポートは数値で、プロセス情報も表示するssの書き方は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ss の通常の一覧には待受は含まれません。TCPを選ぶ文字に、numeric と process の頭文字を足してみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ss -tnp</code></p>
+              <p><code>ss</code> の通常の表示では待受ソケットは省かれます。<code>-t</code> でTCPに絞ります。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-3">
+          <p class="prompt">KaliでローカルHTTPサーバーの待受を探します。TCPの待受だけを数値形式で表示し、プロセス情報も出すコマンドは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>TCP接続の一覧を出す指定を出発点に、listening を表す文字を加えましょう。今回のHTTP演習でUDPを含める必要はありますか？</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ss -tlnp</code></p>
+              <p><code>-t</code> と <code>-l</code> でTCPの待受に絞ります。演習では <code>LISTEN</code> の行に <code>127.0.0.1:8080</code> があるかを調べます。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-4">
+          <p class="prompt">TCPソケットの状態が <code>LISTEN</code>、ローカルアドレスが <code>127.0.0.1:8080</code> でした。サーバーが待ち受ける場所と、ここから接続済みの相手が分かるかを答えてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>コロンの前後をアドレスとポートに分けて読みます。相手と接続が成立したときに表示される状態は ESTABLISHED です。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">この端末のIPv4ループバックのTCP 8080番で待機しています。この行から接続済みの相手は分かりません。</p>
+              <p><code>LISTEN</code> は接続要求を受け付ける状態です。接続が成立すると、接続を示す別のソケットが表示されます。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-5">
+          <p class="prompt">古いLinuxの手順書に出てくる、接続や待受を調べるツール名は？ 現在のLinuxで同じ用途に使うツール名も答えてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>古いツールの名前には network の冒頭と statistics の冒頭が入ります。現在のツールは socket statistics の頭文字を取ったものです。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">旧来は <code>netstat</code>、現在は <code>ss</code>。</p>
+              <p>どちらも指定するオプションで、待受や接続などの表示対象を選べます。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-6">
+          <p class="prompt">Windowsで接続と待受を数値形式で一覧表示し、それぞれを所有するプロセスのPIDも調べるには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>Windowsの接続一覧ツールで、all、numeric に加えて、所有元を示す owning process に対応するオプションを思い出しましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>netstat -ano</code></p>
+              <p><code>-a</code> は接続と待受、<code>-n</code> はアドレスとポートの数値表示、<code>-o</code> はPIDの表示です。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-7">
+          <p class="prompt">Windowsのnetstatに <code>TCP  127.0.0.1:8080  0.0.0.0:0  LISTENING  3140</code> と表示されました。待受ポートと、それを所有するプロセスのPIDは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ローカルアドレスは最初のアドレス欄です。そこのコロン直後の数値と、状態欄のさらに右にある数値を見ましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">待受ポートは <code>8080</code>、PIDは <code>3140</code>。</p>
+              <p>ローカルアドレス欄の末尾がポート番号です。<code>-o</code> を付けると、行の最後にPIDが表示されます。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-8">
+          <p class="prompt">Windows PowerShellでTCP接続のローカル・リモートのアドレス、ポート、状態をまとめて表示するコマンドレットは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>PowerShellの取得コマンドは Get- で始まります。後半にはネットワークを表す接頭辞と「TCP接続」に当たる英語が入ります。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>Get-NetTCPConnection</code></p>
+              <p>ローカル側と相手側の情報に加え、<code>State</code> で待受や接続の状態を確認できます。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-9">
+          <p class="prompt">Kaliで現在のnftablesのルールセット全体を読み取るコマンドは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>nft に「一覧表示する」という動作と、その対象を続けます。テーブルやチェーンをまとめた全体の呼び名を思い出しましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>nft list ruleset</code></p>
+              <p>設定されているテーブル、チェーン、ルールを表示します。実行には通常、管理権限が必要です。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-10">
+          <p class="prompt">Windows PowerShellでファイアウォールのルールを一覧表示するコマンドレットは？ ルールの対象ポートはどこに記録されていますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>取得を表す動詞に「ファイアウォール規則」を表す名詞を続けます。方向や有効状態が載る規則本体と、通信の条件を保持する関連情報を区別しましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>Get-NetFirewallRule</code>。対象ポートは、ルールに関連付けられたポートフィルターの情報です。</p>
+              <p>ルールの一覧では名前、有効・無効、方向、動作などを確認できます。対象ポートを特定するには関連するフィルターも確認します。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-11">
+          <p class="prompt">自分の端末の127.0.0.1で、TCP 8080番だけが接続を受け付けるかを確認します。通常のTCP接続を使うnmapの書き方は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>通常のTCP接続を使う方式は TCP connect と呼ばれます。方式を選ぶ指定と、ポート番号を1つだけ選ぶ指定を分けて考えましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>nmap -sT -p 8080 127.0.0.1</code></p>
+              <p><code>-sT</code> がTCP接続による確認、<code>-p 8080</code> が対象ポートの指定です。最後のアドレスはこの端末のループバックです。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-sockets-12">
+          <p class="prompt">ローカルHTTP演習で、127.0.0.1の8080/tcpがサーバー起動時には <code>open</code>、停止後には <code>closed</code> でした。TCP接続を受け付けていたのはどちらのときですか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>サーバーが待受ソケットを持つ間と、そのソケットを閉じた後で、新しい接続要求に応じられるのはいつでしょう？</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>open</code> と表示された起動時です。</p>
+              <p><code>closed</code> は、この試行で対象ポートが接続を受け付けなかったことを示します。HTTPの応答内容は、別途HTTPリクエストで確認できます。</p>
+              <a href="#sockets">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+    <div class="quiz-topic" data-topic="application">
+      <h3>DNS・HTTP・TCP疎通</h3>
+      <ol class="quiz">
+        <li id="question-application-1">
+          <p class="prompt">Kaliで example.com のIPv4アドレスをDNSに問い合わせます。名前とレコードの種類を明示するコマンドは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>DNSを詳しく調べる3文字のツールでは、ドメイン名の後ろにレコード型を置けます。IPv6用の AAAA と対になる型を思い出しましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>dig example.com A</code></p>
+              <p><code>A</code> はIPv4アドレスのレコード型です。応答の ANSWER SECTION で、名前と返されたアドレスを確認できます。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-application-2">
+          <p class="prompt">WindowsとLinuxの両方で、example.com の名前解決を手早く確認したいときに使えるコマンドは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>名前を引くツールの名前は、name server の略称と「調べる」を意味する lookup を組み合わせたものです。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>nslookup example.com</code></p>
+              <p>問い合わせ先のDNSサーバーと、対象の名前に対する回答を確認できます。表示の先頭にあるDNSサーバーのアドレスと、回答に含まれるアドレスを区別しましょう。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-application-3">
+          <p class="prompt">自分の端末のTCP 8080にHTTPリクエストを送り、接続先、送ったヘッダー、返ってきたヘッダーを一度に見るには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>URLからデータを取得するコマンドで、verbose を意味するオプションを使います。URLにはループバックアドレスとポート番号の両方を含めましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>curl -v http://127.0.0.1:8080/</code></p>
+              <p><code>-v</code> は通信の詳細を表示します。ヘッダーの行頭の <code>&gt;</code> は送信、<code>&lt;</code> は受信を表します。Windowsで実行ファイルを明示する場合は <code>curl.exe</code> を使います。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-application-4">
+          <p class="prompt">Kaliで、自端末の単一のTCPポートへの接続を試せる netcat の短いコマンド名は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>netcat を net と cat に分け、それぞれの頭文字を取ってみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>nc</code></p>
+              <p>この演習なら接続先は 127.0.0.1、ポートは 8080 です。オプションは実装によって異なります。TCP接続の成否と、HTTPが返す内容は別々に確認できます。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-application-5">
+          <p class="prompt">PowerShellで、自分の端末のTCP 8080に接続できるか調べるには？ 宛先とポート番号も指定してください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>コマンドレットの動詞は Test です。ポート番号は、宛先とは別に名前付きパラメーターで渡します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>Test-NetConnection 127.0.0.1 -Port 8080</code></p>
+              <p><code>TcpTestSucceeded</code> が <code>True</code> なら、その宛先とポートでTCP接続が成功しました。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-application-6">
+          <p class="prompt">DNSからAレコードが返りました。この結果から、その名前のWebサイトがHTTPリクエストに応答することまで分かりますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>DNSの返答を送ったのはどのサーバーでしょう？ ブラウザーが次にそのIPv4アドレスに対して行う処理を考えてみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">確認できたのは、その名前に対するIPv4アドレスの回答までです。</p>
+              <p>WebサーバーへのTCP接続とHTTPの応答は、DNS問い合わせの後に行われます。HTTPの状態を知るには、対象のURLに対する応答を確認します。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-application-7">
+          <p class="prompt">ローカル演習で curl の出力に <code>&lt; HTTP/1.0 404 File not found</code> がありました。TCP接続、HTTP応答、要求したファイルのうち、どこまで確認できましたか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>404を返す側が、その前に何を受け取ったかを考えましょう。ステータス行が届くまでの通信と、要求したファイルの取得を分けて判断します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">TCP接続が成立し、HTTP応答も返っています。サーバーは要求されたファイルが見つからないと答えています。</p>
+              <p>404 はHTTPサーバーが返したステータスです。演習用のファイル名、URLのパス、配信しているディレクトリを照合できます。</p>
+              <a href="#application">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+    <div class="quiz-topic" data-topic="capture">
+      <h3>パケットキャプチャ</h3>
+      <ol class="quiz">
+        <li id="question-capture-1">
+          <p class="prompt">Kaliで自端末のループバックを流れるパケットを、プロトコルやポートを限定せず観測します。IPアドレスとポート番号を数値のまま表示するコマンドは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>tcpdumpでは観測するインターフェースを選べます。アドレスとポートの両方を数値にするには、名前解決を抑えるオプションの文字を重ねます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>sudo tcpdump -i lo -nn</code></p>
+              <p><code>-i lo</code> でループバックを選びます。<code>-nn</code> はアドレスの名前解決と、ポート番号からサービス名への変換を抑えます。</p>
+              <a href="#capture">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-capture-2">
+          <p class="prompt">Kaliで 127.0.0.1 のHTTP演習を観測します。ループバック上のTCP 8080だけを、アドレスとポートを数値でキャプチャするには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ループバックを選んだら、tcpdumpの末尾に「プロトコル名・port・番号」の順で条件を足します。返信も見るので向きは指定しません。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>sudo tcpdump -i lo -nn tcp port 8080</code></p>
+              <p>末尾の <code>tcp port 8080</code> はキャプチャフィルターです。送信元・宛先のどちらかがTCP 8080なら一致するため、要求と応答の両方向を観測できます。</p>
+              <a href="#capture">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-capture-3">
+          <p class="prompt">ループバック上のTCP 8080をキャプチャし、あとで見返せるように lab.pcap へ保存するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>tcpdumpでパケットをファイルに書くオプションは、英語の write の頭文字です。その直後に保存先を置きます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>sudo tcpdump -i lo -w lab.pcap tcp port 8080</code></p>
+              <p><code>-w</code> に続けて保存先を指定します。キャプチャしたパケットをPCAPに書き込み、手前で実行中なら <code>Ctrl+C</code> で終了できます。</p>
+              <a href="#capture">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-capture-4">
+          <p class="prompt">保存した lab.pcap を、新しいキャプチャを始めずに読み返します。ポート番号とIPアドレスも数値で表示するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ファイルを入力元にするオプションは、英語の read の頭文字です。名前解決を抑える指定は、保存済みデータの表示にも使えます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>tcpdump -nn -r lab.pcap</code></p>
+              <p><code>-r</code> は既存ファイルから読み込む指定です。ここでは入力元がPCAPなので、インターフェースを選ぶ必要はありません。</p>
+              <a href="#capture">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-capture-5">
+          <p class="prompt">ローカルHTTPへの接続で、順に <code>Flags [S]</code>、<code>Flags [S.]</code>、<code>Flags [.]</code> が見えました。TCP接続の開始時に交換する3つのフラグの組み合わせは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>角かっこ内の S は接続開始の要求、ピリオドは確認応答を示します。真ん中のパケットには両方の記号があることに注目しましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">SYN → SYNとACK → ACK</p>
+              <p>クライアントが接続開始を要求し、サーバーが確認応答と自分のSYNを返し、最後にクライアントがACKを返します。tcpdump のフラグ表示ではピリオドがACKです。</p>
+              <a href="#capture">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-capture-6">
+          <p class="prompt">ローカルHTTPサーバーを停止した後、同じポートへのSYNに対してRSTが返りました。HTTPレスポンスは受け取れますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>HTTPで本文を受け取る前に、TCPはどの段階まで進む必要があるでしょう。SYNの次に通常返るフラグと、今回のRSTを比べましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">この接続では受け取れません。TCP接続の開始が拒否されています。</p>
+              <p>この演習では、停止によりTCP 8080での待受がなくなりました。接続が成立する前にリセットされたので、HTTPリクエストとレスポンスの交換には進みません。</p>
+              <a href="#capture">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+    <div class="quiz-topic" data-topic="lab">
+      <h3>ローカルHTTP演習の準備</h3>
+      <ol class="quiz">
+        <li id="question-lab-1">
+          <p class="prompt">Bashで /tmp/tcpip-lab を演習用ディレクトリとして作ります。既にそのディレクトリがあっても同じ手順を使える書き方は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ディレクトリ作成時に、足りない親ディレクトリも一緒に作れるオプションを使います。英語の parents が手がかりです。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>mkdir -p /tmp/tcpip-lab</code></p>
+              <p><code>-p</code> は必要な親ディレクトリを作ります。指定先のディレクトリが既にある場合も、そのまま作業を進められます。</p>
+              <a href="#lab">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-lab-2">
+          <p class="prompt">作成した /tmp/tcpip-lab の中に index.html を置いて配信します。作業中のシェルをそのディレクトリへ移すには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>作業場所を切り替える操作は英語で change directory と表します。短いコマンド名に続けて移動先を書きます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>cd /tmp/tcpip-lab</code></p>
+              <p>ディレクトリを作成しただけでは現在地は変わりません。移動後は、相対パスの <code>index.html</code> がこのディレクトリ内のファイルを指します。</p>
+              <a href="#lab">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-lab-3">
+          <p class="prompt">演習用ディレクトリで、文字列 Hello TCP/IP を index.html に書き込むには？ 同名のファイルがある場合の動作も答えてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>文字列の標準出力をファイルへ向ける記号を思い出しましょう。同じ記号を一つ書く場合と、二つ重ねる場合で既存内容の扱いが変わります。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>echo "Hello TCP/IP" &gt; index.html</code></p>
+              <p><code>&gt;</code> は標準出力を指定ファイルに書き込みます。ファイルがなければ作成し、既にあれば元の内容を上書きします。</p>
+              <a href="#lab">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-lab-4">
+          <p class="prompt">現在のディレクトリをPythonのHTTPサーバーで配信します。同じ端末からだけアクセスできるように、IPv4の待受先とTCP 8080を指定するには？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>Pythonの標準モジュールを起動し、ポート番号と待受アドレスをそれぞれ渡します。後者は自分自身を指すIPv4アドレスです。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>python3 -m http.server 8080 --bind 127.0.0.1</code></p>
+              <p><code>8080</code> が待受ポート、<code>--bind 127.0.0.1</code> が待受アドレスの指定です。先に移動したディレクトリの内容が配信されます。</p>
+              <a href="#lab">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-lab-5">
+          <p class="prompt">ターミナルの手前でHTTPサーバーやtcpdumpが実行中です。そのプログラムを止めてシェルの入力に戻るキー操作は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>手前で動くプログラムに割り込みを送るショートカットです。Controlキーを押したまま、もう一つのキーを押します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>Ctrl+C</code></p>
+              <p>Ctrlキーを押しながらCを押すと、そのターミナルの手前で動いているプログラムに割り込みが届きます。サーバーを止めたいときは、サーバーを起動したターミナルで操作します。</p>
+              <a href="#lab">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-lab-6">
+          <p class="prompt">作成した index.html の内容がローカルHTTPサーバーから本当に届いているか確かめます。別のターミナルで使うコマンドと、期待する本文は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ループバックのURLにポート番号を付けてGETします。返ってきた本文を、演習でファイルに書き込んだ一行と照合しましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>curl -v http://127.0.0.1:8080/</code> を実行し、本文の <code>Hello TCP/IP</code> を確認します。</p>
+              <p>サーバーを演習用ディレクトリで起動したまま確認します。待受ポートの表示に加えて、GETへの応答と配信されたファイルの中身まで確認できます。</p>
+              <a href="#lab">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+    <div class="quiz-topic" data-topic="filters">
+      <h3>Wireshark表示フィルター</h3>
+      <ol class="quiz">
+        <li id="question-filters-1">
+          <p class="prompt">Wiresharkで、キャプチャ済みのパケットからTCPを含むものだけを残すには、表示フィルター欄に何を入力しますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>パケットにあるプロトコルを含むか調べるだけなら、その略称を小文字で入力できます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>tcp</code></p>
+              <p>プロトコル名を単独で指定できます。表示対象だけが変わり、保存されたキャプチャからほかのパケットが消えることはありません。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-2">
+          <p class="prompt">WiresharkでUDPを使っているパケットを、ポート番号を限定せず表示する式は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ポートを比較する式は、番号で絞り込むときに使います。今回はトランスポート層のプロトコル名だけで条件を表せます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>udp</code></p>
+              <p>UDPのパケットを表示します。DNSと解析されたパケットに限定したい場合は <code>dns</code> で絞り込めます。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-3">
+          <p class="prompt">IPv4の ping の要求と応答を探すとき、WiresharkでICMPをまとめて表示する式は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>ping はツール名です。Echoメッセージを運ぶプロトコルの略称を、表示フィルター用に小文字で書いてみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>icmp</code></p>
+              <p>IPv4のICMPメッセージが対象です。Echoの要求・応答に加えて、宛先に届かなかったことを通知するメッセージなども表示されます。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-4">
+          <p class="prompt">名前解決の問い合わせと応答を見返します。WiresharkがDNSとして解析したパケットを表示する式は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>パケット詳細で問い合わせ名が表示される層に注目しましょう。問い合わせと応答は同じプロトコルとして解析されます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>dns</code></p>
+              <p>DNSの問い合わせと応答の両方が対象です。ポート番号だけで選ぶ条件とは着目する情報が異なります。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-5">
+          <p class="prompt">WiresharkがHTTPとして解析した要求や応答だけを表示する式は？ TCPの接続開始パケットもこの条件に一致しますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>要求や応答を運ぶアプリケーション層の名前を使います。接続開始のSYNが届く時点で、GETリクエストがすでに含まれるか考えてみましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>http</code>。SYNだけのパケットはこの条件に一致しません。</p>
+              <p>TCPでの接続開始には、まだHTTPメッセージが含まれていません。同じポートでの接続開始も見るには、TCPポートで絞ります。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-6">
+          <p class="prompt">WiresharkでTCP 80を使う通信を、クライアントからの要求もサーバーからの応答も含めて表示する式は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>返信ではサーバー側のポートは送信元に移ります。方向を限定しないポートフィールドと、値の一致を表す演算子を使いましょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>tcp.port == 80</code></p>
+              <p><code>tcp.port</code> は送信元と宛先の両方を対象にします。宛先が80のパケットに加え、送信元が80の返信も一致します。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-7">
+          <p class="prompt">192.168.1.10 が送信元または宛先になっているIPv4パケットをWiresharkで表示する式は？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>送信元と宛先をまとめて扱うIPv4のフィールドでは、ピリオドの後ろに address の略を書きます。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>ip.addr == 192.168.1.10</code></p>
+              <p><code>ip.addr</code> はIPv4の送信元・宛先のどちらにも一致します。ポートや上位プロトコルを限定せず、そのアドレスを含む通信を追えます。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-8">
+          <p class="prompt">WiresharkでSYNフラグが立っているTCPパケットを表示する式は？ サーバーからのSYN-ACKも残りますか？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>フラグは個別のビットです。SYNのビットだけを調べる条件なら、ACKのビットが同時に立つと結果はどうなるでしょう。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>tcp.flags.syn == 1</code>。SYN-ACKも残ります。</p>
+              <p>この条件ではSYNの値だけを調べます。SYNとACKが両方立っているパケットも一致します。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-9">
+          <p class="prompt">ローカルHTTPサーバーを停止したときのキャプチャから、RSTの立ったTCPパケットを探すWireshark表示フィルターは？</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>フラグは tcp.flags の下にあります。RSTを表すフィールド名には略称を英単語に戻して使い、ビットが立ったときの値と比較します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution"><code>tcp.flags.reset == 1</code></p>
+              <p>リセットを表すRSTフラグに一致します。前後のSYNと照らし合わせると、どの接続要求に対する応答かを読み取れます。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+        <li id="question-filters-10">
+          <p class="prompt">演習用のTCP 8080を絞り込みます。tcpdumpで取得する時の式と、Wiresharkで取得済みの通信を表示する時の式を、それぞれ書いてください。</p>
+          <details class="hint">
+            <summary>ヒントを見る</summary>
+            <p>取得時の式はプロトコル・port・番号を空白で区切ります。表示時の式はドットでつないだフィールド名と番号を比較します。</p>
+          </details>
+          <details>
+            <summary>解答と解説を表示</summary>
+            <div class="answer">
+              <p class="solution">tcpdump は <code>tcp port 8080</code>、Wiresharkの表示フィルターは <code>tcp.port == 8080</code>。</p>
+              <p>前者は取得するパケットを選び、後者は取得したパケットのうち画面に表示するものを選びます。どちらもTCP 8080の送受信を対象にします。</p>
+              <a href="#filters">この分野の早見表へ</a>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </div>
+  </div>
+  <div id="quiz-memo-box" class="quiz-memo" hidden>
+    <label for="quiz-memo">自分の回答（任意）</label>
+    <textarea id="quiz-memo" rows="2" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+  </div>
+  <div id="quiz-grades" class="quiz-grades" role="group" aria-labelledby="quiz-grade-label" hidden>
+    <p id="quiz-grade-label">自己採点</p>
+    <div class="quiz-actions">
+      <button type="button" id="quiz-learned" aria-pressed="false">覚えた</button>
+      <button type="button" id="quiz-revisit" aria-pressed="false">要復習</button>
+    </div>
+  </div>
+  <div id="quiz-navigation" class="quiz-navigation" hidden>
+    <button type="button" id="quiz-previous">前の問題</button>
+    <button type="button" id="quiz-next">次の問題</button>
+  </div>
+  <div id="quiz-empty" class="quiz-empty" hidden>
+    <p>この範囲に「要復習」の問題はありません。</p>
+    <button type="button" id="quiz-show-all">この範囲の全問を表示</button>
+  </div>
+</section>
+<footer><p>出典：<a href="https://chatgpt.com/g/g-p-6af9b132afe4819188cdf50f1469b19f-sekiyuritei/c/6b1810a6-dc40-83e8-bc4f-72a3645f4536">指定のChatGPT会話「PEN-200（OSCP）対策：TCP/IPの基礎から実践まで」</a>。重複は統合し、調査の例は自分の端末・自分で管理する環境の確認を中心に整理しました。環境によってインストールや権限が必要です。</p></footer>
+</main>
+<script>
+(() => {
+  const quiz = document.getElementById('quiz');
+  const byId = id => document.getElementById(id);
+  const groups = [...quiz.querySelectorAll('.quiz-topic')];
+  const questions = [...quiz.querySelectorAll('.quiz > li')];
+  const topic = byId('quiz-topic-filter');
+  const reviewOnly = byId('quiz-review-only');
+  const previous = byId('quiz-previous');
+  const next = byId('quiz-next');
+  const memoBox = byId('quiz-memo-box');
+  const memo = byId('quiz-memo');
+  const grades = byId('quiz-grades');
+  const learned = byId('quiz-learned');
+  const revisit = byId('quiz-revisit');
+  const storageKey = 'pen200-tcpip-command-quiz.v1';
+  const marks = new Map();
+  const drafts = new Map();
+  let deck = [];
+  let current = null;
+  let gradedThisVisit = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+    for (const question of questions) {
+      const mark = saved[question.id];
+      if (mark === 'learned' || mark === 'review') marks.set(question.id, mark);
+    }
+  } catch {
+    // The quiz also works in memory when file storage is unavailable.
+  }
+
+  function updateProgress() {
+    const mastered = [...marks.values()].filter(mark => mark === 'learned').length;
+    const pending = marks.size - mastered;
+    byId('quiz-progress').value = mastered;
+    byId('quiz-counts').textContent = `全体の記録　覚えた ${mastered}問 ／ 要復習 ${pending}問 ／ 未採点 ${questions.length - marks.size}問`;
+  }
+
+  function updatePosition() {
+    const index = deck.indexOf(current);
+    const mark = marks.get(current.id);
+    const label = mark === 'learned' ? '覚えた' : mark === 'review' ? '要復習' : '未採点';
+    byId('quiz-position').textContent = `第${index + 1}問 / ${deck.length}問　·　${label}`;
+    previous.disabled = index === 0;
+    next.disabled = index === deck.length - 1;
+    learned.setAttribute('aria-pressed', String(mark === 'learned'));
+    revisit.setAttribute('aria-pressed', String(mark === 'review'));
+  }
+
+  function showQuestion(question, focus = false) {
+    if (current) {
+      if (!gradedThisVisit && memo.value) drafts.set(current.id, memo.value);
+      else drafts.delete(current.id);
+      current.querySelectorAll('details[open]').forEach(panel => { panel.open = false; });
+      current.hidden = true;
+    }
+    current = question;
+    gradedThisVisit = false;
+    const empty = !current;
+    byId('quiz-card').hidden = empty;
+    byId('quiz-navigation').hidden = empty;
+    byId('quiz-empty').hidden = !empty;
+    if (empty) {
+      if (focus) byId('quiz-show-all').focus();
+      return;
+    }
+
+    const group = current.closest('.quiz-topic');
+    groups.forEach(item => { item.hidden = item !== group; });
+    current.hidden = false;
+    memo.value = drafts.get(current.id) || '';
+    current.querySelector('.hint').after(memoBox);
+    current.querySelector('.answer').append(grades);
+    updatePosition();
+    if (focus) current.querySelector('.prompt').focus();
+  }
+
+  function rebuildDeck(index = 0, focus = false) {
+    deck = questions.filter(question => {
+      const inTopic = !topic.value || question.closest('.quiz-topic').dataset.topic === topic.value;
+      return inTopic && (!reviewOnly.checked || marks.get(question.id) === 'review');
+    });
+    showQuestion(deck[Math.min(index, deck.length - 1)], focus);
+  }
+
+  function grade(mark) {
+    const index = deck.indexOf(current);
+    marks.set(current.id, mark);
+    gradedThisVisit = true;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(marks)));
+    } catch {
+      // Keep the current session usable even if the browser rejects the write.
+    }
+    updateProgress();
+    if (reviewOnly.checked && mark === 'learned') rebuildDeck(index, true);
+    else updatePosition();
+  }
+
+  questions.forEach(question => {
+    question.hidden = true;
+    question.querySelector('.prompt').tabIndex = -1;
+  });
+  topic.addEventListener('change', () => rebuildDeck());
+  reviewOnly.addEventListener('change', () => rebuildDeck());
+  previous.addEventListener('click', () => showQuestion(deck[deck.indexOf(current) - 1], true));
+  next.addEventListener('click', () => showQuestion(deck[deck.indexOf(current) + 1], true));
+  learned.addEventListener('click', () => grade('learned'));
+  revisit.addEventListener('click', () => grade('review'));
+  byId('quiz-show-all').addEventListener('click', () => {
+    reviewOnly.checked = false;
+    rebuildDeck(0, true);
+  });
+  quiz.classList.add('quiz-enhanced');
+  byId('quiz-tools').hidden = false;
+  byId('quiz-position').hidden = false;
+  grades.hidden = false;
+  memoBox.hidden = false;
+  updateProgress();
+  rebuildDeck();
+})();
+</script>
+</body></html>

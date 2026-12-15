@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Bash試験</title>
+  <style>
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #1c2128;
+  --muted: #5d6671;
+  --border: #d5dae1;
+  --accent: #1f6feb;
+  --accent-text: #ffffff;
+  --accent-soft: #e7f0fe;
+  --ok: #1a7f37;
+  --ok-soft: #dff5e4;
+  --ng: #c5221f;
+  --ng-soft: #fde8e6;
+  --code-bg: #f0f2f5;
+  --none: #e3e6eb;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216;
+    --surface: #181c22;
+    --text: #e4e8ee;
+    --muted: #98a1ad;
+    --border: #2f3640;
+    --accent: #58a0ff;
+    --accent-text: #0b1420;
+    --accent-soft: #17273d;
+    --ok: #4cc267;
+    --ok-soft: #15291c;
+    --ng: #ff6b63;
+    --ng-soft: #331a19;
+    --code-bg: #0f1216;
+    --none: #2a3039;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+#app {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.loading {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.page-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+
+.notice {
+  border: 1px solid var(--ng);
+  background: var(--ng-soft);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+/* ボタン類 */
+
+.btn {
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn.big {
+  padding: 10px 22px;
+  font-size: 16px;
+}
+
+.btn.small {
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.btn.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.btn.ng {
+  border-color: var(--ng);
+  color: var(--ng);
+}
+
+.btn.ok:hover,
+.btn.ok.is-on {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.btn.ng:hover,
+.btn.ng.is-on {
+  background: var(--ng-soft);
+  border-color: var(--ng);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.link:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.link.danger:not(:disabled) {
+  color: var(--ng);
+}
+
+/* 集計 */
+
+.stats {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 14px;
+}
+
+.stat-num {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-num small {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--none);
+}
+
+.bar.thin {
+  height: 4px;
+  margin-bottom: 16px;
+}
+
+.bar-correct {
+  background: var(--ok);
+}
+
+.bar-wrong {
+  background: var(--ng);
+}
+
+.bar-accent {
+  background: var(--accent);
+}
+
+.level {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+/* 出題設定 */
+
+.field {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+
+.field-label {
+  padding-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.seg {
+  display: inline-flex;
+  justify-self: start;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg-btn {
+  padding: 5px 16px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.seg-btn:last-child {
+  border-right: 0;
+}
+
+.seg-btn.is-on {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 3px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.chip-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+/* 章別の進捗 */
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.legend .sample {
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+}
+
+.legend .sample:first-child {
+  margin-left: 0;
+}
+
+.ch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px 150px;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+
+.ch-name {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ch-num {
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stars {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.tiles {
+  display: flex;
+  gap: 3px;
+}
+
+.tile {
+  display: inline-block;
+  width: 31px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--none);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: center;
+}
+
+button.tile:hover {
+  border-color: var(--accent);
+}
+
+.tile.s-correct {
+  background: var(--ok);
+  color: #fff;
+}
+
+.tile.s-wrong {
+  background: var(--ng);
+  color: #fff;
+}
+
+.ch-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ch-action {
+  text-align: right;
+}
+
+.done {
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 出題画面 */
+
+.quiz-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.quiz-pos {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.badge {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--none);
+  font-size: 12px;
+}
+
+.badge.s-correct {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge.s-wrong {
+  background: var(--ng-soft);
+  color: var(--ng);
+}
+
+.question h2 {
+  font-size: 20px;
+}
+
+.context {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--border);
+  background: var(--bg);
+  border-radius: 0 6px 6px 0;
+  font-size: 14px;
+}
+
+.context-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.md > :last-child {
+  margin-bottom: 0;
+}
+
+.md code,
+.choice code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font: 0.92em var(--mono);
+}
+
+.md pre,
+.previous pre {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  font: 13px/1.55 var(--mono);
+  overflow-x: auto;
+}
+
+.previous pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md pre code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+
+.md ul,
+.md ol {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+
+.md h4 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+
+.table-wrap {
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+.md table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.md th,
+.md td {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.md th {
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.answer-input {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: 14px/1.55 var(--mono);
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.hint {
+  font-size: 12px;
+}
+
+p.hint {
+  margin: 12px 0 0;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.choice-key {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.choice.is-correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.choice.is-wrong {
+  border-color: var(--ng);
+  background: var(--ng-soft);
+}
+
+.result {
+  margin-top: 14px;
+  font-weight: 700;
+}
+
+.result.ok {
+  color: var(--ok);
+}
+
+.result.ng {
+  color: var(--ng);
+}
+
+.answer {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.answer-title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.previous {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.previous summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.previous pre {
+  margin: 8px 0 0;
+}
+
+.grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.grade-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quiz-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 結果 */
+
+.result-list {
+  margin: 18px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.result-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.mark {
+  width: 18px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--muted);
+}
+
+.mark.s-correct {
+  color: var(--ok);
+}
+
+.mark.s-wrong {
+  color: var(--ng);
+}
+
+.result-id {
+  width: 44px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* トースト */
+
+#toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.toast {
+  padding: 10px 14px;
+  border: 1px solid var(--ng);
+  border-radius: 8px;
+  background: var(--ng-soft);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+@media (max-width: 900px) {
+  .ch-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+
+  .ch-name {
+    grid-column: 1 / -1;
+  }
+
+  .tiles {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .ch-score {
+    text-align: left;
+  }
+}
+
+@media (max-width: 760px) {
+  .stats {
+    gap: 24px;
+  }
+
+  .field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .start-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.md, .choice {
+  overflow-wrap: anywhere;
+}
+
+.progress-files {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.progress-files summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.progress-files p {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 480px) {
+  #app { padding: 18px 12px 40px; }
+  .card { padding: 16px 12px; }
+  .seg-btn { padding: 5px 10px; }
+  .legend { display: block; }
+  .legend .sample { vertical-align: -2px; margin-right: 4px; }
+  .quiz-head { flex-wrap: wrap; gap: 4px 8px; }
+  .stats { flex-wrap: wrap; gap: 12px 20px; }
+}
+</style>
+</head>
+<body>
+  <main id="app">
+    <p class="loading">読み込み中…</p>
+    <noscript>このアプリは JavaScript を有効にして利用してください。</noscript>
+  </main>
+  <div id="toasts" aria-live="polite"></div>
+  <script id="exam-data" type="application/json">
+{
+  "title": "PEN-200 / OSCP+ 対策 Bash完全問題集【全120問】",
+  "chapters": [
+    {"num": 1, "title": "Bash・シェルの基本", "importance": "★★★", "preamble": ""},
+    {"num": 2, "title": "ファイル・ディレクトリ操作", "importance": "★★★", "preamble": ""},
+    {"num": 3, "title": "変数・クォート・展開", "importance": "★★★", "preamble": ""},
+    {"num": 4, "title": "パイプ・リダイレクト", "importance": "★★★", "preamble": "PEN-200では特に重要な分野です。複数のセキュリティツールの出力を加工するときに頻繁に利用します。\n\nLinuxのプロセスが通常持つ3種類の標準ストリーム"},
+    {"num": 5, "title": "grep・正規表現", "importance": "★★★", "preamble": "Q41〜Q48では、以下の架空のサービス調査結果 `services.txt` を使用する。\n\n```\n22/tcp open ssh\n80/tcp open http\n443/tcp open https\n445/tcp open microsoft-ds\n8080/tcp closed http-proxy\n3306/tcp filtered mysql\n```"},
+    {"num": 6, "title": "awk・sed・テキスト処理", "importance": "★★★", "preamble": ""},
+    {"num": 7, "title": "ユーザー・権限・システム調査", "importance": "★★★", "preamble": "Linux Privilege Escalationを理解するための基礎となる分野です。\n\nLinuxのファイル権限の読み方\n\nr = 4（読み取り）\n\nw = 2（書き込み）\n\nx = 1（実行）"},
+    {"num": 8, "title": "引数・条件分岐・終了ステータス", "importance": "★★★", "preamble": ""},
+    {"num": 9, "title": "ループ・配列・関数", "importance": "★★★", "preamble": ""},
+    {"num": 10, "title": "プロセス・ジョブ・シェル管理", "importance": "★★", "preamble": ""},
+    {"num": 11, "title": "ネットワーク・通信・ファイル転送", "importance": "★★★", "preamble": "ここではBashそのものに加え、PEN-200でBashから頻繁に操作するネットワーク関連コマンドを扱う。"},
+    {"num": 12, "title": "総合実践・スクリプト作成", "importance": "★★★", "preamble": "この章は最も重要です。解答を読む前に、実際にKali Linux上でスクリプトを作成してください。"}
+  ],
+  "questions": [
+    {"id": 1, "chapter": 1, "title": "シェルの役割", "body": "Bashの説明として最も正しいものはどれか。", "type": "choice", "choices": [{"key": "A", "text": "Linuxのカーネルそのもの"}, {"key": "B", "text": "ユーザーのコマンドを解釈して実行するプログラム"}, {"key": "C", "text": "ファイルシステムの一種"}, {"key": "D", "text": "ターミナルを表示するGUIアプリケーション"}], "correct": "B", "answer": "Bashはコマンドの解釈、変数展開、リダイレクト、プログラムの実行などを担うシェル。"},
+    {"id": 2, "chapter": 1, "title": "シェルの種類", "body": "以下のうち、シェルではないものはどれか。", "type": "choice", "choices": [{"key": "A", "text": "bash"}, {"key": "B", "text": "zsh"}, {"key": "C", "text": "dash"}, {"key": "D", "text": "grep"}], "correct": "D", "answer": "`grep` はテキスト検索コマンドであり、シェルではない。"},
+    {"id": 3, "chapter": 1, "title": "現在のシェル", "body": "以下のコマンドは何を表示するか。また、現在実行中のシェルと必ず一致するか。\n\n```\necho \"$SHELL\"\n```", "type": "text", "choices": [], "correct": null, "answer": "通常、ログイン時に設定されたデフォルトシェルのパスを表示する。現在動作しているシェルとは限らない。現在の対話シェルを調べるには、例えば `ps -p \"$$\" -o comm=` を使用する。"},
+    {"id": 4, "chapter": 1, "title": "コマンドの検索", "body": "以下のコマンドは何を調べているか。\n\n```\ncommand -v python3\n```", "type": "text", "choices": [], "correct": null, "answer": "`python3` がコマンドとして利用可能か、どのように解決されるかを確認する。"},
+    {"id": 5, "chapter": 1, "title": "コマンドの種類", "body": "以下のコマンドはどのような情報を表示するか。\n\n```\ntype cd\ntype ls\ntype -a python3\n```", "type": "text", "choices": [], "correct": null, "answer": "`type` はシェルの組み込みコマンド、エイリアス、関数、外部コマンドなどを識別する。`-a` は該当する候補をすべて表示する。"},
+    {"id": 6, "chapter": 1, "title": "マニュアル", "body": "以下の3つの違いを説明せよ。\n\n```\nman grep\ngrep --help\nhelp cd\n```", "type": "text", "choices": [], "correct": null, "answer": "- `man`：詳細なマニュアル。\n- `--help`：コマンドの簡易ヘルプ。\n- `help`：Bash組み込みコマンドのヘルプ。"},
+    {"id": 7, "chapter": 1, "title": "シバン（Shebang）", "body": "スクリプトの先頭に以下を記述する意味は何か。\n\n```\n#!/bin/bash\n```\n\nまた、`#!/usr/bin/env bash` との違いは何か。", "type": "text", "choices": [], "correct": null, "answer": "スクリプトを直接実行するときに利用するインタープリタを指定する。`/bin/bash` は絶対パス指定、`/usr/bin/env bash` はPATHからBashを検索する方式。"},
+    {"id": 8, "chapter": 1, "title": "スクリプトの実行", "body": "以下の2つの実行方法の違いを説明せよ。\n\n```\nbash script.sh\n./script.sh\n```", "type": "text", "choices": [], "correct": null, "answer": "`bash script.sh` はBashにファイルを読み込ませるため、ファイル自体に実行権限は不要。`./script.sh` は直接実行するので、通常は実行権限と適切なインタープリタ指定が必要。"},
+    {"id": 9, "chapter": 1, "title": "sourceコマンド", "body": "次の2つの実行方法は、変数やカレントディレクトリへの影響という観点で何が異なるか。\n\n```\nbash setup.sh\nsource setup.sh\n```", "type": "text", "choices": [], "correct": null, "answer": "`bash setup.sh` は別のBashプロセスで実行する。`source setup.sh` は現在のシェル内で実行するため、変数やディレクトリの変更が残る。"},
+    {"id": 10, "chapter": 1, "title": "Bashとターミナル", "body": "以下の4つの関係を説明せよ。\n\n- ターミナル（Terminal）\n- シェル（Shell）\n- カーネル（Kernel）\n- 外部コマンド（External command）", "type": "text", "choices": [], "correct": null, "answer": "コマンド実行の概念図。シェルや外部コマンドはカーネルの機能を利用して動作する。\n\n**補足（アプリ側で追加。原文は図が欠落）：**\n\n- ターミナル：キーボード入力と画面表示を担当するプログラム。入力をシェルに渡し、出力を表示する。\n- シェル：受け取ったコマンド文字列を解釈し、組み込みコマンドを実行したり外部コマンドを起動したりする。\n- 外部コマンド：`/usr/bin/ls` のようにファイルとして存在する実行プログラム。シェルが子プロセスとして起動する。\n- カーネル：プロセス生成・ファイル操作・ネットワークなどをシステムコール経由で提供するOSの中核。"},
+    {"id": 11, "chapter": 2, "title": "カレントディレクトリ", "body": "現在の作業ディレクトリを表示するコマンドを書け。", "type": "text", "choices": [], "correct": null, "answer": "`pwd`"},
+    {"id": 12, "chapter": 2, "title": "ファイル一覧", "body": "隠しファイルを含め、所有者、権限、ファイルサイズを確認するコマンドを書け。ファイルサイズは人間が読みやすい単位で表示すること。", "type": "text", "choices": [], "correct": null, "answer": "`ls -lah`"},
+    {"id": 13, "chapter": 2, "title": "ディレクトリ移動", "body": "以下のコマンドの意味をそれぞれ説明せよ。\n\n```\ncd ..\ncd ~\ncd -\ncd /\n```", "type": "text", "choices": [], "correct": null, "answer": "親ディレクトリ、ホーム、直前の作業ディレクトリ、ルートディレクトリへの移動"},
+    {"id": 14, "chapter": 2, "title": "絶対パスと相対パス", "body": "現在のディレクトリが `/home/kali/lab` の場合、次のパスはどこを指すか。\n\n```\n../tools/script.sh\n./results.txt\n/etc/passwd\n```", "type": "text", "choices": [], "correct": null, "answer": "`/home/kali/tools/script.sh`、`/home/kali/lab/results.txt`、`/etc/passwd`"},
+    {"id": 15, "chapter": 2, "title": "ディレクトリ作成", "body": "以下のディレクトリ構造を1コマンドで作成せよ。\n\n```\nlab/\n├── scans/\n├── evidence/\n├── scripts/\n└── notes/\n```", "type": "text", "choices": [], "correct": null, "answer": "`mkdir -p lab/{scans,evidence,scripts,notes}`"},
+    {"id": 16, "chapter": 2, "title": "コピー", "body": "以下の違いを説明せよ。\n\n```\ncp report.txt backup.txt\ncp -r reports/ backup/\ncp -a reports/ backup/\n```", "type": "text", "choices": [], "correct": null, "answer": "通常コピー、再帰コピー、属性を可能な限り保持したアーカイブ形式のコピー"},
+    {"id": 17, "chapter": 2, "title": "ファイルの種類", "body": "拡張子のない `unknown` というファイルが、テキスト、画像、実行バイナリのどれなのかを調べるコマンドを書け。", "type": "text", "choices": [], "correct": null, "answer": "`file unknown`"},
+    {"id": 18, "chapter": 2, "title": "ファイル検索", "body": "現在のディレクトリ以下から、拡張子が `.conf` の通常ファイルを再帰的に検索せよ。", "type": "text", "choices": [], "correct": null, "answer": "`find . -type f -name '*.conf'`"},
+    {"id": 19, "chapter": 2, "title": "findとlocate", "body": "以下のコマンドの違いを説明せよ。\n\n```\nfind . -name '*.txt'\nlocate report.txt\n```", "type": "text", "choices": [], "correct": null, "answer": "`find` は実際のファイルシステムを検索。`locate` は事前作成されたデータベースを検索"},
+    {"id": 20, "chapter": 2, "title": "リンク", "body": "以下のコマンドはそれぞれ何を作成するか。元のファイルを削除するとどうなるか。\n\n```\nln original.txt hardlink.txt\nln -s original.txt symlink.txt\n```", "type": "text", "choices": [], "correct": null, "answer": "ハードリンクとシンボリックリンク\n\n**補足：** ハードリンクは同じinodeを参照する別の名前なので、元の名前を削除してもデータにアクセスできる。シンボリックリンクはパスを参照するため、参照先を削除するとリンク切れになる。"},
+    {"id": 21, "chapter": 3, "title": "変数の定義", "body": "正しいBashの変数定義はどれか。", "type": "choice", "choices": [{"key": "A", "text": "`name = \"kali\"`"}, {"key": "B", "text": "`$name = \"kali\"`"}, {"key": "C", "text": "`name=\"kali\"`"}, {"key": "D", "text": "`var name=\"kali\"`"}], "correct": "C", "answer": "`=` の前後に空白を入れない。"},
+    {"id": 22, "chapter": 3, "title": "変数展開", "body": "以下の実行結果を答えよ。\n\n```\nname=\"kali\"\n\necho \"$name\"\necho '$name'\necho \\$name\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nkali\n$name\n$name\n```\n\nダブルクォート内では変数展開される。シングルクォート内では原則として文字列がそのまま扱われる。"},
+    {"id": 23, "chapter": 3, "title": "変数名の境界", "body": "以下の2つの違いを説明せよ。\n\n```\nname=\"scan\"\n\necho \"$name_result\"\necho \"${name}_result\"\n```\n\n`name_result` は未定義で、`set -u` は無効とする。", "type": "text", "choices": [], "correct": null, "answer": "1行目は未定義の変数 `name_result` を参照するため空行。2行目は `scan_result`。"},
+    {"id": 24, "chapter": 3, "title": "コマンド置換", "body": "以下のコードで変数 `current` に何が格納されるか。\n\n```\ncurrent=$(pwd)\necho \"$current\"\n```", "type": "text", "choices": [], "correct": null, "answer": "カレントディレクトリのパス。`$(...)` はコマンド置換であり、標準出力を文字列として取得する。末尾の改行は除去される。"},
+    {"id": 25, "chapter": 3, "title": "算術展開", "body": "以下の実行結果を答えよ。\n\n```\na=10\nb=3\n\necho \"$((a + b))\"\necho \"$((a / b))\"\necho \"$((a % b))\"\n```", "type": "text", "choices": [], "correct": null, "answer": "```\n13\n3\n1\n```\n\nBashの算術演算は基本的に整数演算。"},
+    {"id": 26, "chapter": 3, "title": "環境変数", "body": "以下の違いを説明せよ。\n\n```\nTARGET=\"localhost\"\nexport TARGET=\"localhost\"\n```", "type": "text", "choices": [], "correct": null, "answer": "通常の変数は、明示的にexportしない限り子プロセスには環境変数として継承されない。`export` は継承対象にする。"},
+    {"id": 27, "chapter": 3, "title": "PATH", "body": "以下の意味を説明せよ。\n\n```\nexport PATH=\"$PATH:$HOME/tools\"\n```\n\nまた、`PATH` にカレントディレクトリ `.` を含めることには、どのようなセキュリティリスクがあるか。", "type": "text", "choices": [], "correct": null, "answer": "コマンドの検索パスの末尾に `$HOME/tools` を追加する。信頼できないディレクトリをPATHに含めると、意図しない同名プログラムを実行するリスクが生じる。"},
+    {"id": 28, "chapter": 3, "title": "クォートとワイルドカード", "body": "現在のディレクトリには `a.txt` と `b.txt` が存在する。\n\n以下の実行結果をそれぞれ答えよ。\n\n```\necho *.txt\necho \"*.txt\"\necho '*.txt'\n```", "type": "text", "choices": [], "correct": null, "answer": "```\na.txt b.txt\n*.txt\n*.txt\n```\n\nクォートするとパス名展開（glob）が抑止される。"},
+    {"id": 29, "chapter": 3, "title": "ブレース展開", "body": "以下の実行結果を答えよ。\n\n```\necho {1..5}\necho {a,b,c}.txt\necho lab{01..03}\n```", "type": "text", "choices": [], "correct": null, "answer": "```\n1 2 3 4 5\na.txt b.txt c.txt\nlab01 lab02 lab03\n```"},
+    {"id": 30, "chapter": 3, "title": "パラメータ展開", "body": "以下の実行結果を答えよ。\n\n```\nfilename=\"report.txt\"\n\necho \"${filename%.txt}\"\necho \"${filename##*.}\"\necho \"${filename^^}\"\necho \"${missing:-default}\"\n```\n\n`missing` は未定義とする。", "type": "text", "choices": [], "correct": null, "answer": "```\nreport\ntxt\nREPORT\ndefault\n```\n\nパラメータ展開は外部コマンドを起動する必要がないため、簡単な文字列加工に有用。\n\n### **重要な展開構文のまとめ**\n\n| 構文                | 用途                |\n| ----------------- | ----------------- |\n| `$var`            | 変数展開              |\n| `${var}`          | 変数名を明示            |\n| `$(command)`      | コマンド置換            |\n| `$((expression))` | 算術展開              |\n| `${var:-default}` | 未定義・空文字の場合のデフォルト値 |\n| `${#var}`         | 文字列の長さ            |\n| `${var%pattern}`  | 末尾の最短一致を削除        |\n| `${var%%pattern}` | 末尾の最長一致を削除        |\n| `${var#pattern}`  | 先頭の最短一致を削除        |\n| `${var##pattern}` | 先頭の最長一致を削除        |\n| `${var^^}`        | 大文字変換             |\n| `${var,,}`        | 小文字変換             |"},
+    {"id": 31, "chapter": 4, "title": "ファイルディスクリプタ", "body": "標準入力、標準出力、標準エラー出力に対応するファイルディスクリプタ番号を答えよ。", "type": "text", "choices": [], "correct": null, "answer": "標準入力＝0、標準出力＝1、標準エラー出力＝2。"},
+    {"id": 32, "chapter": 4, "title": "上書きと追記", "body": "以下のコードを実行した後の `result.txt` の内容を答えよ。\n\n```\necho \"first\" > result.txt\necho \"second\" >> result.txt\necho \"third\" > result.txt\necho \"fourth\" >> result.txt\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nthird\nfourth\n```\n\n`>` は上書き、`>>` は追記。"},
+    {"id": 33, "chapter": 4, "title": "エラー出力", "body": "コマンドの標準エラー出力だけを `errors.log` に保存する方法を書け。", "type": "text", "choices": [], "correct": null, "answer": "```\nsome_command 2> errors.log\n```"},
+    {"id": 34, "chapter": 4, "title": "エラー出力の破棄", "body": "以下のコマンドは何をしているか。\n\n```\nfind /etc -name '*.conf' 2>/dev/null\n```", "type": "text", "choices": [], "correct": null, "answer": "`/etc` 以下の設定ファイルを検索し、Permission deniedなどのエラーメッセージを破棄する。ただし、調査時には重要なエラーまで見えなくなる点に注意する。"},
+    {"id": 35, "chapter": 4, "title": "標準出力とエラーの統合", "body": "以下の意味を説明せよ。\n\n```\nsome_command > result.log 2>&1\n```", "type": "text", "choices": [], "correct": null, "answer": "標準出力をファイルに向けた後、標準エラー出力も同じ出力先に向ける。"},
+    {"id": 36, "chapter": 4, "title": "リダイレクトの順序", "body": "以下の2つは同じ動作になるか。\n\n```\nsome_command > output.txt 2>&1\nsome_command 2>&1 > output.txt\n```", "type": "text", "choices": [], "correct": null, "answer": "異なる。リダイレクトは左から右に処理される。\n\nsome_command > output.txt 2>&1\n\n標準出力と標準エラー出力の両方がファイルへ。\n\nsome_command 2>&1 > output.txt\n\n元の標準出力先が端末の場合、標準エラーは端末に残る。"},
+    {"id": 37, "chapter": 4, "title": "パイプ", "body": "以下のコマンドの処理を左から順番に説明せよ。\n\n```\ncat access.log | grep 'ERROR' | wc -l\n```", "type": "text", "choices": [], "correct": null, "answer": "ファイルを読み込む → `ERROR` を含む行を抽出する → 行数を数える。\n\nより簡潔には `grep -c 'ERROR' access.log` でもよい。"},
+    {"id": 38, "chapter": 4, "title": "tee", "body": "以下のコマンドの利点を説明せよ。\n\n```\nsome_command | tee result.log\n```\n\nまた、ファイルを上書きせず追記する方法を書け。", "type": "text", "choices": [], "correct": null, "answer": "端末に出力しながらファイルにも保存できる。追記する場合は `tee -a result.log`。"},
+    {"id": 39, "chapter": 4, "title": "Here Document", "body": "以下のコードの実行後、`config.txt` はどのような内容になるか。\n\n```\ncat > config.txt \u003c\u003cEOF\nhost=localhost\nport=8080\nprotocol=http\nEOF\n```\n\nまた、`\u003c\u003c'EOF'` と書いた場合の違いを説明せよ。", "type": "text", "choices": [], "correct": null, "answer": "```\nhost=localhost\nport=8080\nprotocol=http\n```\n\n`\u003c\u003c'EOF'` とすると、Here Document内の変数展開やコマンド置換などが抑止される。"},
+    {"id": 40, "chapter": 4, "title": "Here Stringとプロセス置換", "body": "以下の2つのコマンドは何をしているか。\n\n```\ngrep 'http' \u003c\u003c\u003c \"$url\"\ndiff \u003c(sort a.txt) \u003c(sort b.txt)\n```", "type": "text", "choices": [], "correct": null, "answer": "Here Stringは文字列をコマンドの標準入力に渡す。プロセス置換はコマンド出力をファイルのように扱えるようにする。後者の例では2ファイルの行をそれぞれソートしてから比較する。"},
+    {"id": 41, "chapter": 5, "title": "基本検索", "body": "`open` を含む行だけを表示するコマンドを書け。", "type": "text", "choices": [], "correct": null, "answer": "`grep 'open' services.txt`"},
+    {"id": 42, "chapter": 5, "title": "大文字・小文字", "body": "大文字と小文字を区別せずに `ssh` を検索せよ。", "type": "text", "choices": [], "correct": null, "answer": "`grep -i 'ssh' services.txt`"},
+    {"id": 43, "chapter": 5, "title": "反転検索", "body": "`closed` を含まない行だけを表示せよ。", "type": "text", "choices": [], "correct": null, "answer": "`grep -v 'closed' services.txt`"},
+    {"id": 44, "chapter": 5, "title": "行番号", "body": "`http` を含む行を行番号付きで表示せよ。", "type": "text", "choices": [], "correct": null, "answer": "`grep -n 'http' services.txt`"},
+    {"id": 45, "chapter": 5, "title": "行数", "body": "`open` に一致する行数を求めよ。", "type": "text", "choices": [], "correct": null, "answer": "`grep -c 'open' services.txt`（結果：4）"},
+    {"id": 46, "chapter": 5, "title": "単語の完全一致", "body": "以下のコマンドの結果はどう異なるか。\n\n```\ngrep 'http' services.txt\ngrep -w 'http' services.txt\n```\n\n`http-proxy` が結果に含まれるかどうかにも注意せよ。", "type": "text", "choices": [], "correct": null, "answer": "通常の `grep` は `http`、`https`、`http-proxy` に一致する。`grep -w` は `http`、`http-proxy` に一致し、`https` には一致しない。\n\nハイフンは単語を構成する文字ではないため、`http-proxy` 内の `http` も単語一致と判定される。サービス名が厳密に `http` である行を取りたい場合には、例えば以下を利用する。\n\n```\nawk '$3 == \"http\"' services.txt\n```"},
+    {"id": 47, "chapter": 5, "title": "OR条件", "body": "`ssh` または `mysql` を含む行を1回の `grep` で検索せよ。", "type": "text", "choices": [], "correct": null, "answer": "`grep -E 'ssh|mysql' services.txt`"},
+    {"id": 48, "chapter": 5, "title": "ポート番号の抽出", "body": "各行の先頭にある数字だけを抽出し、次の結果を得るコマンドを書け。\n\n```\n22\n80\n443\n445\n8080\n3306\n```", "type": "text", "choices": [], "correct": null, "answer": "`grep -oE '^[0-9]+' services.txt`"},
+    {"id": 49, "chapter": 5, "title": "正規表現", "body": "以下の正規表現の意味をそれぞれ説明せよ。\n\n| 正規表現           | 意味 |\n| -------------- | -- |\n| `^root`        | ?  |\n| `bash$`        | ?  |\n| `^[0-9]+$`     | ?  |\n| `a.b`          | ?  |\n| `ab*`          | ?  |\n| `ab+`          | ?  |\n| `[^0-9]`       | ?  |\n| `[[:space:]]+` | ?  |\n\n拡張正規表現（ERE）を前提とする。", "type": "text", "choices": [], "correct": null, "answer": "| 正規表現           | 意味           |\n| -------------- | ------------ |\n| `^root`        | rootで始まる     |\n| `bash$`        | bashで終わる     |\n| `^[0-9]+$`     | 行全体が1文字以上の数字 |\n| `a.b`          | aとbの間に任意の1文字 |\n| `ab*`          | aに続くbが0回以上   |\n| `ab+`          | aに続くbが1回以上   |\n| `[^0-9]`       | 数字以外の1文字     |\n| `[[:space:]]+` | 1文字以上の空白文字   |"},
+    {"id": 50, "chapter": 5, "title": "IPアドレスの抽出", "body": "以下の文字列から、IPv4アドレスらしい文字列だけを抽出する `grep` コマンドを書け。\n\n```\nHost 192.0.2.10 is up\nHost 192.0.2.20 is down\nConnected to 198.51.100.5\n```\n\nさらに、正規表現で抽出できた文字列が必ず正しいIPv4アドレスとは限らない理由を説明せよ。", "type": "text", "choices": [], "correct": null, "answer": "```\ngrep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}' hosts.log\n```\n\nこの式は `999.999.999.999` などにも一致する。IPv4としての厳密な検証には各オクテットが0〜255の範囲内かどうかなどの追加判定が必要。"},
+    {"id": 51, "chapter": 6, "title": "cut", "body": "次のファイルからユーザー名に当たる第1フィールドだけを抽出せよ。\n\n```\nroot:x:0:0:root:/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\nbob:x:1001:1001::/home/bob:/bin/sh\n```\n\nファイル名は `users.txt` とする。", "type": "text", "choices": [], "correct": null, "answer": "```\ncut -d ':' -f 1 users.txt\n```"},
+    {"id": 52, "chapter": 6, "title": "awkによる列抽出", "body": "以下のファイルからIPアドレスとポート番号だけを表示せよ。\n\n```\n192.0.2.10 22 ssh\n192.0.2.20 80 http\n192.0.2.30 443 https\n```\n\nファイル名は `hosts.txt` とする。", "type": "text", "choices": [], "correct": null, "answer": "```\nawk '{print $1, $2}' hosts.txt\n```"},
+    {"id": 53, "chapter": 6, "title": "awkによる条件抽出", "body": "Q52のファイルから、ポート番号が80以上の行についてIPアドレスだけを表示せよ。", "type": "text", "choices": [], "correct": null, "answer": "```\nawk '$2 >= 80 {print $1}' hosts.txt\n```"},
+    {"id": 54, "chapter": 6, "title": "awkの特殊変数", "body": "以下の変数の意味を答えよ。\n\n```\n$0\n$1\n$NF\nNF\nNR\nFS\n```", "type": "text", "choices": [], "correct": null, "answer": "| 変数    | 意味              |\n| ----- | --------------- |\n| `$0`  | 現在のレコード全体       |\n| `$1`  | 第1フィールド         |\n| `$NF` | 最後のフィールド        |\n| `NF`  | 現在のフィールド数       |\n| `NR`  | 現在までに読み込んだレコード数 |\n| `FS`  | 入力フィールド区切り文字    |"},
+    {"id": 55, "chapter": 6, "title": "sedによる置換", "body": "ファイル `config.txt` 内にあるすべての `localhost` を `127.0.0.1` に置換し、結果を標準出力に表示せよ。", "type": "text", "choices": [], "correct": null, "answer": "```\nsed 's/localhost/127.0.0.1/g' config.txt\n```\n\n元のファイル自体を書き換える場合にはGNU sedの `-i` を利用する。"},
+    {"id": 56, "chapter": 6, "title": "sedによる行削除", "body": "以下のコマンドは何をしているか。\n\n```\nsed '/^#/d' config.txt\nsed '/^$/d' config.txt\nsed -n '10,20p' config.txt\n```", "type": "text", "choices": [], "correct": null, "answer": "コメント行の除去、空行の除去、10〜20行目だけの表示。"},
+    {"id": 57, "chapter": 6, "title": "sort", "body": "以下のファイルを昇順で並べ替える場合、`sort` と `sort -n` の結果はそれぞれどうなるか。\n\n```\n22\n443\n80\n8080\n```", "type": "text", "choices": [], "correct": null, "answer": "**sort**\n\n22\\\n443\\\n80\\\n8080\n\n文字列として比較\n\n**sort -n**\n\n22\\\n80\\\n443\\\n8080\n\n数値として比較"},
+    {"id": 58, "chapter": 6, "title": "uniq", "body": "以下のファイルについて、`uniq` と `sort -u` の出力結果を答えよ。\n\n```\nssh\nhttp\nssh\nssh\nhttps\nhttp\n```", "type": "text", "choices": [], "correct": null, "answer": "**uniq**\n\nssh\\\nhttp\\\nssh\\\nhttps\\\nhttp\n\n隣接する重複行のみ除去\n\n**sort -u**\n\nhttp\\\nhttps\\\nssh\n\nソートして重複除去"},
+    {"id": 59, "chapter": 6, "title": "tr・head・tail・wc", "body": "以下のコマンドの意味を答えよ。\n\n```\ntr '[:lower:]' '[:upper:]'\ntr -d '\\r'\nhead -n 10 result.txt\ntail -f access.log\nwc -l result.txt\n```", "type": "text", "choices": [], "correct": null, "answer": "小文字を大文字に変換、CR文字の削除、先頭10行の表示、ログへの追加を継続監視、改行数のカウント。"},
+    {"id": 60, "chapter": 6, "title": "複数コマンドの組み合わせ", "body": "第5章の `services.txt` から、状態が `open` のポート番号だけを抽出し、数値順で並べ、カンマ区切りの1行にせよ。\n\n期待する出力：\n\n```\n22,80,443,445\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nawk '$2 == \"open\" {print $1}' services.txt |\n    cut -d '/' -f 1 |\n    sort -n |\n    paste -sd ',' -\n```\n\nパイプによるデータ加工の流れ\n\n**awk**\n\nopenの行から第1列を抽出\n\n22/tcp  80/tcp  443/tcp  445/tcp\n\n**cut**\n\nプロトコル部分を除去\n\n22  80  443  445\n\n**sort -n**\n\nポート番号を数値順に整理\n\n22  80  443  445\n\n**paste**\n\nカンマ区切りの1行に変換\n\n22,80,443,445\n\n中間結果は見やすさのため横並びで表示しています。\n\nこのように、単機能のコマンドを組み合わせて複雑な処理を実装する考え方が重要。"},
+    {"id": 61, "chapter": 7, "title": "ユーザー情報", "body": "以下のコマンドの違いを説明せよ。\n\n```\nwhoami\nid\nwho\ngroups\n```", "type": "text", "choices": [], "correct": null, "answer": "| コマンド     | 意味               |\n| -------- | ---------------- |\n| `whoami` | 実効ユーザー名          |\n| `id`     | UID、GID、所属グループなど |\n| `who`    | ログイン中のユーザー情報     |\n| `groups` | 所属グループ           |"},
+    {"id": 62, "chapter": 7, "title": "パーミッションの読み取り", "body": "以下のファイルについて、所有者、所属グループ、各ユーザー区分の権限を答えよ。\n\n```\n-rwxr-xr-- 1 alice developers 1024 Dec 8 script.sh\n```", "type": "text", "choices": [], "correct": null, "answer": "所有者はalice、グループはdevelopers、権限は754。"},
+    {"id": 63, "chapter": 7, "title": "数値による権限設定", "body": "以下の権限を `chmod` で設定するコマンドを書け。\n\n- 所有者：読み取り、書き込み、実行\n- グループ：読み取り、実行\n- その他：権限なし\n\n対象は `script.sh` とする。", "type": "text", "choices": [], "correct": null, "answer": "`chmod 750 script.sh`"},
+    {"id": 64, "chapter": 7, "title": "記号による権限設定", "body": "所有者にだけ実行権限を追加するコマンドを書け。", "type": "text", "choices": [], "correct": null, "answer": "`chmod u+x script.sh`"},
+    {"id": 65, "chapter": 7, "title": "ディレクトリの権限", "body": "通常ファイルに対する `r`、`w`、`x` と、ディレクトリに対する `r`、`w`、`x` はどのように意味が異なるか。", "type": "text", "choices": [], "correct": null, "answer": "| 権限 | 通常ファイル  | ディレクトリ       |\n| -- | ------- | ------------ |\n| r  | 内容の読み取り | エントリ名の一覧取得   |\n| w  | 内容の変更   | エントリの作成・削除など |\n| x  | 実行      | ディレクトリの通過・探索 |\n\nディレクトリ内のファイルを削除できるかは、対象ファイル自身の書き込み権限だけではなく、親ディレクトリの権限やSticky bitなどに依存する。"},
+    {"id": 66, "chapter": 7, "title": "所有者", "body": "以下のコマンドは何を変更するか。\n\n```\nchown alice:developers script.sh\nchgrp developers script.sh\n```", "type": "text", "choices": [], "correct": null, "answer": "`chown` は所有者とグループ、`chgrp` は所属グループを変更する。"},
+    {"id": 67, "chapter": 7, "title": "umask", "body": "`umask` が `022` の場合、新規作成する通常ファイルとディレクトリの一般的な初期パーミッションはそれぞれいくつになるか。", "type": "text", "choices": [], "correct": null, "answer": "通常ファイルは644、ディレクトリは755。作成時に要求される権限がそれぞれ666、777の場合。"},
+    {"id": 68, "chapter": 7, "title": "特殊パーミッション", "body": "以下のファイル権限に含まれる `s` と `t` は何を意味するか。\n\n```\n-rwsr-xr-x\n-rwxr-sr-x\ndrwxrwxrwt\n```\n\nSUID、SGID、Sticky bitについて説明せよ。", "type": "text", "choices": [], "correct": null, "answer": "- SUID：対応する実行ファイルを所有者の実効UIDで動作させる仕組み。\n- SGID：対応する実行ファイルをファイルのグループの実効GIDで動作させる。ディレクトリでは新規ファイルへのグループ継承にも利用される。\n- Sticky bit：共有ディレクトリで他ユーザーのファイルを自由に削除・改名することを制限する。\n\nLinuxでは通常、シェルスクリプトに設定されたSUIDは実行時に無視される。"},
+    {"id": 69, "chapter": 7, "title": "システム情報", "body": "以下のコマンドが提供する情報を答えよ。\n\n```\nuname -a\ncat /etc/os-release\nhostname\nuptime\ndf -h\nfree -h\n```", "type": "text", "choices": [], "correct": null, "answer": "| コマンド                  | 取得情報            |\n| --------------------- | --------------- |\n| `uname -a`            | カーネル・アーキテクチャ等   |\n| `cat /etc/os-release` | OSディストリビューション情報 |\n| `hostname`            | ホスト名            |\n| `uptime`              | 稼働時間・負荷         |\n| `df -h`               | ファイルシステムの容量     |\n| `free -h`             | メモリ・スワップ使用状況    |"},
+    {"id": 70, "chapter": 7, "title": "権限とサービスの監査", "body": "自分のLinux VMで、次のコマンドがどのような調査に利用できるかを説明せよ。\n\n```\nsudo -l\nsystemctl list-units --type=service\ncrontab -l\nls -ld /tmp\nstat script.sh\n```\n\n特に、root権限で動作するサービスや定期実行処理において、設定ファイルの書き込み権限を適切に管理する必要がある理由を説明せよ。", "type": "text", "choices": [], "correct": null, "answer": "`sudo -l` はsudoで許可されている操作、`systemctl` はサービス情報、`crontab -l` は現在のユーザーのcron設定、`ls -ld /tmp` は共有ディレクトリの権限、`stat` はファイルの詳細メタデータを調査する。\n\n高い権限で実行される処理が低権限ユーザーによって変更可能なファイルに依存すると、権限の境界が破られる可能性がある。所有者・権限・実行ユーザーの関係を正しく理解することが重要。"},
+    {"id": 71, "chapter": 8, "title": "終了ステータス", "body": "以下の実行結果を答えよ。\n\n```\ntrue\necho $?\n\nfalse\necho $?\n```\n\nまた、Linuxコマンドの終了ステータス `0` は一般的に何を意味するか。", "type": "text", "choices": [], "correct": null, "answer": "`0`、`1` の順番。通常、0は成功、非ゼロは失敗や特別な状態を表す。\n\nなお、`grep` の終了ステータスは、0が一致あり、1が一致なし、2がエラー。非ゼロが必ず異常終了とは限らない。"},
+    {"id": 72, "chapter": 8, "title": "論理演算子", "body": "以下の実行結果を答えよ。\n\n```\ntrue && echo \"A\"\nfalse && echo \"B\"\ntrue || echo \"C\"\nfalse || echo \"D\"\nfalse; echo \"E\"\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nA\nD\nE\n```\n\n| 演算子      | 動作               |\n| -------- | ---------------- |\n| `&&`     | 左側が成功した場合だけ右側を実行 |\n| `\\\\|\\\\|` | 左側が非ゼロの場合だけ右側を実行 |\n| `;`      | 左側の成否に関係なく右側を実行  |\n| `&`      | コマンドを非同期実行       |"},
+    {"id": 73, "chapter": 8, "title": "if文", "body": "以下のコードを実行したときの結果を答えよ。\n\n```\nport=443\n\nif [ \"$port\" -eq 80 ]; then\n    echo \"HTTP\"\nelif [ \"$port\" -eq 443 ]; then\n    echo \"HTTPS\"\nelse\n    echo \"Other\"\nfi\n```", "type": "text", "choices": [], "correct": null, "answer": "`HTTPS`"},
+    {"id": 74, "chapter": 8, "title": "ファイルに対する条件判定", "body": "以下の条件式の意味を答えよ。\n\n```\n[ -e \"$file\" ]\n[ -f \"$file\" ]\n[ -d \"$file\" ]\n[ -r \"$file\" ]\n[ -w \"$file\" ]\n[ -x \"$file\" ]\n[ -s \"$file\" ]\n[ -L \"$file\" ]\n```", "type": "text", "choices": [], "correct": null, "answer": "| 条件   | 意味         |\n| ---- | ---------- |\n| `-e` | パスが存在する    |\n| `-f` | 通常ファイル     |\n| `-d` | ディレクトリ     |\n| `-r` | 読み取り可能     |\n| `-w` | 書き込み可能     |\n| `-x` | 実行・探索可能    |\n| `-s` | サイズが0より大きい |\n| `-L` | シンボリックリンク  |"},
+    {"id": 75, "chapter": 8, "title": "数値と文字列の比較", "body": "以下の演算子の意味を答えよ。\n\n| 演算子   | 意味 |\n| ----- | -- |\n| `-eq` | ?  |\n| `-ne` | ?  |\n| `-gt` | ?  |\n| `-ge` | ?  |\n| `-lt` | ?  |\n| `-le` | ?  |\n| `=`   | ?  |\n| `!=`  | ?  |\n| `-z`  | ?  |\n| `-n`  | ?  |", "type": "text", "choices": [], "correct": null, "answer": "| 演算子   | 意味          |\n| ----- | ----------- |\n| `-eq` | 数値が等しい      |\n| `-ne` | 数値が等しくない    |\n| `-gt` | 数値がより大きい    |\n| `-ge` | 数値が以上       |\n| `-lt` | 数値がより小さい    |\n| `-le` | 数値が以下       |\n| `=`   | 文字列が等しい     |\n| `!=`  | 文字列が等しくない   |\n| `-z`  | 文字列長が0      |\n| `-n`  | 文字列長が0より大きい |"},
+    {"id": 76, "chapter": 8, "title": "testと条件式", "body": "以下の3種類の条件式の違いを説明せよ。\n\n```\n[ \"$a\" = \"$b\" ]\n[[ \"$a\" == \"$b\" ]]\n(( a == b ))\n```\n\nさらに、次のコードの何が問題なのかを説明せよ。\n\n```\nif [$a -eq 10]; then\n    echo \"OK\"\nfi\n```", "type": "text", "choices": [], "correct": null, "answer": "`[ ]` は `test` コマンドに相当する条件判定。`[[ ]]` はBashの拡張条件式で、正規表現やパターンマッチにも対応する。`(( ))` は算術評価。\n\n`[` はコマンド名として扱われるため、前後の空白が必要。\n\n```\nif [ \"$a\" -eq 10 ]; then\n    echo \"OK\"\nfi\n```"},
+    {"id": 77, "chapter": 8, "title": "コマンドライン引数", "body": "以下のスクリプトが存在する。\n\n```\n#!/bin/bash\n\necho \"$0\"\necho \"$1\"\necho \"$2\"\necho \"$#\"\necho \"$@\"\n```\n\n次のコマンドで実行した場合の出力を答えよ。\n\n```\n./script.sh localhost 443\n```", "type": "text", "choices": [], "correct": null, "answer": "```\n./script.sh\nlocalhost\n443\n2\nlocalhost 443\n```"},
+    {"id": 78, "chapter": 8, "title": "引数の展開", "body": "以下の違いを説明せよ。\n\n```\n\"$@\"\n\"$*\"\n```\n\n引数が `first` と `second value` の2個である場合、それぞれどのように展開されるか。", "type": "text", "choices": [], "correct": null, "answer": "ダブルクォート内の `\"$@\"` は個々の引数を保持する。`\"$*\"` はすべての引数を1個の文字列に結合する（通常のIFS設定では空白区切り）。"},
+    {"id": 79, "chapter": 8, "title": "ユーザー入力", "body": "以下のコードの意味を説明せよ。\n\n```\nread -r -p \"Target: \" target\necho \"$target\"\n```\n\nまた、入力された文字を画面に表示しない `read` のオプションを答えよ。", "type": "text", "choices": [], "correct": null, "answer": "プロンプトを表示して入力を受け取り、変数 `target` に保存する。入力を非表示にする場合は `read -s`。"},
+    {"id": 80, "chapter": 8, "title": "オプション引数の処理", "body": "以下のコードについて、`./script.sh -f report.txt -v` と実行した場合、何が起こるか。\n\n```\nwhile getopts \":f:v\" opt; do\n    case \"$opt\" in\n        f) file=\"$OPTARG\" ;;\n        v) verbose=1 ;;\n        *) exit 2 ;;\n    esac\ndone\n\necho \"$file\"\necho \"$verbose\"\n```", "type": "text", "choices": [], "correct": null, "answer": "`file` に `report.txt`、`verbose` に1が設定される。\n\n```\nreport.txt\n1\n```\n\n`getopts` は短いコマンドラインオプションを処理するBash組み込みコマンド。"},
+    {"id": 81, "chapter": 9, "title": "forループ", "body": "以下の実行結果を答えよ。\n\n```\nfor port in 22 80 443; do\n    echo \"Port: $port\"\ndone\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nPort: 22\nPort: 80\nPort: 443\n```"},
+    {"id": 82, "chapter": 9, "title": "数値の繰り返し", "body": "1から10までの整数を1行ずつ表示する処理を、以下の3種類の方法で実装せよ。\n\n- ブレース展開\n- `seq`\n- C言語形式のforループ", "type": "text", "choices": [], "correct": null, "answer": "```\n# ブレース展開\nfor i in {1..10}; do\n    echo \"$i\"\ndone\n\n# seq\nfor i in $(seq 1 10); do\n    echo \"$i\"\ndone\n\n# 算術forループ\nfor ((i=1; i\u003c=10; i++)); do\n    echo \"$i\"\ndone\n```\n\n`{1..10}` の代わりに変数を使いたい場合には、算術forループが扱いやすい。ブレース展開は変数展開より先に行われるため。"},
+    {"id": 83, "chapter": 9, "title": "ファイルの逐次読み込み", "body": "以下のコードが行っている処理を説明せよ。\n\n```\nwhile IFS= read -r line; do\n    echo \"$line\"\ndone \u003c hosts.txt\n```\n\n`IFS=` と `read -r` を指定する理由も答えよ。", "type": "text", "choices": [], "correct": null, "answer": "ファイルを1行ずつ読み込む。`IFS=` は先頭・末尾の空白文字を保持するため、`-r` はバックスラッシュの特殊な解釈を抑止するために指定する。\n\n末尾に改行がないファイルにも対応する場合は次のようにする。\n\n```\nwhile IFS= read -r line || [[ -n \"$line\" ]]; do\n    printf '%s\\n' \"$line\"\ndone \u003c hosts.txt\n```"},
+    {"id": 84, "chapter": 9, "title": "breakとcontinue", "body": "以下の実行結果を答えよ。\n\n```\nfor i in {1..5}; do\n    if [ \"$i\" -eq 2 ]; then\n        continue\n    fi\n\n    if [ \"$i\" -eq 4 ]; then\n        break\n    fi\n\n    echo \"$i\"\ndone\n```", "type": "text", "choices": [], "correct": null, "answer": "```\n1\n3\n```\n\n`continue` は現在のループをスキップし、`break` はループ自体を終了する。"},
+    {"id": 85, "chapter": 9, "title": "配列", "body": "以下の実行結果を答えよ。\n\n```\nports=(22 80 443)\n\necho \"${ports[0]}\"\necho \"${ports[2]}\"\necho \"${#ports[@]}\"\necho \"${ports[@]}\"\n```", "type": "text", "choices": [], "correct": null, "answer": "```\n22\n443\n3\n22 80 443\n```"},
+    {"id": 86, "chapter": 9, "title": "連想配列", "body": "以下のコードの実行結果を答えよ。\n\n```\ndeclare -A services\n\nservices[22]=\"ssh\"\nservices[80]=\"http\"\nservices[443]=\"https\"\n\necho \"${services[443]}\"\n```", "type": "text", "choices": [], "correct": null, "answer": "`https`。連想配列は文字列などをキーとして値を管理できる。"},
+    {"id": 87, "chapter": 9, "title": "関数とローカル変数", "body": "以下の実行結果を答えよ。\n\n```\nvalue=\"global\"\n\ntest_func() {\n    local value=\"local\"\n    echo \"$value\"\n}\n\ntest_func\necho \"$value\"\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nlocal\nglobal\n```"},
+    {"id": 88, "chapter": 9, "title": "関数の戻り値", "body": "以下のコードの問題点を説明し、正しい方法に修正せよ。\n\n```\nget_result() {\n    return 1000\n}\n\nget_result\necho $?\n```\n\n関数から整数1000をデータとして取得したいものとする。", "type": "text", "choices": [], "correct": null, "answer": "Bashの `return` は関数の終了ステータスを返すためのもので、0〜255の範囲で扱われる。元のコードでは1000を返そうとするが、実際の終了ステータスは232になる。\n\nデータとして値を返す場合は、標準出力とコマンド置換を利用する。\n\n```\nget_result() {\n    printf '%s\\n' 1000\n}\n\nresult=$(get_result)\necho \"$result\"\n```"},
+    {"id": 89, "chapter": 9, "title": "サブシェル", "body": "通常のBash設定（`lastpipe` 無効）で、以下のコードの実行結果を答えよ。\n\n```\ncount=0\n\nprintf '%s\\n' a b c | while read -r line; do\n    ((count++))\ndone\n\necho \"$count\"\n```\n\n3を表示するためには、どのように修正すればよいか。", "type": "text", "choices": [], "correct": null, "answer": "出力は0。通常、パイプライン内のwhileループはサブシェルで実行され、変数の変更が親シェルに反映されない。\n\nプロセス置換を利用すれば修正できる。\n\n```\ncount=0\n\nwhile read -r line; do\n    ((count += 1))\ndone \u003c \u003c(printf '%s\\n' a b c)\n\necho \"$count\"\n```"},
+    {"id": 90, "chapter": 9, "title": "case文", "body": "以下のコードを実行したときの結果を答えよ。\n\n```\nservice=\"https\"\n\ncase \"$service\" in\n    ssh)\n        echo \"22\"\n        ;;\n    http|https)\n        echo \"Web service\"\n        ;;\n    *)\n        echo \"Unknown\"\n        ;;\nesac\n```", "type": "text", "choices": [], "correct": null, "answer": "`Web service`"},
+    {"id": 91, "chapter": 10, "title": "プロセス一覧", "body": "以下のコマンドの違いを説明せよ。\n\n```\nps aux\nps -ef\ntop\npgrep -a python3\n```", "type": "text", "choices": [], "correct": null, "answer": "| コマンド               | 用途                     |\n| ------------------ | ---------------------- |\n| `ps aux`           | BSD形式のプロセス一覧           |\n| `ps -ef`           | UNIX形式のプロセス一覧          |\n| `top`              | リアルタイムのプロセス・資源監視       |\n| `pgrep -a python3` | 該当するプロセスのPIDとコマンドライン取得 |"},
+    {"id": 92, "chapter": 10, "title": "バックグラウンド実行", "body": "以下のコマンドは何をしているか。\n\n```\nsleep 300 &\njobs\n```\n\nまた、バックグラウンドジョブをフォアグラウンドに戻す方法を書け。", "type": "text", "choices": [], "correct": null, "answer": "`sleep` をバックグラウンドで実行し、`jobs` でジョブを確認する。ジョブ番号が1の場合は `fg %1` で戻せる。"},
+    {"id": 93, "chapter": 10, "title": "シグナル", "body": "以下の違いを説明せよ。\n\n```\nkill 1234\nkill -9 1234\n```\n\nさらに、Ctrl+CとCtrl+Zが通常送信するシグナルを答えよ。", "type": "text", "choices": [], "correct": null, "answer": "`kill` はデフォルトでSIGTERMを送る。`kill -9` はSIGKILLを送り、プロセスに通常の終了処理を行わせず停止する。\n\nCtrl+CはSIGINT、Ctrl+ZはSIGTSTPを通常フォアグラウンドのプロセスグループに送る。"},
+    {"id": 94, "chapter": 10, "title": "timeout", "body": "以下のコマンドは通常どのような動作になるか。\n\n```\ntimeout 5s sleep 60\necho $?\n```", "type": "text", "choices": [], "correct": null, "answer": "約5秒で `sleep` に終了シグナルを送り、通常の終了ステータスは124。"},
+    {"id": 95, "chapter": 10, "title": "プロセスID", "body": "以下の特殊変数の意味を答えよ。\n\n```\n$$\n$!\n$?\n$#\n```\n\nまた、`$!` と `wait` を使用してバックグラウンド処理の完了を待つ方法を書け。", "type": "text", "choices": [], "correct": null, "answer": "| 変数   | 意味                |\n| ---- | ----------------- |\n| `$$` | シェルのPID           |\n| `$!` | 最後に非同期実行したジョブのPID |\n| `$?` | 直前のコマンド等の終了ステータス  |\n| `$#` | 位置パラメータの数         |\n\n```\nsleep 10 &\npid=$!\n\nwait \"$pid\"\necho \"$?\"\n```"},
+    {"id": 96, "chapter": 10, "title": "nohup", "body": "以下のコマンドの意味を説明せよ。\n\n```\nnohup bash task.sh > task.log 2>&1 &\n```", "type": "text", "choices": [], "correct": null, "answer": "`nohup` によりSIGHUPを無視する形でスクリプトを起動し、標準出力・標準エラーをログファイルに保存してバックグラウンドで動作させる。ただし、システム終了などあらゆる停止要因を防げるわけではない。"},
+    {"id": 97, "chapter": 10, "title": "TTYとインタラクティブシェル", "body": "以下の用語について説明せよ。\n\n- TTY\n- PTY（Pseudo Terminal）\n- インタラクティブシェル\n- 非インタラクティブシェル\n- ログインシェル\n\nまた、以下のコマンドは何を確認するものか。\n\n```\ntty\necho \"$-\"\n```", "type": "text", "choices": [], "correct": null, "answer": "- TTY：端末デバイス。\n- PTY：ソフトウェアで実現する仮想的な端末。\n- インタラクティブシェル：ユーザーとの対話を前提としたシェル。\n- 非インタラクティブシェル：主にスクリプトの実行などを行うシェル。\n- ログインシェル：ログイン時などに対応する初期化処理を行うシェル。\n\n`tty` は標準入力に接続された端末の名前を確認する。`echo \"$-\"` はシェルの現在のオプションを表示し、`i` が含まれていればインタラクティブシェル。\n\nTTYとインタラクティブシェルは同じ概念ではなく、ログインシェルかどうかも独立した性質。"},
+    {"id": 98, "chapter": 10, "title": "スクリプトの実行エラー", "body": "Windowsで作成したスクリプトをLinuxで実行したところ、次のようなエラーが表示された。\n\n```\nbad interpreter: /bin/bash^M: no such file or directory\n```\n\n原因と修正方法を答えよ。", "type": "text", "choices": [], "correct": null, "answer": "Windowsの改行コードCRLFに含まれるCR文字が原因。\n\n```\ndos2unix script.sh\n```\n\nまたは、GNU sedで修正できる。\n\n```\nsed -i 's/\\r$//' script.sh\n```"},
+    {"id": 99, "chapter": 10, "title": "Bashのデバッグとエラー処理", "body": "以下のコマンドやオプションの意味を説明せよ。\n\n```\nbash -n script.sh\nbash -x script.sh\n\nset -e\nset -u\nset -o pipefail\n```\n\nまた、`set -e` を設定すればあらゆるエラーを検出できるか。", "type": "text", "choices": [], "correct": null, "answer": "| オプション             | 意味                     |\n| ----------------- | ---------------------- |\n| `bash -n`         | 実行せず構文をチェック            |\n| `bash -x`         | 展開されたコマンドなどの実行トレースを表示  |\n| `set -e`          | 一定条件下でコマンド失敗時に終了       |\n| `set -u`          | 未定義変数の参照をエラーにする        |\n| `set -o pipefail` | パイプライン途中の失敗を終了ステータスに反映 |\n\nよく使用される組み合わせは以下。\n\n```\nset -euo pipefail\n```\n\nただし、`set -e` にはif文の条件など多数の例外があるため、明示的なエラーハンドリングも必要。"},
+    {"id": 100, "chapter": 10, "title": "一時ファイルと終了処理", "body": "以下のコードの意味を説明せよ。\n\n```\ntmp=$(mktemp)\ntrap 'rm -f -- \"$tmp\"' EXIT\n\necho \"temporary data\" > \"$tmp\"\n```\n\n固定名の一時ファイルを作る場合と比べた利点も答えよ。", "type": "text", "choices": [], "correct": null, "answer": "`mktemp` で一意な一時ファイルを作成し、シェル終了時に `trap` で削除する。固定ファイル名を使う場合より、名前衝突やシンボリックリンクを悪用した一時ファイル関連の問題を抑えられる。"},
+    {"id": 101, "chapter": 11, "title": "IPアドレスとインターフェース", "body": "以下のコマンドの意味を説明せよ。\n\n```\nip addr\nip -br addr\nip link\n```", "type": "text", "choices": [], "correct": null, "answer": "インターフェースとIPアドレスの詳細表示、簡易表示、データリンク層のインターフェース情報表示。"},
+    {"id": 102, "chapter": 11, "title": "ルーティング", "body": "以下のコマンドはどのような情報を表示するか。\n\n```\nip route\nip route get 192.0.2.10\n```", "type": "text", "choices": [], "correct": null, "answer": "ルーティングテーブルと、指定宛先への通信で使用する経路・送信元アドレスなどの確認。"},
+    {"id": 103, "chapter": 11, "title": "ポートとソケット", "body": "以下のコマンドが表示する情報を答えよ。\n\n```\nss -tuln\nss -tulnp\nss -tn state established\n```\n\nまた、`t`、`u`、`l`、`n`、`p` の意味を答えよ。", "type": "text", "choices": [], "correct": null, "answer": "| オプション | 意味         |\n| ----- | ---------- |\n| `-t`  | TCP        |\n| `-u`  | UDP        |\n| `-l`  | Listen状態等  |\n| `-n`  | 名前解決せず数値表示 |\n| `-p`  | 関連プロセス情報   |\n\n`ss -tulnp` は待受ポートと関連プロセスの調査に有用。権限によっては他ユーザーのプロセス情報が表示されない。\n\n`ss -tn state established` は確立済みのTCP接続を数値形式で表示する。"},
+    {"id": 104, "chapter": 11, "title": "ping", "body": "以下のコマンドの意味を説明せよ。\n\n```\nping -c 3 127.0.0.1\n```\n\nまた、リモートホストへのpingが失敗した場合、そのホストは必ず停止していると判断できるか。", "type": "text", "choices": [], "correct": null, "answer": "ループバックアドレスに3回ICMP Echo Requestを送る。pingへの応答がない場合も、ICMPがフィルタリングされているだけでホストが稼働している可能性がある。"},
+    {"id": 105, "chapter": 11, "title": "DNS", "body": "以下のコマンドの違いを説明せよ。\n\n```\ndig example.com A\ndig example.com MX\ndig +short example.com\ngetent hosts example.com\n```", "type": "text", "choices": [], "correct": null, "answer": "| コマンド                       | 意味                     |\n| -------------------------- | ---------------------- |\n| `dig example.com A`        | IPv4アドレスのDNSレコードを問い合わせ |\n| `dig example.com MX`       | メールサーバーのDNSレコードを問い合わせ  |\n| `dig +short example.com`   | DNS問い合わせ結果を簡易表示        |\n| `getent hosts example.com` | OSの名前解決設定を通じてホスト情報を取得  |"},
+    {"id": 106, "chapter": 11, "title": "curl", "body": "自身のVM上で起動したWebサーバーに対する以下のコマンドの違いを説明せよ。\n\n```\ncurl http://127.0.0.1:8000\ncurl -I http://127.0.0.1:8000\ncurl -v http://127.0.0.1:8000\ncurl -o page.html http://127.0.0.1:8000\ncurl --max-time 5 http://127.0.0.1:8000\n```", "type": "text", "choices": [], "correct": null, "answer": "| オプション        | 意味                 |\n| ------------ | ------------------ |\n| なし           | HTTPレスポンス本文を取得     |\n| `-I`         | HEADリクエストによるヘッダー取得 |\n| `-v`         | 通信の詳細を表示           |\n| `-o`         | 指定ファイルに保存          |\n| `--max-time` | 処理全体の時間制限          |"},
+    {"id": 107, "chapter": 11, "title": "HTTPサーバー", "body": "以下のコマンドは何をするか。\n\n```\npython3 -m http.server 8000 --bind 127.0.0.1\n```\n\n`127.0.0.1` にバインドする場合と `0.0.0.0` にバインドする場合の違いを説明せよ。", "type": "text", "choices": [], "correct": null, "answer": "カレントディレクトリを公開する簡易HTTPサーバーをポート8000で起動する。`127.0.0.1` はローカル端末内からのみ接続可能。`0.0.0.0` はすべてのIPv4インターフェースで待ち受ける。\n\n0.0.0.0で待ち受けても、外部端末から実際に接続できるかはファイアウォールやネットワーク設定に依存する。"},
+    {"id": 108, "chapter": 11, "title": "NetcatとTCP通信", "body": "以下の2つのコマンドは、自分のVMのローカルポート8000に対して何をしているか。\n\n```\nnc -vz -w 2 127.0.0.1 8000\n```\n\n```\ntimeout 3 bash -c 'true > /dev/tcp/127.0.0.1/8000'\n```", "type": "text", "choices": [], "correct": null, "answer": "どちらもローカルのTCPポート8000への接続可否を確認する。前者はNetcatを利用し、後者はBashの `/dev/tcp` という特殊なリダイレクト機能を利用する。"},
+    {"id": 109, "chapter": 11, "title": "ファイル転送とデータ確認", "body": "以下のコマンドの用途をそれぞれ説明せよ。\n\n```\nwget http://127.0.0.1:8000/sample.txt\nscp sample.txt student@labvm:/tmp/\nsha256sum sample.txt\nbase64 sample.txt\nxxd sample.txt\nstrings sample.bin\n```\n\nBase64エンコードは暗号化と呼べるかも答えよ。", "type": "text", "choices": [], "correct": null, "answer": "| コマンド        | 用途                   |\n| ----------- | -------------------- |\n| `wget`      | HTTP等でファイル取得         |\n| `scp`       | SSHを利用したファイル転送       |\n| `sha256sum` | ファイルのSHA-256ダイジェスト計算 |\n| `base64`    | バイナリ等をテキスト形式にエンコード   |\n| `xxd`       | 16進数ダンプ              |\n| `strings`   | バイナリ等から表示可能な文字列を抽出   |\n\nBase64は暗号化ではない。秘密鍵なしで容易にデコードできる。"},
+    {"id": 110, "chapter": 11, "title": "tcpdump", "body": "以下のコマンドは何を取得するか。\n\n```\nsudo tcpdump -i lo -nn -c 10 'tcp port 8000'\n```\n\nパケットキャプチャ結果を `.pcap` ファイルとして保存する方法も答えよ。", "type": "text", "choices": [], "correct": null, "answer": "ループバックインターフェースでポート8000に関係するTCPパケットを最大10個キャプチャする。`-nn` はホスト名・サービス名への変換を抑止する。\n\n```\nsudo tcpdump -i lo -nn -c 10 \\\n    -w capture.pcap 'tcp port 8000'\n```"},
+    {"id": 111, "chapter": 12, "title": "引数チェック", "body": "以下の仕様を満たす `check.sh` を作成せよ。\n\n- 引数が1個必要。\n- 引数はファイルのパスとする。\n- 引数が不足または過剰なら使用方法を表示して終了する。\n- 読み取り可能な通常ファイルでなければエラーで終了する。\n- 正常な場合はファイルの行数を表示する。", "type": "text", "choices": [], "correct": null, "answer": "```\n#!/bin/bash\n\nif [[ $# -ne 1 ]]; then\n    echo \"Usage: $0 \u003cfilename>\" >&2\n    exit 2\nfi\n\nfile=\"$1\"\n\nif [[ ! -f \"$file\" || ! -r \"$file\" ]]; then\n    echo \"Error: Cannot read file: $file\" >&2\n    exit 1\nfi\n\nwc -l \u003c \"$file\"\n```\n\n学習ポイント：\n\n- `$#` による引数チェック\n- `>&2` によるエラー出力\n- `!` による条件の否定\n- `exit` による終了ステータスの設定"},
+    {"id": 112, "chapter": 12, "title": "サービス調査結果の加工", "body": "以下の架空の調査結果を `scan.txt` とする。\n\n```\nHost: 192.0.2.10 Ports: 22/open/tcp/ssh\nHost: 192.0.2.10 Ports: 80/open/tcp/http\nHost: 192.0.2.10 Ports: 21/closed/tcp/ftp\nHost: 192.0.2.20 Ports: 443/open/tcp/https\n```\n\n`awk` などを利用して、次のCSV形式に変換せよ。\n\n```\n192.0.2.10,22,ssh\n192.0.2.10,80,http\n192.0.2.20,443,https\n```", "type": "text", "choices": [], "correct": null, "answer": "```\nawk '{\n    split($4, p, \"/\")\n    if (p[2] == \"open\")\n        print $2 \",\" p[1] \",\" p[4]\n}' scan.txt\n```\n\n`awk` の `split()` は文字列を指定した区切り文字で分割し、配列に格納する。awkの配列は、この使い方では添字が1から始まる点に注意。"},
+    {"id": 113, "chapter": 12, "title": "HTTPステータス取得", "body": "ローカルWebサーバーに対してHTTPリクエストを実行し、レスポンス本文を表示せず、HTTPステータスコードだけを表示せよ。\n\n通信失敗時には成功扱いしないこと。", "type": "text", "choices": [], "correct": null, "answer": "```\ncurl -sS \\\n    -o /dev/null \\\n    -w '%{http_code}\\n' \\\n    --max-time 5 \\\n    http://127.0.0.1:8000/\n```\n\n| オプション          | 意味            |\n| -------------- | ------------- |\n| `-s`           | 進捗表示等を抑止      |\n| `-S`           | エラーが発生した場合は表示 |\n| `-o /dev/null` | 本文を破棄         |\n| `-w`           | 指定形式で結果を表示    |\n| `--max-time`   | タイムアウト        |\n\n通信に失敗するとcurlは非ゼロの終了ステータスを返す。HTTP 404や500も終了ステータス上の失敗として扱いたい場合には、`--fail` または `--fail-with-body` も検討する。"},
+    {"id": 114, "chapter": 12, "title": "ファイル名の安全な処理", "body": "以下のファイルがある。\n\n```\nreports/\n├── scan1.txt\n├── scan2.txt\n└── scan result.txt\n```\n\n空白を含むファイル名にも対応し、各ファイルの行数を表示するスクリプトを作成せよ。", "type": "text", "choices": [], "correct": null, "answer": "```\n#!/bin/bash\n\nwhile IFS= read -r -d '' file; do\n    wc -l -- \"$file\"\ndone \u003c \u003c(\n    find reports/ -type f -name '*.txt' -print0\n)\n```\n\nファイル名には空白だけでなく、改行文字が含まれる可能性もある。そのため、ファイル一覧を厳密に扱う場合はNULL文字で区切る。\n\n別解として、`xargs` を利用できる。\n\n```\nfind reports/ -type f -name '*.txt' -print0 |\n    xargs -0 -r wc -l --\n```\n\n`xargs` は標準入力のデータをコマンドライン引数に変換する重要なコマンド。複数のファイルを処理する場合に有用。"},
+    {"id": 115, "chapter": 12, "title": "ログの集計", "body": "以下の架空のアクセスログ `access.log` がある。\n\n```\n192.0.2.10 GET /index.html 200\n192.0.2.20 GET /login 401\n192.0.2.10 GET /about 200\n192.0.2.30 GET /admin 403\n192.0.2.20 GET /login 401\n192.0.2.10 GET /contact 200\n```\n\nIPアドレスごとのアクセス数を集計し、多い順に表示せよ。\n\n期待する出力：\n\n```\n3 192.0.2.10\n2 192.0.2.20\n1 192.0.2.30\n```\n\nさらに、HTTPステータスが400以上のアクセスだけについても同様の集計を行え。", "type": "text", "choices": [], "correct": null, "answer": "```\nawk '{print $1}' access.log |\n    sort |\n    uniq -c |\n    sort -nr\n```\n\nHTTPステータスが400以上の場合：\n\n```\nawk '$4 >= 400 {print $1}' access.log |\n    sort |\n    uniq -c |\n    sort -nr\n```\n\n実行結果：\n\n```\n2 192.0.2.20\n1 192.0.2.30\n```\n\nデータサイエンスの観点では、`sort | uniq -c` はカテゴリー変数の度数集計に相当する。"},
+    {"id": 116, "chapter": 12, "title": "バックアップと証跡管理", "body": "以下の仕様を満たすスクリプトを作成せよ。\n\n- `results/` ディレクトリをgzip圧縮されたtarアーカイブにする。\n- ファイル名に年月日・時分秒を含める。\n- アーカイブのSHA-256ハッシュ値を別ファイルに保存する。\n- エラー発生時には非ゼロの終了ステータスを返す。", "type": "text", "choices": [], "correct": null, "answer": "```\n#!/bin/bash\nset -euo pipefail\n\ntimestamp=$(date +%Y%m%d_%H%M%S)\narchive=\"results_${timestamp}.tar.gz\"\n\ntar -czf \"$archive\" -- results/\n\nsha256sum -- \"$archive\" > \"${archive}.sha256\"\n\necho \"Archive: $archive\"\necho \"Checksum: ${archive}.sha256\"\n```\n\n実行例：\n\n```\nresults_20261208_233000.tar.gz\nresults_20261208_233000.tar.gz.sha256\n```\n\n作成されたアーカイブの完全性は以下で検証できる。\n\n```\nsha256sum -c results_20261208_233000.tar.gz.sha256\n```"},
+    {"id": 117, "chapter": 12, "title": "Linuxの権限監査", "body": "自身が所有する学習用ディレクトリ `lab/` について、以下の情報を取得するコマンドを書け。\n\n- グループまたはその他のユーザーが書き込み可能な通常ファイル。\n- SUIDまたはSGIDが設定された通常ファイル。\n- シンボリックリンク。\n- ファイルの所有者、グループ、パーミッション。", "type": "text", "choices": [], "correct": null, "answer": "グループまたはその他のユーザーが書き込み可能なファイル：\n\n```\nfind lab/ -type f -perm /022\n```\n\nSUIDまたはSGIDが設定されたファイル：\n\n```\nfind lab/ -type f -perm /6000\n```\n\nシンボリックリンク：\n\n```\nfind lab/ -type l\n```\n\n権限・所有者・グループの表示：\n\n```\nfind lab/ -type f -printf '%M %u %g %p\\n'\n```\n\nGNU findにおける `-perm` の違いは特に重要。\n\n| 指定方法         | 条件                 |\n| ------------ | ------------------ |\n| `-perm 644`  | 指定した権限と完全一致        |\n| `-perm -022` | 指定ビットがすべて設定されている   |\n| `-perm /022` | 指定ビットのいずれかが設定されている |"},
+    {"id": 118, "chapter": 12, "title": "スクリプトのデバッグ", "body": "以下のスクリプトには複数の問題がある。修正せよ。\n\n```\n#!/bin/bash\n\nfile = $1\n\nif [ -f $file ]; then\n    for line in $(cat $file); do\n        echo $line\n    done\nfi\n```\n\n空白を含むファイル名と、空白を含む行の両方を正しく扱えるようにすること。", "type": "text", "choices": [], "correct": null, "answer": "修正版：\n\n```\n#!/bin/bash\n\nif [[ $# -ne 1 ]]; then\n    echo \"Usage: $0 \u003cfilename>\" >&2\n    exit 2\nfi\n\nfile=\"$1\"\n\nif [[ ! -f \"$file\" || ! -r \"$file\" ]]; then\n    echo \"Cannot read: $file\" >&2\n    exit 1\nfi\n\nwhile IFS= read -r line || [[ -n \"$line\" ]]; do\n    printf '%s\\n' \"$line\"\ndone \u003c \"$file\"\n```\n\n元のコードの問題点は、変数代入時の空白、変数をクォートしていないこと、コマンド置換の結果に対する単語分割とパス名展開、エラーハンドリングの不足。\n\n特に、以下の書き方は行単位の読み込みには適さない。\n\n```\nfor line in $(cat \"$file\"); do\n```\n\n空白区切りで分割されてしまうためである。"},
+    {"id": 119, "chapter": 12, "title": "OSコマンドインジェクションの基礎", "body": "以下のコードにはどのような問題があるか。\n\n```\nread -r filename\neval \"cat $filename\"\n```\n\n`eval` が入力内容を再解釈することに着目し、入力をシェルのコードとして扱わない安全な実装に修正せよ。", "type": "text", "choices": [], "correct": null, "answer": "`eval` は文字列をBashのコードとして再解釈する。外部から入力された文字列をそのまま渡すと、意図しないコマンドが実行される危険性がある。\n\n修正版：\n\n```\nread -r filename\n\nif [[ -f \"$filename\" && -r \"$filename\" ]]; then\n    cat -- \"$filename\"\nelse\n    echo \"Invalid file\" >&2\n    exit 1\nfi\n```\n\n`\"$filename\"` は1個の引数として扱われ、`--` はそれ以降をコマンドオプションとして解釈しないための指定。\n\nただし、実際のWebアプリケーションなどで使用する場合には、参照可能なディレクトリの制限やアクセス制御も別途必要になる。"},
+    {"id": 120, "chapter": 12, "title": "総合課題：調査結果の自動レポート作成", "body": "次の架空データ `inventory.txt` がある。\n\n```\n192.0.2.10 22 ssh open\n192.0.2.10 80 http open\n192.0.2.20 443 https open\n192.0.2.20 21 ftp closed\n192.0.2.30 3306 mysql filtered\n192.0.2.30 80 http open\n```\n\n以下の仕様を満たす `report.sh` を作成せよ。\n\n1. 入力ファイルと出力ディレクトリを引数で受け取る。\n2. 引数および入力ファイルの存在・読み取り権限をチェックする。\n3. 出力ディレクトリを作成する。\n4. `open` 状態のサービスだけを抽出する。\n5. IPアドレス、ポート番号、サービス名をCSVに変換する。\n6. IPアドレスごとのopenサービス数を集計する。\n7. 実行日時をログに記録する。\n8. コマンド実行失敗時にエラー終了する。\n\nこの課題を自力で解ければ、PEN-200で必要となるBashによる基本的なデータ処理・自動化能力が十分身についていると判断できます。ただし、これだけでOSCP+の実技試験に合格できるという意味ではありません。", "type": "text", "choices": [], "correct": null, "answer": "```\n#!/bin/bash\n\nset -euo pipefail\n\n# 引数チェック\nif [[ $# -ne 2 ]]; then\n    echo \"Usage: $0 \u003cinput_file> \u003coutput_dir>\" >&2\n    exit 2\nfi\n\ninput=\"$1\"\noutput=\"$2\"\n\n# 入力ファイルの検証\nif [[ ! -f \"$input\" || ! -r \"$input\" ]]; then\n    echo \"Cannot read input: $input\" >&2\n    exit 1\nfi\n\n# 出力ディレクトリ作成\nmkdir -p -- \"$output\"\n\nlog=\"$output/report.log\"\n\nprintf '[%s] Report generation started\\n' \\\n    \"$(date -Is)\" > \"$log\"\n\n# openサービスをCSV形式で保存\nawk '\n    BEGIN {\n        OFS=\",\"\n        print \"ip,port,service\"\n    }\n\n    $4 == \"open\" {\n        print $1, $2, $3\n    }\n' \"$input\" > \"$output/open_services.csv\"\n\n# IPアドレスごとのサービス数を集計\nawk '\n    $4 == \"open\" {\n        count[$1]++\n    }\n\n    END {\n        for (ip in count)\n            print ip, count[ip]\n    }\n' \"$input\" |\n    sort -k2,2nr -k1,1 > \"$output/summary.txt\"\n\n# 完了ログ\nprintf '[%s] Report generation completed\\n' \\\n    \"$(date -Is)\" >> \"$log\"\n\necho \"Report saved to: $output\"\n```\n\n実行方法：\n\n```\nchmod +x report.sh\n./report.sh inventory.txt results\n```\n\n生成されるディレクトリ構造：\n\n**results/**\n\n**open_services.csv**\n\nopenサービス一覧\n\nip,port,service\\\n192.0.2.10,22,ssh\\\n192.0.2.10,80,http\\\n192.0.2.20,443,https\\\n192.0.2.30,80,http\n\n**summary.txt**\n\nホスト別サービス数\n\n192.0.2.10 2\\\n192.0.2.20 1\\\n192.0.2.30 1\n\n**report.log**\n\n開始・完了日時の記録"}
+  ],
+  "warnings": []
+}
+</script>
+  <script>
+'use strict';
+
+const SETTINGS_KEY = 'bash-exam-standalone-settings-v1';
+const STATUS_LABEL = { none: '未回答', correct: '正解', wrong: '不正解' };
+const TARGETS = [
+  { key: 'unanswered', label: '未回答のみ', session: '未回答から出題' },
+  { key: 'wrong', label: '不正解のみ', session: '不正解の復習' },
+  { key: 'all', label: 'すべて', session: '全問から出題' },
+];
+const ORDERS = [
+  { key: 'seq', label: '番号順' },
+  { key: 'random', label: 'ランダム' },
+];
+const COUNTS = [
+  { key: 5, label: '5問' },
+  { key: 10, label: '10問' },
+  { key: 20, label: '20問' },
+  { key: 'all', label: 'すべて' },
+];
+
+const $app = document.getElementById('app');
+const $toasts = document.getElementById('toasts');
+
+const state = {
+  exam: null,
+  byId: new Map(),
+  progress: { version: 1, records: {} },
+  storageWarning: '',
+  view: 'home', // home | quiz | result
+  session: null,
+  settings: { target: 'unanswered', order: 'seq', count: 10, chapters: [] },
+};
+
+// ---------------------------------------------------------------------------
+// 汎用ヘルパー
+// ---------------------------------------------------------------------------
+
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value == null || value === false) continue;
+    if (key === 'class') el.className = value;
+    else if (key === 'html') el.innerHTML = value;
+    else if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? '' : value);
+  }
+  return add(el, children);
+}
+
+// null / false を読み飛ばして子要素を追加する
+function add(el, ...children) {
+  for (const child of children.flat(Infinity)) {
+    if (child == null || child === false) continue;
+    el.append(child.nodeType ? child : document.createTextNode(String(child)));
+  }
+  return el;
+}
+
+const PROGRESS_KEY = 'bash-exam-standalone-progress-v1';
+let progressGeneration = 'initial';
+let storageAvailable = true;
+
+function emptyProgress() {
+  return { version: 1, records: {} };
+}
+
+function reportStorageFailure() {
+  storageAvailable = false;
+  state.storageWarning = '進捗はこの画面で一時保存しています。閉じる前に進捗を書き出してください。';
+}
+
+function checkedRecord(id, record) {
+  if (!record || !['correct', 'wrong'].includes(record.status) ||
+      typeof record.answer !== 'string' || !Number.isSafeInteger(record.attempts) ||
+      record.attempts < 1 || typeof record.updatedAt !== 'string' || !Number.isFinite(Date.parse(record.updatedAt))) {
+    throw new Error('Q' + id + ' の回答記録を確認してください。');
+  }
+  const { status, answer, attempts, updatedAt } = record;
+  return { status, answer, attempts, updatedAt };
+}
+
+function recordKey(generation, id) {
+  return PROGRESS_KEY + '.' + generation + '.' + id;
+}
+
+function latestGeneration() {
+  return localStorage.getItem(PROGRESS_KEY) || 'initial';
+}
+
+function loadProgress() {
+  if (!storageAvailable) return;
+  try {
+    const generation = latestGeneration();
+    const progress = emptyProgress();
+    for (const id of state.byId.keys()) {
+      const raw = localStorage.getItem(recordKey(generation, id));
+      if (raw !== null) progress.records[id] = checkedRecord(id, JSON.parse(raw));
+    }
+    progressGeneration = generation;
+    state.progress = progress;
+    state.storageWarning = '';
+  } catch (_) {
+    reportStorageFailure();
+  }
+}
+
+function saveGrade(id, status, answer) {
+  loadProgress();
+  const previous = state.progress.records[id];
+  const record = {
+    status,
+    answer: Array.from(answer).slice(0, 20000).join(''),
+    attempts: (previous ? previous.attempts : 0) + 1,
+    updatedAt: new Date().toISOString(),
+  };
+  state.progress.records[id] = record;
+  if (!storageAvailable) return;
+  try {
+    localStorage.setItem(recordKey(progressGeneration, id), JSON.stringify(record));
+  } catch (_) {
+    reportStorageFailure();
+    toast(state.storageWarning);
+  }
+}
+
+function forgetGrade(id) {
+  loadProgress();
+  delete state.progress.records[id];
+  if (!storageAvailable) return;
+  try {
+    localStorage.removeItem(recordKey(progressGeneration, id));
+  } catch (_) {
+    reportStorageFailure();
+    toast(state.storageWarning);
+  }
+}
+
+function removeStoredRecords(generation, ids) {
+  for (const id of ids) {
+    localStorage.removeItem(recordKey(generation, id));
+  }
+}
+
+// 新しい記録をすべて書き込んでから、使用する保存先を一度に切り替える。
+function replaceProgress(progress) {
+  if (storageAvailable) {
+    const generation = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    const previous = progressGeneration;
+    const written = [];
+    try {
+      for (const [id, record] of Object.entries(progress.records)) {
+        localStorage.setItem(recordKey(generation, id), JSON.stringify(record));
+        written.push(id);
+      }
+      localStorage.setItem(PROGRESS_KEY, generation);
+    } catch (_) {
+      try { removeStoredRecords(generation, written); } catch (_) {}
+      throw new Error('ブラウザに保存できませんでした。元の進捗は保持されています。');
+    }
+    progressGeneration = generation;
+    try { removeStoredRecords(previous, state.byId.keys()); } catch (_) {}
+  }
+  state.progress = progress;
+}
+
+function resetProgress() {
+  loadProgress();
+  try { replaceProgress(emptyProgress()); }
+  catch (err) { toast(err.message); }
+}
+
+function exportProgress() {
+  loadProgress();
+  const blob = new Blob([JSON.stringify(state.progress, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'progress.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importProgress(file) {
+  if (!file) return;
+  try {
+    const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+    if (!data || data.version !== 1 || !data.records || typeof data.records !== 'object' || Array.isArray(data.records)) {
+      throw new Error('この問題集の progress.json を選んでください。');
+    }
+    const progress = emptyProgress();
+    for (const [id, record] of Object.entries(data.records)) {
+      if (!state.byId.has(Number(id)) || String(Number(id)) !== id) throw new Error('未対応の問題番号が含まれています。');
+      progress.records[id] = checkedRecord(id, record);
+    }
+    loadProgress();
+    const count = Object.keys(progress.records).length;
+    if (Object.keys(state.progress.records).length &&
+        !window.confirm('現在の進捗を、ファイル内の ' + count + ' 問の回答記録で置き換えますか？')) return;
+    replaceProgress(progress);
+    render();
+    toast(count + ' 問の回答記録を読み込みました。');
+  } catch (err) {
+    toast('進捗を読み込めませんでした。' + (err instanceof SyntaxError ? 'JSON形式を確認してください。' : err.message));
+  }
+}
+
+window.addEventListener('storage', (event) => {
+  if (storageAvailable && (event.key === null || event.key === PROGRESS_KEY ||
+      event.key.startsWith(PROGRESS_KEY + '.' + progressGeneration + '.'))) {
+    loadProgress();
+    if (state.view === 'home') render();
+  }
+});
+
+function toast(message) {
+  const el = h('div', { class: 'toast', role: 'alert' }, message);
+  $toasts.append(el);
+  setTimeout(() => el.remove(), 6000);
+}
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+// ---------------------------------------------------------------------------
+// Markdown（問題集で使われている記法だけを扱う簡易レンダラー）
+// ---------------------------------------------------------------------------
+
+function esc(text) {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function inline(src) {
+  const codes = [];
+  let s = src.replace(/`([^`\n]+)`/g, (_, code) => {
+    codes.push(code);
+    return `\u0000${codes.length - 1}\u0000`;
+  });
+  s = esc(s);
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|])/g, '$1');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[Number(i)])}</code>`);
+}
+
+function splitTableRow(row) {
+  const cells = [];
+  let cur = '';
+  for (const c of row.trim()) {
+    if (c !== '|') {
+      cur += c;
+    } else if (cur.endsWith('\\')) {
+      // 「\|」「\\|」はセル内のパイプ文字
+      cur = cur.replace(/\\+$/, '') + '|';
+    } else {
+      cells.push(cur);
+      cur = '';
+    }
+  }
+  cells.push(cur);
+  if (cells.length && cells[0].trim() === '') cells.shift();
+  if (cells.length && cells[cells.length - 1].trim() === '') cells.pop();
+  return cells.map((cell) => cell.trim());
+}
+
+const RE_FENCE = /^\s*```/;
+const RE_HEADING = /^#{1,6}\s+/;
+const RE_UL = /^\s*[-*]\s+/;
+const RE_OL = /^\s*(\d+)\.\s+/;
+const RE_TABLE = /^\s*\|/;
+const RE_BLANK = /^\s*$/;
+
+function renderMarkdown(src) {
+  const lines = src.split('\n');
+  const out = [];
+  let i = 0;
+  const startsBlock = (line) =>
+    RE_BLANK.test(line) || RE_FENCE.test(line) || RE_HEADING.test(line) || RE_UL.test(line) || RE_OL.test(line) || RE_TABLE.test(line);
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (RE_BLANK.test(line)) {
+      i++;
+    } else if (RE_FENCE.test(line)) {
+      const code = [];
+      i++;
+      while (i < lines.length && !RE_FENCE.test(lines[i])) code.push(lines[i++]);
+      i++;
+      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+    } else if (RE_HEADING.test(line)) {
+      out.push(`<h4>${inline(line.replace(RE_HEADING, ''))}</h4>`);
+      i++;
+    } else if (RE_TABLE.test(line)) {
+      const rows = [];
+      while (i < lines.length && RE_TABLE.test(lines[i])) rows.push(splitTableRow(lines[i++]));
+      const hasHead = rows.length > 1 && rows[1].every((cell) => /^:?-+:?$/.test(cell));
+      const cellsHtml = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${inline(cell)}</${tag}>`).join('')}</tr>`;
+      const head = hasHead ? `<thead>${cellsHtml(rows[0], 'th')}</thead>` : '';
+      const body = (hasHead ? rows.slice(2) : rows).map((cells) => cellsHtml(cells, 'td')).join('');
+      out.push(`<div class="table-wrap"><table>${head}<tbody>${body}</tbody></table></div>`);
+    } else if (RE_UL.test(line)) {
+      const items = [];
+      while (i < lines.length && RE_UL.test(lines[i])) items.push(`<li>${inline(lines[i++].replace(RE_UL, ''))}</li>`);
+      out.push(`<ul>${items.join('')}</ul>`);
+    } else if (RE_OL.test(line)) {
+      const start = Number(line.match(RE_OL)[1]);
+      const items = [];
+      while (i < lines.length && RE_OL.test(lines[i])) items.push(`<li>${inline(lines[i++].replace(RE_OL, ''))}</li>`);
+      out.push(`<ol start="${start}">${items.join('')}</ol>`);
+    } else {
+      const parts = [];
+      while (i < lines.length && !startsBlock(lines[i])) {
+        const text = lines[i++];
+        // 行末のバックスラッシュは強制改行
+        parts.push(text.endsWith('\\') ? `${inline(text.slice(0, -1))}<br>` : `${inline(text)}\n`);
+      }
+      out.push(`<p>${parts.join('').trim()}</p>`);
+    }
+  }
+  return out.join('');
+}
+
+const md = (src, cls) => h('div', { class: `md${cls ? ` ${cls}` : ''}`, html: renderMarkdown(src) });
+
+// ---------------------------------------------------------------------------
+// 状態
+// ---------------------------------------------------------------------------
+
+const recordOf = (id) => state.progress.records[id] || null;
+const statusOf = (id) => (recordOf(id) ? recordOf(id).status : 'none');
+const chapterOf = (q) => state.exam.chapters.find((ch) => ch.num === q.chapter);
+const questionsOf = (ch) => state.exam.questions.filter((q) => q.chapter === ch.num);
+
+function countStatuses(questions) {
+  const counts = { none: 0, correct: 0, wrong: 0 };
+  for (const q of questions) counts[statusOf(q.id)]++;
+  return counts;
+}
+
+function loadSettings() {
+  const all = state.exam.chapters.map((ch) => ch.num);
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+  } catch (_) {
+    // 保存済み設定が読めない場合は既定値を使う
+  }
+  const s = state.settings;
+  if (TARGETS.some((t) => t.key === saved.target)) s.target = saved.target;
+  if (ORDERS.some((o) => o.key === saved.order)) s.order = saved.order;
+  if (COUNTS.some((c) => c.key === saved.count)) s.count = saved.count;
+  s.chapters = Array.isArray(saved.chapters) ? all.filter((num) => saved.chapters.includes(num)) : all;
+}
+
+function updateSettings(patch) {
+  Object.assign(state.settings, patch);
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+  } catch (_) {
+    // 設定を保存できなくても出題には影響しない
+  }
+  render();
+}
+
+function buildPool(target, chapters = state.settings.chapters) {
+  return state.exam.questions
+    .filter((q) => chapters.includes(q.chapter))
+    .filter((q) => target === 'all' || (target === 'unanswered' ? statusOf(q.id) === 'none' : statusOf(q.id) === 'wrong'))
+    .map((q) => q.id);
+}
+
+function startSession(ids, label, startIndex = 0) {
+  if (!ids.length) return;
+  state.session = { label, ids, index: startIndex, graded: {}, revealed: new Set(), drafts: {}, picks: {} };
+  state.view = 'quiz';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function startFromSettings(target = state.settings.target) {
+  const { order, count } = state.settings;
+  let ids = buildPool(target);
+  if (order === 'random') shuffle(ids);
+  if (count !== 'all') ids = ids.slice(0, count);
+  startSession(ids, TARGETS.find((t) => t.key === target).session);
+}
+
+function goHome() {
+  state.view = 'home';
+  state.session = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+const currentQuestion = () => state.byId.get(state.session.ids[state.session.index]);
+
+function move(delta) {
+  const s = state.session;
+  const next = s.index + delta;
+  if (next < 0) return;
+  if (next >= s.ids.length) state.view = 'result';
+  else s.index = next;
+  render();
+  window.scrollTo(0, 0);
+}
+
+
+
+function reveal() {
+  const q = currentQuestion();
+  if (q.type !== 'text' || state.session.revealed.has(q.id)) return;
+  state.session.revealed.add(q.id);
+  render();
+}
+
+function selfGrade(status) {
+  const s = state.session;
+  const q = currentQuestion();
+  if (q.type !== 'text' || !s.revealed.has(q.id)) return;
+  saveGrade(q.id, status, s.drafts[q.id] || '');
+  s.graded[q.id] = status;
+  move(1);
+}
+
+function choose(key) {
+  const s = state.session;
+  const q = currentQuestion();
+  if (q.type !== 'choice' || s.picks[q.id] || !q.choices.some((c) => c.key === key)) return;
+  const status = key === q.correct ? 'correct' : 'wrong';
+  saveGrade(q.id, status, key);
+  s.picks[q.id] = key;
+  s.graded[q.id] = status;
+  render();
+}
+
+function clearRecord(id) {
+  forgetGrade(id);
+  const s = state.session;
+  delete s.graded[id];
+  delete s.picks[id];
+  s.revealed.delete(id);
+  render();
+}
+
+function resetAll() {
+  if (!window.confirm('すべての回答状況を削除して、全問を未回答に戻します。よろしいですか？')) return;
+  resetProgress();
+  render();
+}
+
+function progressFiles() {
+  const input = h('input', {
+    type: 'file', accept: '.json,application/json', hidden: true,
+    onchange: () => {
+      const file = input.files[0];
+      input.value = '';
+      if (file) importProgress(file);
+    },
+  });
+  return h(
+    'details',
+    { class: 'progress-files' },
+    h('summary', null, '進捗の保存・引き継ぎ'),
+    !state.storageWarning && h('p', null, '進捗はこのブラウザに自動保存されます。'),
+    h('p', null, '別のブラウザや端末で続きを解くときは、進捗をJSONに書き出して読み込んでください。従来版の progress.json も使えます。'),
+    h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'btn small', onclick: exportProgress }, 'JSONを書き出す'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => input.click() }, 'JSONを読み込む'),
+      input
+    )
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 画面：ホーム
+// ---------------------------------------------------------------------------
+
+function segmented(options, current, onChange) {
+  return h(
+    'div',
+    { class: 'seg', role: 'group' },
+    options.map((o) =>
+      h('button', { type: 'button', class: `seg-btn${o.key === current ? ' is-on' : ''}`, 'aria-pressed': String(o.key === current), onclick: () => onChange(o.key) }, o.label)
+    )
+  );
+}
+
+function levelMessage(rate) {
+  if (rate >= 0.8) return '8割以上を自力で正解。PEN-200のラボ演習に進める段階';
+  if (rate >= 0.5) return '弱点の章を重点的に復習する段階';
+  return '基礎から順番に取り組む段階';
+}
+
+function progressBar(counts, total) {
+  const pct = (n) => `${total ? (n / total) * 100 : 0}%`;
+  return h(
+    'div',
+    { class: 'bar', role: 'img', 'aria-label': `正解 ${counts.correct}、不正解 ${counts.wrong}、未回答 ${counts.none}` },
+    h('span', { class: 'bar-correct', style: `width:${pct(counts.correct)}` }),
+    h('span', { class: 'bar-wrong', style: `width:${pct(counts.wrong)}` })
+  );
+}
+
+function renderHome() {
+  const { exam, settings } = state;
+  const total = exam.questions.length;
+  const counts = countStatuses(exam.questions);
+  const rate = total ? counts.correct / total : 0;
+
+  const pool = buildPool(settings.target);
+  const n = settings.count === 'all' ? pool.length : Math.min(settings.count, pool.length);
+  let startLabel;
+  if (!settings.chapters.length) startLabel = '章を選択してください';
+  else if (!pool.length) startLabel = { unanswered: '未回答の問題はありません', wrong: '不正解の問題はありません', all: '問題がありません' }[settings.target];
+  else startLabel = { unanswered: `未回答から ${n} 問を出題`, wrong: `不正解から ${n} 問を復習`, all: `${n} 問を出題` }[settings.target];
+
+  const allNums = exam.chapters.map((ch) => ch.num);
+  const toggleChapter = (num) =>
+    updateSettings({ chapters: settings.chapters.includes(num) ? settings.chapters.filter((x) => x !== num) : allNums.filter((x) => x === num || settings.chapters.includes(x)) });
+
+  const setup = h(
+    'section',
+    { class: 'card' },
+    h('h2', null, '出題設定'),
+    h('div', { class: 'field' }, h('div', { class: 'field-label' }, '対象'), segmented(TARGETS, settings.target, (target) => updateSettings({ target }))),
+    h(
+      'div',
+      { class: 'field' },
+      h('div', { class: 'field-label' }, '章'),
+      h(
+        'div',
+        null,
+        h(
+          'div',
+          { class: 'chips' },
+          exam.chapters.map((ch) => {
+            const on = settings.chapters.includes(ch.num);
+            return h('button', { type: 'button', class: `chip${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onclick: () => toggleChapter(ch.num) }, `${ch.num}. ${ch.title}`);
+          })
+        ),
+        h(
+          'div',
+          { class: 'chip-actions' },
+          h('button', { type: 'button', class: 'link', onclick: () => updateSettings({ chapters: allNums }) }, 'すべて選択'),
+          h('button', { type: 'button', class: 'link', onclick: () => updateSettings({ chapters: [] }) }, 'すべて解除')
+        )
+      )
+    ),
+    h('div', { class: 'field' }, h('div', { class: 'field-label' }, '出題順'), segmented(ORDERS, settings.order, (order) => updateSettings({ order }))),
+    h('div', { class: 'field' }, h('div', { class: 'field-label' }, '問題数'), segmented(COUNTS, settings.count, (count) => updateSettings({ count }))),
+    h(
+      'div',
+      { class: 'start-row' },
+      h('button', { type: 'button', class: 'btn primary big', disabled: !pool.length, onclick: () => startFromSettings() }, startLabel),
+      h('span', { class: 'muted' }, `条件に合う問題：${pool.length} 問`)
+    )
+  );
+
+  const chapterRows = exam.chapters.map((ch) => {
+    const qs = questionsOf(ch);
+    const c = countStatuses(qs);
+    const ids = (status) => qs.filter((q) => statusOf(q.id) === status).map((q) => q.id);
+    let action;
+    if (c.none) action = h('button', { type: 'button', class: 'btn small', onclick: () => startSession(ids('none'), `第${ch.num}章の未回答`) }, `未回答 ${c.none} 問を出題`);
+    else if (c.wrong) action = h('button', { type: 'button', class: 'btn small', onclick: () => startSession(ids('wrong'), `第${ch.num}章の復習`) }, `不正解 ${c.wrong} 問を復習`);
+    else action = h('span', { class: 'done' }, '全問正解');
+    return h(
+      'div',
+      { class: 'ch-row' },
+      h('div', { class: 'ch-name' }, h('span', { class: 'ch-num' }, `第${ch.num}章`), ch.title, ch.importance && h('span', { class: 'stars', title: `重要度 ${ch.importance}` }, ch.importance)),
+      h(
+        'div',
+        { class: 'tiles' },
+        qs.map((q, i) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: `tile s-${statusOf(q.id)}`,
+              title: `Q${q.id} ${q.title}（${STATUS_LABEL[statusOf(q.id)]}）`,
+              'aria-label': `Q${q.id} ${q.title} ${STATUS_LABEL[statusOf(q.id)]}`,
+              onclick: () => startSession(qs.map((x) => x.id), `第${ch.num}章 ${ch.title}`, i),
+            },
+            q.id
+          )
+        )
+      ),
+      h('div', { class: 'ch-score' }, `${c.correct}/${qs.length}`),
+      h('div', { class: 'ch-action' }, action)
+    );
+  });
+
+  return [
+    h(
+      'header',
+      { class: 'page-head' },
+      h('div', null, h('h1', null, 'Bash試験'), h('p', { class: 'muted' }, exam.title)),
+      h('button', { type: 'button', class: 'link danger', disabled: !Object.keys(state.progress.records).length, onclick: resetAll }, '進捗をリセット')
+    ),
+    state.storageWarning ? h('p', { class: 'notice', role: 'status' }, state.storageWarning) : null,
+    h(
+      'section',
+      { class: 'card' },
+      h(
+        'div',
+        { class: 'stats' },
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, counts.correct, h('small', null, ` / ${total}`)), h('div', { class: 'stat-label' }, `正解（${Math.round(rate * 100)}%）`)),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, counts.none), h('div', { class: 'stat-label' }, '未回答')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, counts.wrong), h('div', { class: 'stat-label' }, '不正解'))
+      ),
+      progressBar(counts, total),
+      h('p', { class: 'muted level' }, levelMessage(rate)),
+      progressFiles()
+    ),
+    setup,
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', null, '章別の進捗'),
+      h(
+        'p',
+        { class: 'muted legend' },
+        h('span', { class: 'tile s-none sample' }),
+        '未回答',
+        h('span', { class: 'tile s-correct sample' }),
+        '正解',
+        h('span', { class: 'tile s-wrong sample' }),
+        '不正解　番号をクリックするとその問題を開きます'
+      ),
+      h('div', { class: 'ch-list' }, chapterRows)
+    ),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// 画面：出題
+// ---------------------------------------------------------------------------
+
+function contextBlocks(q) {
+  const blocks = [];
+  const ch = chapterOf(q);
+  if (ch && ch.preamble) blocks.push({ title: `第${ch.num}章の前提`, body: ch.preamble });
+  for (const m of q.body.matchAll(/Q(\d+)の/g)) {
+    const ref = state.byId.get(Number(m[1]));
+    if (ref && ref.id !== q.id) blocks.push({ title: `参照：Q${ref.id} ${ref.title}`, body: ref.body });
+  }
+  for (const m of q.body.matchAll(/第(\d+)章の/g)) {
+    const ref = state.exam.chapters.find((c) => c.num === Number(m[1]));
+    if (ref && ref.preamble && ref.num !== q.chapter) blocks.push({ title: `参照：第${ref.num}章の前提`, body: ref.preamble });
+  }
+  return blocks;
+}
+
+function renderQuiz() {
+  const s = state.session;
+  const q = currentQuestion();
+  const ch = chapterOf(q);
+  const record = recordOf(q.id);
+  const status = statusOf(q.id);
+  const isLast = s.index === s.ids.length - 1;
+  const parts = [];
+
+  parts.push(
+    h(
+      'header',
+      { class: 'quiz-head' },
+      h('button', { type: 'button', class: 'link', onclick: goHome }, '← ホームへ戻る'),
+      h('span', { class: 'muted' }, s.label),
+      h('span', { class: 'quiz-pos' }, `${s.index + 1} / ${s.ids.length}`)
+    ),
+    h('div', { class: 'bar thin', 'aria-hidden': 'true' }, h('span', { class: 'bar-accent', style: `width:${((s.index + 1) / s.ids.length) * 100}%` }))
+  );
+
+  const card = h(
+    'section',
+    { class: 'card question' },
+    h(
+      'div',
+      { class: 'q-meta' },
+      h('span', null, `第${q.chapter}章 ${ch ? ch.title : ''}`),
+      h('span', { class: `badge s-${status}` }, status === 'correct' ? '正解済み' : STATUS_LABEL[status]),
+      record && h('button', { type: 'button', class: 'link', onclick: () => clearRecord(q.id) }, '未回答に戻す')
+    ),
+    h('h2', null, `Q${q.id}. ${q.title}`),
+    contextBlocks(q).map((block) => h('div', { class: 'context' }, h('div', { class: 'context-title' }, block.title), md(block.body))),
+    md(q.body, 'q-body')
+  );
+
+  if (q.type === 'choice') {
+    const pick = s.picks[q.id];
+    add(
+      card,
+      h(
+        'div',
+        { class: 'choices' },
+        q.choices.map((c) => {
+          let cls = 'choice';
+          if (pick && c.key === q.correct) cls += ' is-correct';
+          else if (pick && c.key === pick) cls += ' is-wrong';
+          return h('button', { type: 'button', class: cls, disabled: Boolean(pick), onclick: () => choose(c.key) }, h('span', { class: 'choice-key' }, c.key), h('span', { html: inline(c.text) }));
+        })
+      )
+    );
+    if (pick) {
+      const ok = pick === q.correct;
+      add(
+        card,
+        h('div', { class: `result ${ok ? 'ok' : 'ng'}` }, ok ? '正解です' : `不正解です。正解は ${q.correct}`),
+        h('div', { class: 'answer' }, h('div', { class: 'answer-title' }, '解説'), md(q.answer))
+      );
+    } else {
+      add(card, h('p', { class: 'muted hint' }, '選択肢をクリックすると採点されます（キーボードの A〜D でも選択できます）'));
+    }
+  } else {
+    const revealed = s.revealed.has(q.id);
+    const textarea = h('textarea', {
+      class: 'answer-input',
+      rows: 6,
+      spellcheck: 'false',
+      autocapitalize: 'off',
+      autocomplete: 'off',
+      placeholder: '解答を入力してから模範解答と比べてください（入力は任意です）',
+      'aria-label': 'あなたの解答',
+      oninput: (e) => {
+        s.drafts[q.id] = e.target.value;
+      },
+    });
+    textarea.value = s.drafts[q.id] || '';
+    add(card, textarea);
+
+    if (!revealed) {
+      add(card, h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', onclick: reveal }, '解答を見る'), h('span', { class: 'muted hint' }, 'Ctrl / ⌘ + Enter でも表示できます')));
+      setTimeout(() => textarea.focus({ preventScroll: true }), 0);
+    } else {
+      const graded = s.graded[q.id];
+      add(
+        card,
+        h('div', { class: 'answer' }, h('div', { class: 'answer-title' }, '模範解答・解説'), q.answer ? md(q.answer) : h('p', { class: 'muted' }, '解答が見つかりませんでした')),
+        record && record.answer && record.answer !== (s.drafts[q.id] || '') ? h('details', { class: 'previous' }, h('summary', null, '前回の自分の解答'), h('pre', null, record.answer)) : null,
+        h(
+          'div',
+          { class: 'grade' },
+          h('div', { class: 'grade-label' }, '自己採点'),
+          h('button', { type: 'button', class: `btn ok${graded === 'correct' ? ' is-on' : ''}`, onclick: () => selfGrade('correct') }, '○ 自力で正解できた'),
+          h('button', { type: 'button', class: `btn ng${graded === 'wrong' ? ' is-on' : ''}`, onclick: () => selfGrade('wrong') }, '× 正解できなかった'),
+          h('span', { class: 'muted hint' }, 'キーボードの O / X でも採点できます')
+        )
+      );
+    }
+  }
+  parts.push(card);
+
+  const answeredChoice = q.type === 'choice' && s.picks[q.id];
+  parts.push(
+    h(
+      'nav',
+      { class: 'quiz-nav' },
+      h('button', { type: 'button', class: 'btn', disabled: s.index === 0, onclick: () => move(-1) }, '← 前の問題'),
+      h('button', { type: 'button', class: `btn${answeredChoice ? ' primary' : ''}`, onclick: () => move(1) }, isLast ? '結果を見る →' : s.graded[q.id] ? '次の問題 →' : '採点せずに次へ →')
+    )
+  );
+  return parts;
+}
+
+// ---------------------------------------------------------------------------
+// 画面：結果
+// ---------------------------------------------------------------------------
+
+function renderResult() {
+  const s = state.session;
+  const rows = s.ids.map((id) => ({ q: state.byId.get(id), result: s.graded[id] || 'none' }));
+  const correct = rows.filter((r) => r.result === 'correct').length;
+  const wrongIds = rows.filter((r) => r.result === 'wrong').map((r) => r.q.id);
+  const skipped = rows.filter((r) => r.result === 'none').length;
+  const remaining = buildPool('unanswered').length;
+  const mark = { correct: '○', wrong: '×', none: '—' };
+  const markLabel = { correct: '正解', wrong: '不正解', none: '未採点' };
+
+  return [
+    h('header', { class: 'page-head' }, h('div', null, h('h1', null, 'セッション結果'), h('p', { class: 'muted' }, s.label))),
+    h(
+      'section',
+      { class: 'card' },
+      h(
+        'div',
+        { class: 'stats' },
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, correct, h('small', null, ` / ${rows.length - skipped}`)), h('div', { class: 'stat-label' }, '正解 / 採点した問題')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, wrongIds.length), h('div', { class: 'stat-label' }, '不正解')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, skipped), h('div', { class: 'stat-label' }, '未採点（スキップ）'))
+      ),
+      h(
+        'ul',
+        { class: 'result-list' },
+        rows.map((r) => h('li', null, h('span', { class: `mark s-${r.result}`, title: markLabel[r.result], 'aria-label': markLabel[r.result] }, mark[r.result]), h('span', { class: 'result-id' }, `Q${r.q.id}`), r.q.title))
+      ),
+      h(
+        'div',
+        { class: 'actions' },
+        remaining ? h('button', { type: 'button', class: 'btn primary', onclick: () => startFromSettings('unanswered') }, `続けて未回答から出題（残り ${remaining} 問）`) : null,
+        wrongIds.length ? h('button', { type: 'button', class: 'btn', onclick: () => startSession(wrongIds, '不正解のやり直し') }, `不正解 ${wrongIds.length} 問をもう一度`) : null,
+        h('button', { type: 'button', class: 'btn', onclick: goHome }, 'ホームへ')
+      )
+    ),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// 描画・起動
+// ---------------------------------------------------------------------------
+
+function render() {
+  const view = state.view === 'quiz' ? renderQuiz() : state.view === 'result' ? renderResult() : renderHome();
+  $app.replaceChildren(...view.flat().filter(Boolean));
+}
+
+document.addEventListener('keydown', (e) => {
+  if (state.view !== 'quiz' || e.isComposing || e.altKey) return;
+  const q = currentQuestion();
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    reveal();
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
+  const key = e.key.toLowerCase();
+  if (key === 'arrowright') move(1);
+  else if (key === 'arrowleft') move(-1);
+  else if (q.type === 'choice' && /^[a-d]$/.test(key)) choose(key.toUpperCase());
+  else if (q.type === 'text' && key === 'o') selfGrade('correct');
+  else if (q.type === 'text' && key === 'x') selfGrade('wrong');
+});
+
+function init() {
+  const exam = JSON.parse(document.getElementById('exam-data').textContent);
+  state.exam = exam;
+  state.byId = new Map(exam.questions.map((q) => [q.id, q]));
+  loadProgress();
+  loadSettings();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
