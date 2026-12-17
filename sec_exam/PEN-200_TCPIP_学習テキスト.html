@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<title>TCP/IPの基礎と実践 ｜ PEN-200 学習テキスト</title>
+<style>:root{
+ --ink:#142e48;--text:#243e55;--soft:#516a82;--blue:#1857bd;--deep:#104485;--mint:#007465;--line:#dbe5ef;--light:#f4f8fc;--pale:#edf5ff;--paper:#fff;--bar:66px;--size:16px;--mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+ font:400 16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium",Meiryo,"Noto Sans CJK JP",sans-serif;
+ color:var(--text);background:#fff;font-synthesis:weight;
+}
+*{box-sizing:border-box}body,h1,h2,h3,p,ul,ol,figure,dl,dd,pre,fieldset{margin:0}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.19em}a:hover{color:var(--deep)}
+button,input,select{font:inherit;color:inherit}button,select,[type=checkbox],[type=radio],summary{cursor:pointer}
+button{border:0;background:none;font-weight:600;line-height:1.5;padding:0}button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:3px solid #408aff;outline-offset:3px}::selection{background:#cbe1ff}
+[hidden]{display:none!important}html{scroll-padding-top:calc(var(--bar) + 18px)}.skip{position:fixed;left:12px;top:-80px;z-index:10;padding:8px;background:white}.skip:focus{top:6px}
+.topbar{border-bottom:1px solid var(--line);background:rgba(255,255,255,.98);width:100%;position:sticky;top:0;z-index:5}
+.bar,.layout{max-width:1280px;margin:auto;padding:0 38px}
+.bar,.brand,.barBtns,.barBtns button,.row,.toolTitle,.actions,.endChapter,.saveRow,.quizNav{display:flex;align-items:center}
+.bar,.row,.toolTitle,.endChapter,.saveRow{justify-content:space-between}
+.bar{height:var(--bar)}.brand{gap:11px;font-size:19px;letter-spacing:.015em;color:var(--ink);font-weight:760;text-decoration:none}
+.brandSub{margin-left:6px;border-left:1px solid #cadae8;padding-left:17px;color:var(--soft);font-size:14px;letter-spacing:.055em}
+.barBtns{gap:5px}.barBtns svg,#openToc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.barBtns button{height:39px;padding:0 12px;gap:6px;color:var(--soft);font-size:13px;border-radius:7px}
+.barBtns b{font:700 18px/1 Arial,sans-serif;letter-spacing:-1px}.barBtns small{font-size:13px}
+.barBtns button:hover,#closeToc:hover,#closeSearch:hover,.examples button:hover,.secondary:not(:disabled):hover{background:var(--pale);color:var(--blue)}
+#openToc,#closeToc{display:none}
+.layout{display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(40px,5vw,77px);align-items:start}
+.side{position:sticky;top:calc(var(--bar) + 1px);height:calc(100vh - var(--bar) - 1px);height:calc(100dvh - var(--bar) - 1px);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 18px 0 0}
+.sideHead{padding:29px 12px 10px 9px}.sideHead strong{font-size:17px;letter-spacing:.12em}.meta{color:var(--soft);font-size:13px;font-weight:500}
+progress{display:block;border:0;height:5px;width:100%;margin:10px 0 0;border-radius:6px;overflow:hidden;appearance:none;background:#e5edf5;color:var(--blue)}
+progress::-webkit-progress-bar{background:#e5edf5}progress::-webkit-progress-value{background:var(--blue);border-radius:5px}progress::-moz-progress-bar{background:var(--blue)}
+#toc{padding:0 3px 32px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d0deea transparent;overscroll-behavior:contain}
+.navGroup{font-size:12px;color:#60778f;font-weight:700;letter-spacing:.08em;margin:18px 0 5px 9px}
+#toc a{display:grid;grid-template-columns:25px 1fr 13px;align-items:center;border-radius:6px;color:#304b62;text-decoration:none;font-size:13.5px;padding:7px 5px 7px 9px;line-height:1.55;min-height:35px;gap:1px}
+#toc a span{font:500 12px var(--mono);color:#69829c}#toc a:hover{background:var(--light)}
+#toc a[aria-current]{font-weight:700;color:var(--blue);background:#eaf2ff}#toc a[aria-current] span{color:var(--blue)}
+#toc a.done i:after{content:"✓";font-style:normal;color:var(--mint);font-weight:bold}
+main{width:100%;min-width:0;max-width:865px;padding:36px 0 0}
+.cover{position:relative;display:flex;align-items:center;overflow:hidden;isolation:isolate;min-height:clamp(270px,24vw,331px);background:linear-gradient(112deg,#f1f7ff 4%,#f1f7ff 57%,#e7f2ff);border-radius:16px;padding:35px clamp(22px,3.1vw,46px)}
+.ink{z-index:1}.plate{position:absolute;width:39%;right:1.1%;top:50%;transform:translateY(-50%);z-index:0;pointer-events:none}
+.eyebrow{display:flex;gap:10px;align-items:center;font:700 12px/1.5 var(--mono);letter-spacing:.115em;color:var(--blue)}
+.eyebrow span{display:inline-block;width:23px;height:2px;background:var(--blue)}
+.eyebrow i{color:#7c98b5;font-style:normal}
+h1,h2,h3,b,strong,summary,legend{color:var(--ink)}h1{font-size:clamp(34px,3.55vw,53px);line-height:1.25;letter-spacing:-.038em;margin:16px 0 13px;font-weight:780}
+h1 span{font-size:.81em;display:inline-block;letter-spacing:-.036em;margin-left:.1em}
+.cover p{color:#425e78;line-height:1.85;font-size:clamp(14px,1.22vw,17px);font-weight:500}
+.actions{gap:24px;margin-top:24px}
+.primary,.secondary,.testLink,.textBtn,.endChapter a{font-size:14px;text-decoration:none;font-weight:650;line-height:1.5}
+.primary,.secondary{padding:11px 17px;border-radius:8px;transition:background .15s;display:inline-flex;align-items:center;justify-content:center;gap:14px;border:1px solid transparent}
+.primary{color:white;background:var(--blue)}.primary span{font:19px/1 Arial,sans-serif}.primary:not(:disabled):hover{background:var(--deep);color:white}
+.secondary{color:var(--blue);background:white;border-color:#bdcee2}.textBtn,.testLink{color:var(--blue)}.textBtn:hover,.testLink:hover,.endChapter a:hover{text-decoration:underline}
+.jumpline{display:flex;align-items:center;justify-content:space-evenly;gap:0;padding:19px 0 20px;border-bottom:1px solid var(--line)}
+.jumpline a{font-size:13.5px;line-height:1.5;text-decoration:none;font-weight:600;flex:1;text-align:center;color:#345473;padding:1px 5px;border-right:1px solid var(--line)}
+.jumpline a:last-child{border:0}.jumpline a:hover{color:var(--blue);text-decoration:underline}
+.chapter{padding:46px 0 0;font-size:var(--size);line-height:1.95;overflow-wrap:anywhere;line-break:strict}
+.chapter+.chapter{padding-top:64px}.chapter h2{font-size:1.9em;line-height:1.43;letter-spacing:-.02em;font-weight:740;margin:9px 0 20px;text-wrap:pretty}
+.chapter h3{font-size:1.26em;line-height:1.58;margin:2.1em 0 .8em;letter-spacing:.01em;padding-left:15px;border-left:4px solid var(--blue)}
+.chapter p{margin:0 0 1em}.chapter .lead{font-size:1.09em;font-weight:550;color:var(--ink);line-height:1.95}
+.chapter ul,.chapter ol{padding-left:1.45em;margin:1.1em 0}.chapter li+li{margin-top:.51em}.chapter li::marker{font-weight:700;color:var(--blue)}
+.chapter .routeList,.chapter .refList{list-style:none;padding:0;margin:1.4em 0;counter-reset:thing}
+.chapter .routeList li{counter-increment:thing;display:grid;grid-template-columns:42px 1fr;line-height:1.85;row-gap:3px;padding:15px 0;border-bottom:1px solid var(--line);margin:0}
+.routeList li:before{content:counter(thing,decimal-leading-zero);grid-row:1/3;font:700 15px/1.9 var(--mono);color:var(--blue)}.routeList li span{color:#425b73}
+.chapter .refList li{padding:.85em 0 1.1em;margin:0;border-bottom:1px solid var(--line);font-size:.94em}
+.refList span,.refList a{display:block;font-weight:650}.refList span{font:600 13px/1.7 var(--mono);color:var(--soft)}.refList a{font-size:1.03em;margin:.2em 0}
+.ref{font-weight:500;font-size:.8em;vertical-align:super;white-space:nowrap;text-decoration:none}
+.tip,.out,details{display:block;margin:1.55em 0;padding:17px 22px;font-size:.95em;border-radius:0 9px 9px 0;background:#edf9f5;border-left:4px solid #1a9886;line-height:1.9;color:#234e4c}
+.tip>b:first-child,.out>b{display:block;color:#006254;margin:0 0 3px;font-weight:700}
+details{background:var(--light);color:var(--text);border-color:var(--blue)}summary{font-weight:660}details[open] summary{margin-bottom:10px}.chapter details p{margin:0}
+.scrollTable{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:1.35em 0 1.55em}
+table{border-collapse:collapse;font-size:.91em;line-height:1.72;text-align:left;width:100%;min-width:450px;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+td,th{padding:11px 15px;vertical-align:top;border-bottom:1px solid var(--line)}th{color:#2b4968;background:#edf3f9;font-weight:670}td:first-child{font-weight:550;color:var(--ink)}tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#f9fbfd}tbody tr:hover{background:var(--pale)}
+td:not(:last-child),th{word-break:normal;min-width:5.2em}td{overflow-wrap:anywhere}
+#ports{min-width:587px}#ports td:nth-child(1),#ports td:nth-child(2){white-space:nowrap}#ports td:nth-child(3){min-width:9em;font-weight:650}#ports td:first-child b{color:var(--blue)}
+code,kbd{font-family:var(--mono);font-size:.92em;color:#134f93;background:#eff5fb;padding:.1em .32em;border-radius:4px;letter-spacing:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+kbd{background:white;box-shadow:0 1px #adbed2;border:1px solid var(--line);color:var(--ink)}td code{overflow-wrap:normal}
+pre,.terminal{margin:1.2em 0 1.6em;background:#142e48;border-radius:10px;font-size:.91em;line-height:1.78;overflow:auto;color:#eaf4ff}
+pre{padding:18px 20px;font-family:var(--mono)}pre code{font-size:1em;color:inherit;padding:0;background:none;white-space:pre}
+.terminal{overflow:hidden}.terminal pre{font-size:1em;margin:0;padding-top:12px;color:#e6fff9}.terminal .row{padding:10px 19px 5px;color:#a8ccef;font-size:13px;font-family:var(--mono)}
+.copy{font-family:inherit;font-size:12px;color:white;border:1px solid #57718c;padding:4px 10px;border-radius:5px}.copy:hover{background:#244969}
+figure,.widget{margin:1.6em 0 1.85em;border:1px solid var(--line);padding:24px;background:white;border-radius:13px;break-inside:avoid}
+figure svg{max-width:580px;width:100%;height:auto;display:block;margin:auto}
+figcaption{color:var(--soft);line-height:1.75;font-size:.85em;text-align:center;margin:17px auto 0;max-width:665px}
+.widget{border:1px solid #bed1ee;box-shadow:0 3px 15px #1a4e8810;line-height:1.7}
+.toolTitle{font-weight:750;color:var(--ink);font-size:1.09em;margin:0 0 1.1em}
+.widget .meta:last-child{margin:12px 0 0}.widget .toolTitle .meta{margin:0}
+.widget .out{margin:15px 0 0;padding:14px 18px;font-size:.92em;border-radius:8px;border:none}.out small{display:block;font-weight:600}.out b{font-weight:700;font-size:1.08em}
+.switch,.examples{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.switch{background:#edf2f8;padding:4px;gap:2px;border-radius:9px}
+.switch button{flex:1;color:#465e7b;font-size:.9em;font-family:var(--mono);padding:11px 1px;border-radius:6px}
+.switch button[aria-pressed=true]{background:var(--blue);color:white}
+.hsStep{transition:opacity .15s ease}.hsStep.dim{opacity:.14}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(99px,25%);gap:14px}
+#portFilter .inputs{grid-template-columns:minmax(0,1fr) minmax(150px,30%)}
+.widget label,.inputs label{font-size:.9em;font-weight:580;display:block;min-width:0}
+input:not([type=radio],[type=checkbox]),select{font-size:16px;font-weight:500;border:1px solid #afc3d8;padding:10px 11px;line-height:1.5;height:46px;border-radius:7px;width:100%;margin-top:5px;min-width:0;background:white;color:var(--ink)}
+#ip,#dst,#prefix{font-family:var(--mono)}
+.examples button{border:1px solid var(--line);border-radius:6px;color:var(--blue);font-size:13px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.error{color:#a33628;font-size:.94em}.error:empty{display:none}
+input[aria-invalid=true]{border-color:#b43527!important}
+#bits{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:20px 0 8px}
+#bits div{display:grid;grid-template-columns:repeat(8,1fr);gap:1px}#bits i{display:block;text-align:center;background:var(--blue);font:600 14px/2.25 var(--mono);color:white;border-radius:2px}
+#bits i.host{background:var(--mint)}.legend{display:flex;justify-content:space-between;gap:4px;font-weight:600;font-size:.82em;color:var(--blue)}.legend span:last-child{color:var(--mint)}
+.fields{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:10px;font-variant-numeric:tabular-nums}
+.fields div{padding:10px 13px;background:var(--light);border-radius:7px}.fields dt{font-size:.8em;color:var(--soft)}.fields dd{font-weight:650;color:var(--ink)}
+#rtBody .win{background:#e7f6f1;font-weight:650}#rtBody .win td{color:#075e51}
+#ports tr:target td{background:var(--pale)}
+#portFilter .row{margin-top:7px}#portFilter+.scrollTable{margin-top:7px}
+.endChapter{border-bottom:1px solid var(--line);gap:15px;margin-top:2em;padding:0 0 2em}
+.endChapter button{flex-shrink:0}.endChapter [aria-pressed=true]{color:var(--mint);border-color:#a4d9cf;background:#e9f9f4}
+.endChapter a{text-align:right}.saveRow{gap:8px;flex-wrap:wrap}
+footer{margin:2em 0 4em;text-align:center;color:#57728b;font-size:12.5px}
+#qNav{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:14px 0 20px}
+#qNav button{border:1px solid var(--line);font:600 15px/2.5 var(--mono);color:#486581;border-radius:6px}
+#qNav button.answered{color:var(--blue);background:#ebf4ff;border-color:#bfd4f2}
+#qNav button.right{color:var(--mint);background:#e5f7f0;border-color:#a7d9cc}
+#qNav button.wrong{color:#a3442d;background:#fff3ec;border-color:#edc3b4}
+#qNav button[aria-current]{outline:2px solid var(--blue);outline-offset:1px}
+#qProgress{font-size:.88em}#qScore{font-weight:bold;font-size:1.12em;color:var(--blue)}
+fieldset.question{padding:0;border:none;min-width:0}legend{font-size:1.1em;font-weight:680;padding:0;line-height:1.75;margin-bottom:15px;width:100%}legend span{display:block;color:var(--blue);font-size:.8em;margin-bottom:6px}
+.question label,.checkList label{display:flex;align-items:flex-start;font-size:.96em;gap:10px;font-weight:500;padding:12px;cursor:pointer;line-height:1.75}
+.question label{border:1px solid var(--line);border-radius:8px;margin-top:9px}
+.answer span{font:600 .94em/1.85 var(--mono);color:#516d8a}
+.answer:has(input:checked){color:var(--blue);border-color:var(--blue);background:var(--pale)}
+.answer.correct{color:var(--mint);background:#ecfaf4;border-color:#7bc9b7}
+.answer.missed:has(input:checked){color:#9d3019;background:#fff1ee;border-color:#e79785}
+.answer:has(input:disabled){cursor:default}
+input[type=radio],input[type=checkbox]{height:18px;width:18px;margin:4px 0 0;flex-shrink:0;accent-color:var(--blue)}
+.quizNav{gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:21px}#qPrev{margin-right:auto}
+#qReview{margin-top:18px;font-size:.91em}#qReview button{color:var(--blue);margin-right:12px}
+.checkList label{border-bottom:1px solid var(--line);padding:13px 2px}.checkList progress{margin:9px 0 12px}.checkList label:last-child{border:none}.checkList input:checked+span{color:var(--mint)}
+dialog{border:1px solid var(--line);border-radius:14px;padding:23px;width:min(590px,94vw);max-height:83vh;color:var(--text);box-shadow:0 20px 90px #0e284957}
+dialog::backdrop,#shade{background:rgba(15,38,64,.38)}#closeSearch,#closeToc{font-size:25px;border-radius:5px;line-height:1;padding:4px 8px}
+#hits{max-height:48vh;overflow-y:auto}#howMany{margin:12px 0 6px}#hits a{display:block;font-size:14px;border-bottom:1px solid var(--line);padding:10px 8px;text-decoration:none}
+#hits a:hover{background:var(--pale)}#hits a span{display:block;color:var(--soft);font-size:13px;word-break:break-word}
+.printOnly{display:none}
+@media(max-width:1160px){
+ .layout{grid-template-columns:238px minmax(0,1fr);gap:33px}.bar,.layout{padding:0 26px}.side{padding-right:11px}
+ #toc a{font-size:13px;grid-template-columns:21px 1fr 11px;padding-left:6px}.cover{padding-left:29px}.plate{width:36%;right:1%}
+}
+@media(max-width:985px){
+ :root{--bar:59px}.bar,.layout{padding:0 24px}.bar{max-width:920px}.layout{display:block}.bar{gap:12px}.brand{margin-right:auto}
+ .side{position:fixed;inset:0 auto 0 0;background:white;padding:0 12px;width:min(314px,90vw);z-index:12;display:none;height:100%;box-shadow:8px 0 25px #001e4520}
+ .side.visible{display:flex}#toc a{font-size:15px;min-height:39px;grid-template-columns:28px 1fr 17px}
+ #openToc,#closeToc{display:grid;place-items:center;width:35px;height:37px}#openToc svg{width:23px;height:23px}
+ .sideHead{padding-top:15px}.sideHead .meta{margin-left:auto;margin-right:13px}
+ #shade{position:fixed;inset:0;z-index:11}main{margin:auto;padding-top:25px}.cover{min-height:273px}.plate{width:38%}h1{font-size:clamp(36px,5.15vw,47px)}
+ .cover p{font-size:clamp(14px,1.9vw,16px)}.chapter h2{font-size:1.7em}.chapter+.chapter{padding-top:45px}
+}
+@media(max-width:689px){
+ .brandSub,.barBtns span{display:none}.barBtns button{padding:0 8px}.barBtns{gap:1px}.bar{gap:6px;padding:0 12px}.layout{padding:0 18px}.brand{font-size:16px;gap:7px}.brand svg{width:28px;height:28px}
+ main{padding-top:18px}.cover{min-height:0;padding:27px 20px}.eyebrow{font-size:11px;gap:6px;letter-spacing:.07em}
+ .cover .eyebrow span{display:none}h1{font-size:38px;line-height:1.18;margin:15px 0 20px}h1 span{display:block;margin:3px 0 0;font-size:.73em}.cover p{font-size:14px;line-height:1.76}
+ .plate{top:4%;transform:none;width:41%;right:1%;max-width:169px}
+ .actions{gap:19px;margin-top:18px}.primary,.secondary,.testLink,.textBtn,.endChapter a{font-size:13px}.primary,.secondary{padding:10px 13px}
+ .jumpline{justify-content:flex-start;flex-wrap:wrap;gap:8px 13px;padding:14px 0}.jumpline a{font-size:13px;flex:none;padding:0;border:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#abc1d7}
+ .chapter{padding-top:31px;line-height:1.88}.chapter+.chapter{padding-top:40px}.chapter h2{font-size:1.51em;margin-bottom:14px}.chapter h3{font-size:1.16em;padding-left:11px;margin-top:1.8em}
+ .chapter .lead{font-size:1.035em}.tip,details{padding:14px 15px}.chapter .routeList li{grid-template-columns:33px 1fr}
+ td,th{padding:9px 10px}table{min-width:402px;font-size:.86em}table:has(thead th:nth-child(2):last-child){min-width:285px}
+ .scrollTable{border-radius:7px}figure,.widget{padding:15px 12px;border-radius:9px}figure:not(.widget){padding:13px 6px}figcaption{font-size:.8em;line-height:1.65;margin:12px 6px 0;text-align:left}
+ .terminal pre,pre{font-size:13.5px;padding:14px}.terminal .row{padding:9px 13px 2px}
+ #hs,.widget#router,.widget#calc,.widget#quiz{padding:15px 11px}.switch{margin:10px 0;padding:3px}.switch button{font-size:.78em}
+ .widget .out{padding:11px 14px}.toolTitle{font-size:1em}.widget label,.inputs label{font-size:.89em}
+ #router table{min-width:0;font-size:.78em}#router td,#router th{min-width:0;padding:8px}#router td:first-child,#router td:last-child{white-space:nowrap}
+ .inputs{gap:8px}#portFilter .inputs{grid-template-columns:minmax(0,1fr) 121px}
+ .examples{gap:5px}.examples button{padding:6px 8px;font-size:12px}
+ .fields{gap:6px}.fields div{padding:10px 7px}.fields dd{font-size:.86em}.fields dt{font-size:.74em}
+ #bits{grid-template-columns:1fr 1fr;gap:5px}.legend{font-size:.73em}
+ #qNav{grid-template-columns:repeat(5,1fr);gap:8px}#qNav button{line-height:2.2}.question label{gap:6px;padding:11px 9px}.quizNav{gap:8px}
+ .quizNav button{padding:10px;font-size:12px}.endChapter{gap:12px}.endChapter a{font-size:13px}
+ .checkList label{font-size:.93em}.saveRow button{margin-left:auto}
+}
+@media(max-width:440px){.plate{top:6%;width:41%}.actions .primary{padding:11px 13px}.cover{padding:24px 17px}#portFilter .inputs{grid-template-columns:1fr}.barBtns button{width:35px;padding:0;justify-content:center}.brand{font-size:15px}.brand svg{width:26px}}
+@media(max-width:365px){.plate{top:13%;width:36%}.layout{padding:0 13px}h1{font-size:35px}.wide{display:none}.actions{gap:12px}.cover .eyebrow{font-size:10px}.inputs{grid-template-columns:1fr 75px}.quizNav button{padding:9px 7px}#qPrev{margin-right:0}.quizNav{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@page{size:A4;margin:17mm 16mm}
+@media print{
+ :root{--size:10.4pt;--bar:0}*{box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{overflow:visible!important}body,.layout,main{display:block;width:auto;padding:0;max-width:none;margin:0}
+ .ui,.topbar,.side,.side.visible,.skip,.actions,.jumpline,dialog,#shade,.quizTop,.quizNav,.saveRow,.meta#howMany{display:none!important}
+ .printOnly,.question[hidden],details:not([open])>p{display:block!important}
+ #ports tr[hidden]{display:table-row!important}.hsStep{opacity:1!important}
+ .plate{top:50%;width:33%;max-width:none;transform:translateY(-50%)}.cover{padding:21px 28px;min-height:185px}h1{font-size:30pt;margin:10px 0}h1 span{display:inline-block}
+ .chapter,.chapter+.chapter{padding-top:21px;line-height:1.72}.chapter+.chapter{break-before:page}
+ .eyebrow{font-size:9pt}.chapter h2{font-size:18pt}.chapter h3{font-size:13pt;margin:19px 0 8px}
+ h1,h2,h3,.eyebrow,summary,legend,.toolTitle,thead{break-after:avoid}
+ table,#ports{width:100%;min-width:0;font-size:9pt}thead{display:table-header-group}
+ td,th{padding:6px 8px;min-width:0!important;overflow-wrap:anywhere}.scrollTable{overflow:visible;border-radius:0}
+ figure,.widget{padding:14px;margin:12px 0}figure svg{max-width:430px;max-height:82mm}figcaption{font-size:9pt}
+ li,tr,pre,.terminal,.question,figure,.tip,.out,details,.routeList li,.printOnly p{break-inside:avoid}
+ pre,.terminal pre{font-size:9pt;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}pre code{white-space:pre-wrap}
+ .terminal{overflow:visible}.widget#quiz,.widget.checkList{border:0;padding:0;break-inside:auto}
+ #quiz .question{display:block!important;margin:0 0 14px}.question label,.checkList label{padding:3px 5px;margin:0;border:0;line-height:1.5}
+ .question label.answer{background:white!important;color:var(--text)!important}.answer input{display:none}
+ .chapter .printOnly{break-before:page}.widget#calc,.widget#router{break-inside:avoid}.legend{font-size:9pt}
+ #bits{grid-template-columns:repeat(4,1fr)}#hsCounter,#hsText{display:none}.checkList progress,#skillsCount{display:none}
+ a{color:var(--deep);text-decoration:none}.refList a:after{content:attr(href);display:block;font-family:var(--mono);font-size:8pt;overflow-wrap:anywhere;color:#516a82;font-weight:400}
+ .refList a{break-inside:avoid}footer{margin-bottom:0}
+}</style></head>
+<body>
+<a class="skip" href="#ch0">本文へ移動</a>
+<header class="topbar"><div class="bar">
+<button id="openToc" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a class="brand" href="#start" aria-label="PEN-200　TCP/IPの基礎と実践の表紙へ"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="#1857bd" rx="9"/><path d="m6 12 11-6 11 6-11 6z" fill="#fff"/><path d="m6 17 11 6 11-6M6 22l11 6 11-6" fill="none" stroke="#d4ecff" stroke-width="2" stroke-linejoin="round"/></svg>PEN-200<span class="brandSub">ネットワーク基礎</span></a>
+<div class="barBtns">
+<button id="searchBtn" title="教材を検索" aria-label="教材を検索"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>検索</span></button>
+<button id="fontBtn" title="文字サイズを切り替え" aria-label="文字サイズの切り替え"><b>A<small>A</small></b><span>標準</span></button>
+<button id="printBtn" aria-label="印刷" title="印刷"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg><span>印刷</span></button>
+</div></div></header>
+<div class="layout">
+<div id="shade" hidden></div>
+<aside class="side" id="sidebar" aria-label="目次と進捗">
+<div class="sideHead"><div class="row"><strong>目次</strong><span class="meta" id="readCount"></span><button id="closeToc" aria-label="目次を閉じる">×</button></div>
+<progress value="0" id="readBar" max="21" aria-label="学習済みの章"></progress></div>
+<nav id="toc" aria-label="章を選ぶ"><div class="navGroup">はじめに</div><a href="#ch0"><span>00</span>学習の進め方<i aria-hidden="true"></i></a>
+<div class="navGroup">基礎とアドレス</div><a href="#ch1"><span>01</span>TCP/IPと通信の階層<i aria-hidden="true"></i></a>
+<a href="#ch2"><span>02</span>IPv4アドレス<i aria-hidden="true"></i></a>
+<a href="#ch3"><span>03</span>サブネットとCIDR<i aria-hidden="true"></i></a>
+<a href="#ch4"><span>04</span>MACアドレスとARP<i aria-hidden="true"></i></a>
+<div class="navGroup">接続とポート</div><a href="#ch5"><span>05</span>TCPとUDP<i aria-hidden="true"></i></a>
+<a href="#ch6"><span>06</span>ポート番号とソケット<i aria-hidden="true"></i></a>
+<a href="#ch7"><span>07</span>ポートの状態を読み解く<i aria-hidden="true"></i></a>
+<div class="navGroup">経路と通信制御</div><a href="#ch8"><span>08</span>ICMPとping<i aria-hidden="true"></i></a>
+<a href="#ch9"><span>09</span>ルーティングとゲートウェイ<i aria-hidden="true"></i></a>
+<a href="#ch10"><span>10</span>NATとファイアウォール<i aria-hidden="true"></i></a>
+<div class="navGroup">サービスとVPN</div><a href="#ch11"><span>11</span>主要サービスとポート番号<i aria-hidden="true"></i></a>
+<a href="#ch12"><span>12</span>DNSと名前解決<i aria-hidden="true"></i></a>
+<a href="#ch13"><span>13</span>VPNとトンネリング<i aria-hidden="true"></i></a>
+<div class="navGroup">観察と実習</div><a href="#ch14"><span>14</span>Wiresharkとtcpdump<i aria-hidden="true"></i></a>
+<a href="#ch15"><span>15</span>LinuxとWindowsのコマンド<i aria-hidden="true"></i></a>
+<a href="#ch16"><span>16</span>Kaliで通信を観察する<i aria-hidden="true"></i></a>
+<div class="navGroup">テストと復習</div><a href="#ch17"><span>17</span>理解度確認テスト<i aria-hidden="true"></i></a>
+<a href="#ch18"><span>18</span>学習計画とチェックリスト<i aria-hidden="true"></i></a>
+<a href="#ch19"><span>19</span>参考資料と使い方<i aria-hidden="true"></i></a>
+<a href="#ch20"><span>20</span>通信の切り分け方<i aria-hidden="true"></i></a>
+</nav>
+</aside>
+<main>
+<div class="cover" id="start">
+<div class="ink">
+<div class="eyebrow"><span></span>PEN-200 <i>/</i> NETWORKING</div>
+<h1>TCP/IP<span>の基礎と実践</span></h1>
+<p>1つのHTTPリクエストを手がかりに、<br class="wide">通信の経路と応答の読み方を学びます。</p>
+<div class="actions ui"><a class="primary" id="goStudy" href="#ch1">第1章から読む <span aria-hidden="true">→</span></a><a class="testLink" href="#ch17">確認テストへ</a></div>
+</div>
+<svg class="plate" viewBox="0 0 350 306" aria-hidden="true" focusable="false">
+<defs>
+ <pattern id="iso" x="0" y="0" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 25 0l25 12-25 12Z" fill="none" stroke="#b7cde9" stroke-opacity=".6" stroke-width=".65"/></pattern>
+ <linearGradient id="f1" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#eef7ff"/><stop offset="1" stop-color="#c4dfff"/></linearGradient>
+ <linearGradient id="f2" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#4391ff"/><stop offset="1" stop-color="#1655c6"/></linearGradient>
+ <g id="tile" stroke="#225db2" stroke-width="1.3" stroke-linejoin="round">
+ <path d="M-105 0v13L0 64V51Z" fill="#c2ddff"/><path d="M0 51v13l105-51V0Z" fill="#86baf8"/>
+ <path d="M-105 0 0-51 105 0 0 51Z" fill="url(#f1)"/>
+ <path d="M-87 0 0-42 87 0 0 42Z" fill="none" stroke="#90b4ea" stroke-dasharray="3 3"/>
+ <path d="M71 23l5-2.4m4-1.9 5-2.4m4-2 5-2.4" stroke="#1c4e9a" stroke-width="3"/>
+ </g>
+</defs>
+<path d="M0 105 166 20l181 90v112l-167 79L0 212Z" fill="url(#iso)"/>
+<g stroke="#4484d1" fill="none" stroke-width="1.6"><path d="M127 216 77 240H43L13 255M260 198l45 22h24M243 138l51-25V76l30-14M245 175l75-36M97 160l-44-21v-38L21 85M122 111 95 98V47L72 36"/><g stroke-dasharray="4 4"><path d="M174 26v241M69 76v142M279 76v142M60 142l-40 21"/></g></g>
+<path d="M69 221l105 51 105-51-105-51Z" fill="#bfdafa" opacity=".5"/>
+<use href="#tile" x="174" y="200"/><use href="#tile" x="174" y="160"/><use href="#tile" x="174" y="120"/>
+<g transform="translate(174,80)" stroke-linejoin="round" stroke="#0b3e9a" stroke-width="1.4"><path d="M-105 0v13L0 64V51Z" fill="#326ed8"/><path d="M0 51v13l105-51V0Z" fill="#14449d"/><path d="M-105 0 0-51 105 0 0 51Z" fill="url(#f2)"/>
+<g fill="none" stroke="#ffffff" stroke-width="2.1"><path d="M-45 1 0-21 45 1 0 23Z" fill="#f3f9ff" stroke="#e9f8ff"/><path d="M-45 1 0 6 45 1M-20 4l-4 7M20 4l4 7" stroke="#1e5dca"/></g>
+<path d="M71 23l5-2.4m4-1.9 5-2.4m4-2 5-2.4" stroke="#9bf9d8" stroke-width="3"/>
+</g>
+<g fill="#fff" stroke="#1857bd" stroke-width="2"><circle cx="13" cy="255" r="4"/><circle cx="329" cy="220" r="4"/><circle cx="21" cy="85" r="4"/><circle cx="320" cy="139" r="4"/><circle cx="72" cy="36" r="4"/><circle cx="324" cy="62" r="4"/></g>
+<g stroke="#00776b" stroke-width="1.7" fill="#36c8ae"><path d="M8 174v10l14 7 14-7v-10L22 167Z"/><path d="M8 174 22 181 36 174M22 181v10" fill="none"/><circle cx="295" cy="112" r="4"/><circle cx="77" cy="240" r="4"/></g>
+</svg>
+</div>
+<div class="jumpline ui"><a href="#calc">CIDR計算機</a><a href="#hs">TCP接続図</a><a href="#router">経路選択</a><a href="#portFilter">ポート一覧</a><a href="#ch16">Kali演習</a></div>
+<noscript><p>JavaScriptが無効です。本文と図表は読めます。計算、採点、記録を利用するには、ダウンロードしたHTMLをJavaScriptが有効なブラウザで開いてください。</p></noscript>
+<section id="ch0" class="chapter" aria-labelledby="t0"><div class="eyebrow"><span></span>INTRODUCTION</div><h2 id="t0">学習の進め方</h2>
+<p class="lead">自分のPCで起動したWebサーバーに、同じPCからは接続できるのに、隣のPCからは接続できない。まず何を調べますか。</p>
+<p>手がかりは、サーバーが待ち受けているアドレスです。<code>127.0.0.1:8080</code> なら、受け付けるのはそのPC内のループバック宛ての接続だけです。PCのLAN側のIPアドレスを宛先にした接続は、そのソケットには届きません。<a href="#ch16">第16章の演習</a>で、実際に待受先と応答を確認します。</p>
+<h3>最初に押さえる3つの問い</h3>
+<p>OffSecは、PEN-200の受講に必要なネットワークの基礎として、アドレスとサブネット、プロトコルとサービス、データの送受信を挙げています。<a class="ref" href="#ref1">[1]</a> 本書では、この3点を一つの通信に当てはめて考えます。</p>
+<ol class="routeList"><li><b>どこへ届けるか</b><span>宛先IPと経路表から、直接届けるか、ルーターやVPNを通すかを判断する。</span></li><li><b>どのサービスに渡すか</b><span>TCPかUDPか、何番ポートか、どのアドレスで待ち受けているかを確認する。</span></li><li><b>どこまで届いたと分かるか</b><span>接続の成立、名前解決、HTTP応答を分け、観測結果から言えることを絞る。</span></li></ol>
+<h3>学習範囲と優先順位</h3>
+<p>PEN-200はコース名です。OSCP／OSCP+に向けた学習で使いやすいよう、以下は本書独自の優先順位で整理しています。試験の配点や出題予告を示すものではありません。<a class="ref" href="#ref2">[2]</a></p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>優先度</th><th>扱う内容</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>最優先</td><td><a href="#ch1">1〜4章</a>　階層・IPv4・CIDR・ARP</td><td>同じリンク上の相手と、ルーターを介する相手を見分ける。</td></tr>
+<tr><td>最優先</td><td><a href="#ch5">5〜7章</a>　TCP・UDP・ポート・ソケット</td><td>接続成功、拒否、応答なしをパケットの違いで説明する。</td></tr>
+<tr><td>高</td><td><a href="#ch8">8〜10章</a>　ICMP・経路・NAT・通信制御</td><td>往路と復路を追い、経路と通信許可を別々に確認する。</td></tr>
+<tr><td>高</td><td><a href="#ch11">11〜13章</a>　HTTP・DNS・AD・VPN</td><td>名前解決、認証、アプリケーション通信の役割と経路を結び付ける。</td></tr>
+<tr><td>実習</td><td><a href="#ch14">14〜16章</a>　観察・コマンド・Kali演習</td><td>自分で通信を発生させ、予想と記録を照合する。</td></tr>
+<tr><td>復習</td><td><a href="#ch17">17〜20章</a>　確認テスト・学習計画・資料</td><td>苦手な項目に絞って読み直し、最後に事例を説明する。</td></tr></tbody></table></div>
+<aside class="tip"><b>どこまで学ぶか</b>IPv6は <code>::1</code> がループバック、<code>::</code> が未指定アドレス、AAAAがIPv6のDNSレコードと分かるところから始めましょう。BGP・OSPF・STPや高度なVLAN設計は、ここでは後回しにできます。</aside>
+<div class="endChapter ui"><button data-done="0" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch1">次へ　TCP/IPと通信の階層 →</a></div></section>
+<section id="ch1" class="chapter" aria-labelledby="t1"><div class="eyebrow"><span></span>CHAPTER 01</div><h2 id="t1">TCP/IPと通信の階層</h2>
+<p class="lead">Kali LinuxからWebページを1枚開くとき、どのコンピュータの、どのアプリケーションへ、何が届くのでしょうか。通信を4つの層に分けると、それぞれを判断する材料が見えてきます。</p>
+<h3 id="tcpip-layers">1回のリクエストを4つの層から見る</h3>
+<p><strong>プロトコル</strong>とは、送受信するデータの形式や処理の順序について、通信相手と共有する取り決めです。TCP/IPは、IPやTCPのほか、UDP、ICMP、DNS、HTTPなどを含むプロトコル群の総称です。</p>
+<p>同じLANのKali Linux（<code>192.168.1.10</code>）から、Webサーバー（<code>192.168.1.20</code>）へHTTP/1.1でページを要求する例を考えます。ここでは暗号化していないHTTPを使い、WebサーバーはTCPの80番ポートで接続を待っています。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>TCP/IPの層</th><th>この通信で決めること</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>アプリケーション層</td><td>相手に何を要求するか</td><td>HTTPで <code>GET /</code> を送る</td></tr>
+<tr><td>トランスポート層</td><td>どのサービスに、どう届けるか</td><td>TCPの宛先ポート <code>80</code></td></tr>
+<tr><td>インターネット層</td><td>最終的にどのIPアドレスへ届けるか</td><td>宛先IP <code>192.168.1.20</code></td></tr>
+<tr><td>リンク層</td><td>この区間ではどの機器へ渡すか</td><td>同じLAN上のサーバーのMACアドレス</td></tr>
+</tbody></table></div>
+<h3 id="osi-model">OSI参照モデルとTCP/IPモデルの対応</h3>
+<p>OSI参照モデルは通信機能を7層に分けます。「L3」は第3層、「L4」は第4層という意味です。両モデルの境界は厳密には一致しませんが、次の対応を覚えておくと教材の図やログを読めます。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>OSI参照モデル</th><th>TCP/IPモデル</th><th>主な例</th></tr></thead>
+<tbody>
+<tr><td>L7 アプリケーション層<br>L6 プレゼンテーション層<br>L5 セッション層</td><td>アプリケーション層</td><td>HTTP、DNS、SSH、SMB、LDAP、TLS</td></tr>
+<tr><td>L4 トランスポート層</td><td>トランスポート層</td><td>TCP、UDP</td></tr>
+<tr><td>L3 ネットワーク層</td><td>インターネット層</td><td>IP、ICMP</td></tr>
+<tr><td>L2 データリンク層<br>L1 物理層</td><td>リンク層</td><td>Ethernet、Wi-Fi、ARP</td></tr>
+</tbody></table></div>
+<h3 id="encapsulation">カプセル化で何が追加されるか</h3>
+<p>送信時には、各層が上の層から受け取ったデータに、自分の層で必要な制御情報を付け加えます。これを<strong>カプセル化（Encapsulation）</strong>と呼びます。先頭に付く情報がヘッダーです。</p>
+<figure>
+<svg viewBox="0 0 534 310" role="img" aria-label="HTTPデータの前にTCP、IP、Ethernetの各ヘッダーが順に付き、末尾にFCSが付く。">
+<g fill="#142e48" font-size="17" font-weight="700">
+<text x="8" y="24">1　HTTPデータ</text>
+<text x="8" y="101">2　TCPセグメント</text>
+<text x="8" y="178">3　IPパケット</text>
+<text x="8" y="255">4　Ethernetフレーム</text>
+</g>
+<g fill="#edf5ff" stroke="#1857bd">
+<rect x="259" y="34" width="204" height="34" rx="5"/><rect x="259" y="111" width="204" height="34" rx="5"/><rect x="259" y="188" width="204" height="34" rx="5"/><rect x="259" y="265" width="204" height="34" rx="5"/>
+</g>
+<g fill="#e6f7f3" stroke="#007465">
+<rect x="173" y="111" width="81" height="34" rx="5"/><rect x="173" y="188" width="81" height="34" rx="5"/><rect x="173" y="265" width="81" height="34" rx="5"/>
+</g>
+<g fill="#142e48">
+<rect x="104" y="188" width="64" height="34" rx="5"/><rect x="104" y="265" width="64" height="34" rx="5"/>
+</g>
+<g fill="#597188">
+<rect x="8" y="265" width="91" height="34" rx="5"/><rect x="468" y="265" width="58" height="34" rx="5"/>
+</g>
+<g font-size="17" text-anchor="middle" font-weight="600">
+<g fill="#1857bd"><text x="361" y="57">GET / HTTP/1.1 …</text><text x="361" y="134">GET / HTTP/1.1 …</text><text x="361" y="211">GET / HTTP/1.1 …</text><text x="361" y="288">GET / HTTP/1.1 …</text></g>
+<g fill="#007465"><text x="213" y="134">TCP</text><text x="213" y="211">TCP</text><text x="213" y="288">TCP</text></g>
+<g fill="#fff"><text x="136" y="211">IP</text><text x="136" y="288">IP</text><text x="54" y="288">Ethernet</text><text x="497" y="288">FCS</text></g>
+</g>
+<path d="M361 75v26m-6-6 6 6 6-6 M361 152v26m-6-6 6 6 6-6 M361 229v26m-6-6 6 6 6-6" stroke="#597188" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>
+<figcaption>青いHTTPデータの左側に、その層で使うヘッダーが順に加わります。小さなHTTPリクエストが1つのTCPセグメントに収まる例で、幅は実際のバイト数を表しません。</figcaption>
+</figure>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>どこを見るか</th><th>読み取れる情報</th></tr></thead>
+<tbody>
+<tr><td>Ethernetヘッダー</td><td>この区間の送信元・宛先MACアドレスなど。末尾のFCSはフレームの破損を検出するための値</td></tr>
+<tr><td>IPヘッダー</td><td>送信元・宛先IPアドレス、TTL、上位のプロトコルなど</td></tr>
+<tr><td>TCPヘッダー</td><td>送信元・宛先ポート、フラグ、シーケンス番号、ACK番号など</td></tr>
+<tr><td>HTTPリクエスト</td><td>リクエスト行のメソッドやパス、ヘッダーのHostやCookieなど</td></tr>
+</tbody></table></div>
+<p>受信側は外側のEthernetフレームから順に情報を読み取り、中身を次の層へ渡します。これが<strong>非カプセル化（Decapsulation）</strong>です。Wiresharkのパケット詳細欄では、この順番で各層の項目が並びます。</p>
+<aside class="tip"><b>「届いた」の意味を区別する</b> TCP接続が成立しても、目当てのページがあるとは限りません。たとえばHTTPの <code>404 Not Found</code> が返れば、少なくともHTTPの応答を受け取るところまでは成功しています。</aside>
+<h3 id="frame-and-ip-protocol">EthernetとIPv4で次のプロトコルを見分ける</h3>
+<p>受信側は外側から一層ずつ、中身をどの形式として読むか決めます。タグのないEthernet IIフレームでは、宛先・送信元MACアドレスに続く <b>EtherType</b> が <code>0x0800</code> なら中身はIPv4です。</p>
+<p>次に、そのIPv4ヘッダーの <b>Protocol</b> 欄を10進数で読みます。<code>1</code> はICMP、<code>6</code> はTCP、<code>17</code> はUDPです。たとえば「EtherTypeが0x0800、Protocolが17」なら、Ethernetの中にIPv4、その中にUDPがあります。ポート番号は、さらに内側のTCPやUDPヘッダーで読み取ります。</p>
+<h3 id="link-mtu-and-fragmentation">MTUとヘッダーの長さから、運べるデータ量を求める</h3>
+<p><b>MTU</b> は、一つのリンクで分割せずに運べるIPパケットの最大長です。一般的なEthernetのMTUは1500バイトで、Ethernet自身のヘッダーやFCSはこの長さに含めません。IPv4とTCPのヘッダーがともにオプションなしの20バイトなら、1セグメントに載せられるTCPデータの上限（<b>MSS</b>）は1500 − 20 − 20 ＝ 1460バイトです。</p>
+<p>IPv4ヘッダーの <b>IHL</b> は4バイト単位です。IHLが5なら20バイト、オプションがあればより長くなります。途中のリンクに収まらずIPv4パケットが分割された場合、通常は最終宛先が再構成します。各断片の <b>Fragment Offset</b> は、元のIPペイロードの先頭から数えた位置を8バイト単位で表します。たとえば値が100なら、その断片のデータは先頭から800バイトの位置で始まります。</p>
+<p>IPv4で分割禁止（<b>DF</b>）なら、次のリンクに収まらないパケットをルーターは破棄し、ICMPのType 3／Code 4で分割が必要なことを知らせます。IPv6では中継ルーターは分割せず、<b>ICMPv6 Packet Too Big</b> で知らせます。送信元は通知されたMTUに合わせて、ヘッダー込みで通るサイズに調整します。</p>
+<div class="endChapter ui"><button data-done="1" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch2">次へ　IPv4アドレス →</a></div></section>
+<section id="ch2" class="chapter" aria-labelledby="t2"><div class="eyebrow"><span></span>CHAPTER 02</div><h2 id="t2">IPv4アドレス</h2>
+<p class="lead">1台のKali Linuxにも、ループバック用、LAN用、VPN用と複数のIPアドレスが付きます。アドレスを読むときは、どのインターフェースに割り当てられているかを確認します。</p>
+<h3 id="ipv4-octets">IPv4は8ビットずつの4区画</h3>
+<p>IPv4アドレスはネットワーク上で通信の宛先や送信元を示す32ビットの値です。8ビットを1組として10進数に直し、ドットで区切って表します。この1組を<strong>オクテット</strong>と呼びます。</p>
+<figure>
+<svg viewBox="0 0 520 142" role="img" aria-label="192.168.1.10 は左から2進数で11000000、10101000、00000001、00001010の4区画。">
+<g fill="#edf5ff">
+<rect x="4" y="6" width="121" height="90" rx="8"/><rect x="134" y="6" width="121" height="90" rx="8"/><rect x="264" y="6" width="121" height="90" rx="8"/><rect x="394" y="6" width="121" height="90" rx="8"/>
+</g>
+<g text-anchor="middle">
+<g font-size="19" fill="#1857bd" font-weight="700"><text x="64" y="34">192</text><text x="194" y="34">168</text><text x="324" y="34">1</text><text x="454" y="34">10</text></g>
+<g font-size="18" fill="#142e48" font-family="monospace"><text x="64" y="60">11000000</text><text x="194" y="60">10101000</text><text x="324" y="60">00000001</text><text x="454" y="60">00001010</text></g>
+<g font-size="16" fill="#597188"><text x="64" y="83">8ビット</text><text x="194" y="83">8ビット</text><text x="324" y="83">8ビット</text><text x="454" y="83">8ビット</text></g>
+<path d="M4 104v6h512v-6" fill="none" stroke="#597188" stroke-width="1.5"/>
+<text fill="#142e48" font-size="17" x="260" y="134">合計 32ビット</text>
+</g></svg>
+<figcaption>192.168.1.10 の10進表記と2進表記。各区画で並んでいる8個の数字は、左から128、64、32、16、8、4、2、1の位です。</figcaption>
+</figure>
+<p>例の先頭は <code>11000000</code> なので、1のある位を足すと128＋64＝192です。8ビットで表現できる範囲は0〜255。IPv4全体では2<sup>32</sup>通り、約43億通りあり、その一部には特別な用途が決められています。</p>
+<h3 id="private-addresses">パブリックIPとプライベートIP</h3>
+<p>パブリックIPアドレスは、インターネット上で一意になるよう割り当てられます。プライベートIPアドレスは、自宅や組織など独立したネットワークごとに再利用できます。次の3範囲はそのまま覚えておきましょう。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>ネットワークの表記</th><th>プライベートIPv4の範囲</th></tr></thead>
+<tbody>
+<tr><td><code>10.0.0.0/8</code></td><td>10.0.0.0 〜 10.255.255.255</td></tr>
+<tr><td><code>172.16.0.0/12</code></td><td>172.16.0.0 〜 172.31.255.255</td></tr>
+<tr><td><code>192.168.0.0/16</code></td><td>192.168.0.0 〜 192.168.255.255</td></tr>
+</tbody></table></div>
+<p>たとえば <code>172.31.5.1</code> は範囲内ですが、<code>172.32.5.1</code> は範囲外です。また、上の3範囲から外れていても、次のような特殊用途のアドレスがあります。</p>
+<h3 id="special-addresses">特殊なアドレスと待受設定</h3>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>IPv4アドレス</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>127.0.0.1</code></td><td>自分自身を指す代表的なループバックアドレス。ホスト名 <code>localhost</code> のIPv4アドレスとして使われる。IPv4では <code>127.0.0.0/8</code> がループバック用</td></tr>
+<tr><td><code>0.0.0.0</code></td><td>未指定アドレス。待受先としては、通常、その環境のすべてのローカルIPv4アドレスを対象にする</td></tr>
+<tr><td><code>169.254.0.0/16</code></td><td>リンクローカル用。通常、ルーターを越えて使わない</td></tr>
+<tr><td><code>255.255.255.255</code></td><td>同じリンクに向ける限定ブロードキャスト。ルーターは中継しない</td></tr>
+</tbody></table></div>
+<p>サーバーは、どのローカルアドレスとポートで接続を受けるかを指定できます。この対応付けを<strong>バインド（bind）</strong>と呼びます。IPアドレスが <code>192.168.1.10</code> のサーバーで、TCPの8080番を使う場合を比べます。</p>
+<figure>
+<svg viewBox="0 0 538 218" role="img" aria-label="127.0.0.1での待受には自分のループバックからのみ接続可能。0.0.0.0での待受にはループバックとLAN側から接続可能。">
+<rect x="2" y="4" width="534" height="70" rx="7" fill="#142e48"/>
+<g font-size="17" text-anchor="middle" fill="#fff" font-weight="600">
+<text x="102" y="45">サーバーの待受</text>
+<text x="278" y="31">サーバー自身から</text><text x="278" y="55">127.0.0.1 宛て</text>
+<text x="452" y="31">別の端末から</text><text x="452" y="55">192.168.1.10 宛て</text>
+</g>
+<g fill="#edf5ff"><rect x="2" y="81" width="191" height="60" rx="6"/><rect x="2" y="148" width="191" height="60" rx="6"/></g>
+<g fill="#e6f7f3"><rect x="200" y="81" width="156" height="60" rx="6"/><rect x="200" y="148" width="156" height="60" rx="6"/><rect x="363" y="148" width="173" height="60" rx="6"/></g>
+<rect x="363" y="81" width="173" height="60" rx="6" fill="#edf5ff"/>
+<g font-size="18" text-anchor="middle" font-weight="600">
+<g fill="#142e48" font-family="monospace"><text x="98" y="117">127.0.0.1:8080</text><text x="98" y="184">0.0.0.0:8080</text></g>
+<g fill="#007465"><text x="278" y="117">接続可能</text><text x="278" y="184">接続可能</text><text x="450" y="184">接続可能</text></g>
+<text x="450" y="117" fill="#142e48">接続不可</text>
+</g></svg>
+<figcaption>ファイアウォールによる制限やポート転送がなく、LAN内で通信できる場合。どちらも接続先のポート番号は8080です。</figcaption>
+</figure>
+<aside class="tip"><b>VirtualBoxでの落とし穴</b> Macで開いた <code>127.0.0.1</code> はMac自身です。Kaliの仮想マシンでループバックのみにバインドしたサーバーを試すなら、Kali内のブラウザやターミナルを使います。別端末から接続するときには、通常、その端末から到達できるサーバーのIPアドレスを指定します。</aside>
+<h3 id="ipv4-address-purpose">IPv4の範囲から割り当ての目的を読む</h3>
+<p>DHCPで自動設定するWindows端末に <code>169.254.x.x</code> が付いたときは、DHCPでアドレスを取得できず、端末自身がリンクローカルアドレスを選んだ場合（APIPA）が考えられます。端末の自動設定かどうかを確認すると、値だけで障害の原因を決めつけずに済みます。</p>
+<p><code>192.0.2.0/24</code>、<code>198.51.100.0/24</code>、<code>203.0.113.0/24</code> は文書や教材の例示用です。一方、先頭4ビットが <code>1110</code> の <code>224.0.0.0/4</code> はマルチキャスト用です。たとえば <code>224.0.0.251</code> に送ったパケットは、特定の1台ではなく、そのグループに参加する機器を宛先にします。</p>
+<h3 id="ipv6-notation-and-scope">IPv6アドレスの省略表記と使える範囲</h3>
+<p>IPv6は16ビットの組を8個並べた128ビットのアドレスです。各組を16進数で書き、先頭のゼロを省けます。連続するゼロの組は1か所だけ <code>::</code> にまとめられます。たとえば <code>2001:db8::7:0:1</code> を8組に戻すと <code>2001:0db8:0000:0000:0000:0007:0000:0001</code> です。</p>
+<ul><li><code>::</code> は未指定、<code>::1</code> はループバック、<code>2001:db8::/32</code> は文書用です。</li><li><code>fe80::/10</code> はリンクローカルユニキャストです。別々のリンクに同じ値が存在し得るため、<code>fe80::1%eth1</code> のように <code>%</code> の後ろで使用するインターフェースを指定できます。</li><li><code>ff02::1</code> は同じリンクの全ノード、<code>ff02::2</code> は同じリンクの全ルーターを指すマルチキャストです。</li></ul>
+<div class="endChapter ui"><button data-done="2" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch3">次へ　サブネットとCIDR →</a></div></section>
+<section id="ch3" class="chapter" aria-labelledby="t3"><div class="eyebrow"><span></span>CHAPTER 03</div><h2 id="t3">サブネットとCIDR</h2>
+<p class="lead">自分が <code>192.168.1.130</code> で、相手が <code>192.168.1.70</code>。同じサブネットでしょうか。自分の設定が <code>/24</code> なら同じ、<code>/26</code> なら別です。この違いを手計算で確かめます。</p>
+<h3 id="prefix-length">スラッシュの後ろの数字を読む</h3>
+<p><strong>サブネット</strong>は、IPアドレスの先頭部分が共通するネットワークの区画です。CIDR（Classless Inter-Domain Routing）表記では、スラッシュの後ろの数を<strong>プレフィックス長</strong>と呼びます。これはネットワーク部のビット数です。</p>
+<figure>
+<svg viewBox="0 0 520 132" role="img" aria-label="192.168.1.10/24では先頭の192.168.1がネットワーク部、末尾の10がホスト部。">
+<rect x="4" y="8" width="380" height="83" fill="#edf5ff" rx="7"/>
+<rect x="390" y="8" width="126" height="83" fill="#e6f7f3" rx="7"/>
+<g text-anchor="middle" font-size="19" font-weight="700" fill="#1857bd">
+<text x="68" y="39">192</text><text x="194" y="39">168</text><text x="320" y="39">1</text>
+<text x="453" y="39" fill="#007465">10</text>
+</g>
+<g font-family="monospace" font-size="17" text-anchor="middle" fill="#1857bd">
+<text x="68" y="72">11000000</text><text x="194" y="72">10101000</text><text x="320" y="72">00000001</text>
+<text x="453" y="72" fill="#007465">00001010</text>
+</g>
+<g font-size="17" text-anchor="middle" font-weight="600">
+<text x="194" y="119" fill="#1857bd">ネットワーク部 24ビット</text>
+<text x="447" y="119" font-size="16" fill="#007465">ホスト部 8ビット</text>
+</g></svg>
+<figcaption>192.168.1.10/24 では先頭24ビットを固定し、残り8ビットでその中のアドレスを区別します。</figcaption>
+</figure>
+<p><strong>サブネットマスク</strong>はネットワーク部を1、ホスト部を0で表した32ビットの値です。<code>/24</code> は <code>11111111.11111111.11111111.00000000</code>、10進表記では <code>255.255.255.0</code> です。IPアドレスとマスクのビットごとの論理積（AND）を取ると、ネットワーク部だけが残ります。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>192.168.1.10/24 の場合</th><th>値</th></tr></thead>
+<tbody>
+<tr><td>所属するネットワーク</td><td><code>192.168.1.0/24</code></td></tr>
+<tr><td>サブネットマスク</td><td><code>255.255.255.0</code></td></tr>
+<tr><td>ネットワークアドレス（ホスト部がすべて0）</td><td><code>192.168.1.0</code></td></tr>
+<tr><td>ブロードキャストアドレス（ホスト部がすべて1）</td><td><code>192.168.1.255</code></td></tr>
+<tr><td>通常、ホストに割り当てられる範囲</td><td>192.168.1.1 〜 192.168.1.254</td></tr>
+<tr><td>ホスト用アドレス数</td><td>2<sup>8</sup> − 2 ＝ 254</td></tr>
+</tbody></table></div>
+<h3 id="subnet-by-hand">/26 を手で計算する</h3>
+<p>冒頭の <code>192.168.1.130/26</code> は、ネットワーク部とホスト部の境界が第4オクテットの途中にあります。</p>
+<ol>
+<li><strong>マスクを求める。</strong> 先頭24ビットと次の2ビットが1なので、末尾は <code>11000000</code>、つまり192です。マスク全体は <code>255.255.255.192</code> です。</li>
+<li><strong>範囲の幅を求める。</strong> ホスト部は32 − 26 ＝ 6ビット。1区画につき2<sup>6</sup> ＝ 64個のアドレスがあります。</li>
+<li><strong>130を含む区画を探す。</strong> 末尾の区切りは0〜63、64〜127、128〜191、192〜255です。130は128〜191に入り、70はその1つ前の区画に入ります。</li>
+<li><strong>両端を除く。</strong> 先頭の <code>192.168.1.128</code> がネットワークアドレス、末尾の <code>192.168.1.191</code> がブロードキャストアドレスです。通常割り当てられるのは129〜190の62個です。</li>
+</ol>
+<aside class="tip"><b>2進数で検算する</b> 末尾の130は <code>10000010</code> です。マスク <code>11000000</code> とのANDで <code>10000000</code>、つまり128が残ります。ホスト部の6ビットをすべて1にすると <code>10111111</code>、つまり191です。</aside>
+<h3 id="subnet-calculator">計算機で境界を確かめる</h3>
+<p><code>192.168.1.130</code> のまま <code>/26</code> と <code>/24</code> を切り替え、先頭と末尾がどう変わるかを見てください。次に <code>/26</code> に戻し、末尾の130を127、128、129と変えると、区画の境界が分かります。</p>
+<div class="widget" id="calc">
+<div class="toolTitle">IPv4サブネット計算機<span class="meta">32 bit</span></div>
+<div class="inputs"><label>IPv4アドレス<input id="ip" value="192.168.1.130" inputmode="decimal" maxlength="16" autocomplete="off" spellcheck="false"></label>
+<label>CIDR<select id="prefix"><option value="0">/0</option><option value="1">/1</option><option value="2">/2</option><option value="3">/3</option><option value="4">/4</option><option value="5">/5</option><option value="6">/6</option><option value="7">/7</option><option value="8">/8</option><option value="9">/9</option><option value="10">/10</option><option value="11">/11</option><option value="12">/12</option><option value="13">/13</option><option value="14">/14</option><option value="15">/15</option><option value="16">/16</option><option value="17">/17</option><option value="18">/18</option><option value="19">/19</option><option value="20">/20</option><option value="21">/21</option><option value="22">/22</option><option value="23">/23</option><option value="24">/24</option><option value="25">/25</option><option value="26" selected>/26</option><option value="27">/27</option><option value="28">/28</option><option value="29">/29</option><option value="30">/30</option><option value="31">/31</option><option value="32">/32</option></select></label></div>
+<div class="examples ui" id="ipSamples"><button data-val="24">/24</button><button data-val="26">/26</button><button data-val="31">/31</button><button data-val="32">/32</button><button data-val="reset">初期値に戻す</button></div>
+<p class="error" id="ipErr" role="alert" hidden></p>
+<div id="ipPanel">
+<div id="bits" aria-label="2進数表記"></div>
+<div class="legend"><span id="netBits"></span><span id="hostBits"></span></div>
+<dl class="fields" aria-live="polite"><div><dt>ネットワーク</dt><dd id="cidrNet"></dd></div><div><dt>マスク</dt><dd id="cidrMask"></dd></div><div><dt>ブロードキャスト</dt><dd id="cidrBcast"></dd></div><div><dt>ホスト用 / 総数</dt><dd id="cidrCount"></dd></div></dl>
+<div class="out"><small>ホスト用の範囲</small><b id="cidrRange"></b><span id="cidrNote"></span></div>
+</div><p class="meta">アドレス構造の計算です。特殊用途の予約範囲や実際の使用状況は差し引きません。</p>
+</div>
+<h3 id="cidr-table">CIDR早見表</h3>
+<p>プレフィックス長を1増やすと、ホスト部が1ビット減り、アドレス総数は半分になります。通常のIPv4サブネットでホストに割り当てられる数は <strong>2<sup>（32 − プレフィックス長）</sup> − 2</strong> です。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>CIDR</th><th>サブネットマスク</th><th>アドレス総数</th><th>ホスト用</th></tr></thead>
+<tbody>
+<tr><td>/16</td><td>255.255.0.0</td><td>65,536</td><td>65,534</td></tr>
+<tr><td>/20</td><td>255.255.240.0</td><td>4,096</td><td>4,094</td></tr>
+<tr><td>/22</td><td>255.255.252.0</td><td>1,024</td><td>1,022</td></tr>
+<tr><td>/23</td><td>255.255.254.0</td><td>512</td><td>510</td></tr>
+<tr><td><strong>/24</strong></td><td><strong>255.255.255.0</strong></td><td><strong>256</strong></td><td><strong>254</strong></td></tr>
+<tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>126</td></tr>
+<tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td></tr>
+<tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>30</td></tr>
+<tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>14</td></tr>
+<tr><td>/29</td><td>255.255.255.248</td><td>8</td><td>6</td></tr>
+<tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td></tr>
+<tr><td>/31</td><td>255.255.255.254</td><td>2</td><td>2（点対点）</td></tr>
+<tr><td>/32</td><td>255.255.255.255</td><td>1</td><td>単一アドレス</td></tr>
+</tbody></table></div>
+<p><code>/31</code> を2台の機器を直接結ぶポイントツーポイントリンクに使う場合は、両方のアドレスを端点に使用できます。<code>/32</code> は経路表で特定の1アドレスを指す場合などに使います。いずれも総数から2を引く式は使いません。</p>
+<h3 id="windows-ipconfig">Windowsの出力から読み取る</h3>
+<p>Windowsの <code>ipconfig</code> に次のように表示されたとします。</p>
+<pre><code>IPv4 Address . . . . . . . . . . : 172.16.50.23
+Subnet Mask  . . . . . . . . . . : 255.255.255.0</code></pre>
+<p>先頭24ビットがネットワーク部なので、このインターフェースは <code>172.16.50.0/24</code> に属します。通常のホスト用アドレスは254個あります。実際に何台が稼働しているか、どの相手と通信できるかは、この出力だけでは分かりません。</p>
+<h3 id="cidr-split-and-compare">CIDRの範囲を分割・集約・比較する</h3>
+<p>プレフィックス長を増やすと、新たに固定したビットで区画に番号を付けられます。元の長さを <var>p</var>、新しい長さを <var>q</var> とすると、等分した区画の数は 2<sup>q − p</sup> です。たとえばIPv4の /24 から /26、IPv6の /62 から /64 は、どちらも2ビット増えて4区画になります。</p>
+<p>逆に集約するときは、同じ大きさの区画が連続し、まとめた区画の開始位置にも揃っているか確かめます。<code>192.0.2.64/27</code> と <code>192.0.2.96/27</code> は末尾64〜127をちょうど覆うので、<code>192.0.2.64/26</code> にまとめられます。一方、末尾32〜63と64〜95は連続していても、/26 の境界に揃いません。</p>
+<p>除外や重複は、各範囲の先頭と末尾を書き出して比べます。台帳のアドレス数なら両端も含みます。端末を割り当てる通常のLANなら、区画全体の先頭と末尾を除きます。たとえば <code>10.1.8.0/23</code> の両端は <code>10.1.8.0</code> と <code>10.1.9.255</code> です。途中の <code>10.1.8.255</code> と <code>10.1.9.0</code> はホスト用に使えます。</p>
+<div class="endChapter ui"><button data-done="3" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch4">次へ　MACアドレスとARP →</a></div></section>
+<section id="ch4" class="chapter" aria-labelledby="t4"><div class="eyebrow"><span></span>CHAPTER 04</div><h2 id="t4">MACアドレスとARP</h2>
+<p class="lead">WebサーバーのIPアドレスが分かっていても、Ethernetでデータを送るには、その区間で次に受け取る機器のMACアドレスが必要です。どの機器のMACを調べるかは経路によって変わります。</p>
+<h3 id="ip-and-mac">IPアドレスとMACアドレスの使い分け</h3>
+<p>MAC（Media Access Control）アドレスは、Ethernetなどのリンク層でネットワークインターフェースを識別するための値です。一般的なEthernetでは48ビットを使い、<code>00:1a:2b:3c:4d:5e</code> のように16進数で表します。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>比較する点</th><th>IPアドレス</th><th>MACアドレス</th></tr></thead>
+<tbody>
+<tr><td>OSIの層</td><td>L3 ネットワーク層</td><td>L2 データリンク層</td></tr>
+<tr><td>宛先として示すもの</td><td>IPパケットの最終的な届け先</td><td>いまのリンクでフレームを渡す相手</td></tr>
+<tr><td>長さ</td><td>IPv4は32ビット</td><td>一般的なEthernetは48ビット</td></tr>
+<tr><td>ルーターを通るとき</td><td>NATなどがなければ、送信元・宛先IPは通常そのまま</td><td>次のリンク用にフレームを作り直すため、通常は送信元・宛先MACが変わる</td></tr>
+</tbody></table></div>
+<h3 id="arp-local">ARPで同じLANの相手を調べる</h3>
+<p>ARP（Address Resolution Protocol）は、同じリンク上のIPv4アドレスに対応するMACアドレスを調べる仕組みです。Kali Linuxが、同じLANにいる <code>192.168.1.20</code> のMACアドレスをまだ知らない場合を追います。</p>
+<figure>
+<svg viewBox="0 0 534 316" role="img" aria-label="Kaliが同一リンク全体へARP要求を送り、該当サーバーがMACアドレスを返信。その後はそのサーバー宛てにデータを送る。">
+<rect x="2" y="6" width="158" height="64" rx="6" fill="#edf5ff"/>
+<rect x="188" y="6" width="158" height="64" rx="6" fill="#e6f7f3"/>
+<rect x="374" y="6" width="158" height="64" rx="6" fill="#edf5ff"/>
+<g fill="#142e48" text-anchor="middle" font-size="17">
+<g font-weight="700"><text x="81" y="30">Kali Linux</text><text x="267" y="30">Webサーバー</text><text x="453" y="30">別の端末</text></g>
+<text x="81" y="54">192.168.1.10</text><text x="267" y="54">192.168.1.20</text><text x="453" y="54">192.168.1.30</text>
+</g>
+<path d="M81 70V304 M267 70V304 M453 70V304" fill="none" stroke="#597188" stroke-dasharray="3 6" opacity=".6"/>
+<g text-anchor="middle" font-size="17" font-weight="600">
+<rect x="95" y="83" width="344" height="32" rx="6" fill="white"/>
+<text x="267" y="105" fill="#1857bd">① 192.168.1.20 のMACは？</text>
+<rect x="21" y="159" width="305" height="34" rx="6" fill="white"/>
+<text x="174" y="182" fill="#007465">② 00:11:22:33:44:55 です</text>
+<rect x="28" y="235" width="292" height="32" rx="6" fill="white"/>
+<text x="174" y="257" fill="#1857bd">③ 判明したMAC宛てに送信</text>
+</g>
+<g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M81 124H267l-8-5m8 5-8 5 M81 141H453l-8-5m8 5-8 5 M81 124V141 M81 279H267l-8-5m8 5-8 5" stroke="#1857bd"/>
+<path d="M267 205H81l8-5m-8 5 8 5" stroke="#007465"/>
+</g>
+</svg>
+<figcaption>最初の2本の矢印は、1回のブロードキャストが両方の端末に届くことを示します。通常、要求されたIPアドレスを持つ機器だけが応答します。</figcaption>
+</figure>
+<ul>
+<li><strong>ARP Request</strong>　KaliはEthernetのブロードキャスト宛先 <code>ff:ff:ff:ff:ff:ff</code> に問い合わせを送ります。</li>
+<li><strong>ARP Reply</strong>　該当するサーバーが自分のMACアドレスを通常はKaliだけに返信します。これをユニキャストと呼びます。</li>
+<li><strong>データの送信</strong>　Kaliは対応関係を一時的に記憶し、そのMACアドレス宛てのフレームにIPパケットを入れます。情報が有効な間は毎回の問い合わせが不要です。</li>
+</ul>
+<h3 id="arp-next-hop">相手が別のネットワークにいる場合</h3>
+<p>今度は <code>192.168.1.10/24</code> のKaliから、ルーター <code>192.168.1.1</code> 経由で <code>10.0.0.20</code> に送るとします。ARPのブロードキャストは通常ルーターを越えません。Kaliは経路表から次に渡す機器（次ホップ）を決め、その機器のMACアドレスを調べます。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>宛先</th><th>IPヘッダーの宛先</th><th>KaliがARPで調べる相手</th></tr></thead>
+<tbody>
+<tr><td>同じLAN</td><td>192.168.1.20</td><td>192.168.1.20（サーバー）</td></tr>
+<tr><td>ルーターの先</td><td>10.0.0.20</td><td>192.168.1.1（ルーター）</td></tr>
+</tbody></table></div>
+<h3 id="neighbor-cache">Kaliで近隣キャッシュを読む</h3>
+<p>Linuxでは次のコマンドで、記憶している近隣機器の情報を表示できます。従来の <code>arp -a</code> でもIPv4のARP情報を確認できます。</p>
+<pre><code>ip neigh</code></pre>
+<p>出力例を1行ずつ読みます。</p>
+<pre><code>192.168.1.1 dev eth0 lladdr 02:00:00:00:00:01 REACHABLE
+192.168.1.20 dev eth0 lladdr 00:11:22:33:44:55 STALE</code></pre>
+<p><code>dev</code> の後ろはインターフェース、<code>lladdr</code> の後ろはリンク層アドレスです。<code>REACHABLE</code> は最近到達を確認できた状態、<code>STALE</code> は対応情報が残っていても直近の到達を確認していない状態を表します。<code>STALE</code> だけで相手が停止したとは判断できません。</p>
+<aside class="tip"><b>キャッシュにない相手もいる</b> 同じLANでも、まだ通信したことのない端末が表示されないのは自然です。ルーター越しのWebサイトを開いた後に、サイトのIPが一覧に出ずルーターのIPだけが残っていても、通信の仕組みと矛盾しません。</aside>
+<h3 id="ethernet-switch-and-vlan">スイッチが学習する情報とVLANの境界</h3>
+<p>L2スイッチは受信したフレームの<b>送信元MACアドレス</b>と<b>受信ポート</b>の組を、そのVLANの表に記憶します。次に転送先を決めるときは<b>宛先MACアドレス</b>を引きます。端末Aからポート3に届けば「Aへはポート3」を学習し、そのフレームの宛先については別に表を引きます。</p>
+<p>同じスイッチでもVLANが違えばブロードキャストの届く範囲は分かれます。通常のアクセスポートで別々のVLANに接続した端末間には、ARP要求がそのまま届きません。なお、IEEEのMA-L割り当てによる48ビットのグローバルMACアドレスでは、先頭24ビットのOUIが割り当て先の組織を示します。スイッチ上の接続ポートやIPサブネットを示す値ではありません。</p>
+<h3 id="arp-observations">ARPの観測で分かる範囲</h3>
+<p>同一Ethernet上のIPv4ホスト検出では、権限を備えたNmapは既定でARP応答を利用します。記録中の応答から分かるのは、そのリンクでそのIPv4アドレスに対応すると応答した機器がいることです。IPパケットを運ぶ <code>tun0</code> 経由の別ネットワークは同じEthernetに属さず、手元のARPブロードキャストで向こうの端末を探すことはできません。</p>
+<p>通常のARPでは、応答した機器がそのIPの正当な利用者であることまでは認証しません。偽の対応付けを近隣キャッシュに記憶させることを<b>ARPスプーフィング（ARPポイズニング）</b>と呼びます。キャッシュでゲートウェイのMACが予期せず変わったときは、正規の機器交換や冗長構成も含めて記録を照合します。</p>
+<h3 id="ipv6-neighbors-and-addresses">IPv6の近隣探索とアドレスの自動設定</h3>
+<p>IPv6のEthernetではICMPv6の近隣探索を使います。既知のIPv6アドレスに対応するMACを知るには、端末が <b>Neighbor Solicitation（NS）</b> を送り、相手の <b>Neighbor Advertisement（NA）</b> を読みます。アドレスを使い始める前の重複確認（DAD）でもNSを使います。このときは送信元が未指定の <code>::</code>、問い合わせの対象は自分の候補アドレスです。</p>
+<p>ルーターからの <b>Router Advertisement（RA）</b> は、近隣のルーターとネットワークの情報を知らせます。たとえば /64 のプレフィックスに <code>A=1</code> があれば、端末はそのプレフィックスと自分のインターフェース識別子を組み合わせる自律設定（SLAAC）に使えます。<b>Router Lifetime</b> が正なら、その通知元をデフォルトルーターの候補にできます。DHCPv6で自分のアドレスを得た場合も、デフォルトルーターの通知はRAで確認します。</p>
+<p>LinuxのIPv6経路表に <code>default via fe80::1 dev eth0</code> とあれば、より具体的な経路がない宛先へは、最初に <code>eth0</code> のリンク上の <code>fe80::1</code> へ渡します。</p>
+<div class="endChapter ui"><button data-done="4" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch5">次へ　TCPとUDP →</a></div></section>
+<section id="ch5" class="chapter" aria-labelledby="t5"><div class="eyebrow"><span></span>CHAPTER 05</div><h2 id="t5">TCPとUDP</h2>
+<p class="lead">IPが運ぶのはパケットです。アプリケーションがその上で使う通信方式には、順序のそろったバイト列を扱うTCPと、メッセージごとに送るUDPがあります。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表" id="tcp-udp-comparison"><table><thead><tr><th>観点</th><th>TCP</th><th>UDP</th></tr></thead><tbody>
+<tr><td>正式名</td><td>Transmission Control Protocol</td><td>User Datagram Protocol</td></tr>
+<tr><td>開始</td><td>接続を確立する</td><td>事前の接続確立は不要</td></tr>
+<tr><td>受信の単位</td><td>連続したバイト列。送信側の書き込みの境界は残らない</td><td>データグラム。個々のメッセージの境界が残る</td></tr>
+<tr><td>順序・再送</td><td>受信確認と再送により順序を保つ。回復できなければエラー</td><td>UDP自体は到達や順序を保証しない</td></tr>
+<tr><td>ヘッダー</td><td>最小20バイト</td><td>8バイト</td></tr>
+<tr><td>利用例</td><td>SSH、SMB、HTTP/1.1、HTTP/2</td><td>DNSの一般的な問い合わせ、DHCP、QUIC</td></tr>
+</tbody></table></div>
+<p>例えば、TCPで「ABC」と「DEF」を2回に分けて書き込んでも、受け取る側は「ABCDEF」を一度に読むかもしれません。どこまでが1件かは長さや区切り文字などで判断します。UDPで2個送れば、届いたデータグラムは別々に受け取ります。ただし一方が届かなかったり、順番が逆になったりすることがあります。</p>
+<p>UDPを使うプロトコルがすべて信頼性を諦めているわけではありません。例えばHTTP/3が使うQUICは、UDPの上で再送やストリームごとの順序制御を行います。</p>
+<h3 id="tcp-handshake">3ウェイハンドシェイクを読む</h3>
+<p>TCPでは、どちらのデータも番号で追えるように、接続の両端がそれぞれの初期シーケンス番号を知らせ合います。次の例ではクライアントが1000、サーバーが3000から始めます。<a class="ref" href="#ref5">[5]</a></p>
+<figure class="widget" id="hs">
+<div class="toolTitle"><span>TCP接続の確立</span><span class="meta" id="hsCounter">3 / 3</span></div>
+<svg viewBox="0 0 520 316" role="img" aria-label="クライアントからのSYN、サーバーからのSYNとACK、最後にクライアントのACK">
+<g font-size="16" fill="#142e48" text-anchor="middle">
+<g fill="#edf5ff" stroke="#b2cbf0"><rect width="202" height="58" rx="8" x="2" y="1"/><rect width="202" height="58" rx="8" x="316" y="1" fill="#e6f7f3" stroke="#a1d1c6"/></g>
+<g font-weight="700"><text x="103" y="23">クライアント</text><text x="417" y="23">サーバー</text></g>
+<g font-family="monospace"><text x="103" y="45">192.168.1.10:52134</text><text x="417" y="45">192.168.1.20:80</text></g>
+<path d="M103 60V309M417 60V309" stroke="#9cb1c6" stroke-dasharray="5 5"/>
+<g class="hsStep"><text x="260" y="89" font-size="18" font-weight="bold" fill="#1857bd">1　SYN</text><path d="M103 103H414" stroke="#1857bd" stroke-width="2.5"/><path d="M417 103L403 96V110Z" fill="#1857bd"/><text x="260" y="128" font-family="monospace">Seq = 1000</text></g>
+<g class="hsStep"><text x="260" y="172" font-size="18" font-weight="bold" fill="#007465">2　SYN + ACK</text><path d="M417 186H106" stroke="#007465" stroke-width="2.5"/><path d="M103 186L117 179V193Z" fill="#007465"/><text x="260" y="211" font-family="monospace">Seq = 3000, Ack = 1001</text></g>
+<g class="hsStep"><text x="260" y="255" font-size="18" font-weight="bold" fill="#1857bd">3　ACK</text><path d="M103 269H414" stroke="#1857bd" stroke-width="2.5"/><path d="M417 269L403 262V276Z" fill="#1857bd"/><text x="260" y="294" font-family="monospace">Seq = 1001, Ack = 3001</text></g>
+</g></svg>
+<div class="switch ui" role="group" aria-label="ハンドシェイクの段階"><button data-step="1">1. SYN</button><button data-step="2">2. SYN + ACK</button><button data-step="3" aria-pressed="true">3. ACK</button></div>
+<div class="out" id="hsText" aria-live="polite">サーバーのSYNも番号を1つ使います。クライアントが Ack = 3001 を返し、サーバーが受け取ると双方で接続が確立します。</div>
+<figcaption>矢印が送信方向を示します。データを伴わない通常の接続開始を単純化した例です。</figcaption></figure>
+<h3 id="tcp-sequence">なぜ 1000 の次が 1001 になるのか</h3>
+<p><b>Seq</b> は送るデータの先頭の番号、<b>Ack</b> は相手から次に受け取りたい番号です。SYNとFINは、それぞれシーケンス番号を1つ使います。データを伴わないACKだけでは進みません。</p>
+<p>上の接続でクライアントが <code>Seq=1001</code> から100バイトを送ると、データは1001〜1100を占めます。すべて連続して届いた時点の確認応答は <code>Ack=1101</code> です。途中の1051〜1060が抜けていれば、後ろのデータが先に届いても累積ACKは1051にとどまります。</p>
+<aside class="tip"><b>ACKが確認している範囲</b>受信側のTCPがバイト列を受け取ったことを示します。Webアプリが処理を終えたか、データベースへの保存に成功したかは、HTTP応答やアプリの記録を別に確認します。</aside>
+<h3 id="tcp-flags">TCPヘッダーとフラグ</h3>
+<figure><svg viewBox="0 0 520 250" role="img" aria-label="TCPヘッダーのビット配置。最初の行に送信元と宛先ポート、続いてSeq、Ack、制御情報が並ぶ。">
+<g font-size="15" fill="#597188" font-family="monospace"><text x="4" y="15">0</text><text x="130" y="15">8</text><text x="252" y="15">16</text><text x="381" y="15">24</text><text x="498" y="15">31</text></g>
+<rect x="4" y="25" width="512" height="216" fill="#f3f7fb"/><rect x="4" y="25" width="512" height="36" fill="#dceaff"/><rect x="4" y="61" width="512" height="72" fill="#e6f7f3"/><rect x="132" y="133" width="128" height="36" fill="#fff0d0"/>
+<path d="M4 25H516V241H4ZM4 61H516M4 97H516M4 133H516M4 169H516M4 205H516M260 25V61M68 133V169M132 133V169M260 133V205" fill="none" stroke="#91a7bf"/>
+<g text-anchor="middle" font-size="16" fill="#142e48"><text x="132" y="49">送信元ポート（16 bit）</text><text x="388" y="49">宛先ポート（16 bit）</text><text x="260" y="85">Seq　シーケンス番号（32 bit）</text><text x="260" y="121">Ack　確認応答番号（32 bit）</text><text x="36" y="157">長さ</text><text x="100" y="157">予約</text><text x="196" y="157">フラグ</text><text x="388" y="157">受信ウィンドウ</text><text x="132" y="193">チェックサム</text><text x="388" y="193">緊急ポインタ</text><text x="260" y="229">オプションと詰め物（可変長）</text></g></svg>
+<figcaption>RFC 9293の基本形式を簡略化。1行は32ビットで、最初の5行が20バイト。「長さ」はデータ開始位置を示すData Offsetです。</figcaption></figure>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>フラグ</th><th>意味と読み方</th></tr></thead><tbody>
+<tr><td>SYN</td><td>初期シーケンス番号を同期する。最初の要求と相手の応答で使う。</td></tr>
+<tr><td>ACK</td><td>確認応答番号が有効。接続後はデータを送るときにも付く。</td></tr>
+<tr><td>FIN</td><td>この方向で送るデータが終わったことを示す。反対方向は引き続き送れる。</td></tr>
+<tr><td>RST</td><td>接続をリセットする。接続要求の拒否や、途中での切断でも現れる。</td></tr>
+<tr><td>PSH</td><td>受け取ったデータを速やかにアプリへ渡すことを促す。メッセージの区切りは示さない。</td></tr>
+<tr><td>URG</td><td>緊急ポインタが有効であることを示す。</td></tr>
+<tr><td>ECE / CWR</td><td>輻輳の通知や、それを受けて送信量を調整したことを伝える。</td></tr>
+</tbody></table></div>
+<h3 id="tcp-close">接続の終わり方</h3>
+<p>正常終了の典型は、一方がFINを送り、相手がACKを返し、相手も送信を終えたらFINを送り、最後にACKを返す流れです。ACKとFINがまとまることもあります。受信側が処理できる量は受信ウィンドウで通知し、経路の混雑には別の輻輳制御で対応します。</p>
+<h3 id="tcp-progress-and-timeouts">TCPのどの段階で待っているか</h3>
+<p>接続開始時、サーバーがSYNを受けてSYN＋ACKを送り、最後のACKを待っている状態は <code>SYN-RECV</code> です。この確立前の接続が大量に滞留して新しい接続を受けづらくする攻撃を <b>SYNフラッド</b> と呼びます。個々の接続で最後のACKが見えないだけでは、原因を特定できません。</p>
+<p>接続成立後、データを送れる量には二つの上限があります。相手が受信できる量を示す受信ウィンドウ（rwnd）と、経路の混雑に応じて送信側が決める輻輳ウィンドウ（cwnd）です。両者の小さい方から確認待ちの量を差し引くと、新たに送れる量の目安になります。確認応答を得られず再送タイマーが満了すると、送信側は未確認のデータを同じシーケンス番号で再送します。</p>
+<p>アプリのタイムアウトは、ログで最後に完了した処理から読みます。たとえば「名前解決成功 → TCP接続成功 → 要求送信 → readで時間切れ」とあれば、時間を使い切ったのは確立済みの接続で応答データを待つ段階です。</p>
+<h3 id="udp-length-and-delivery">UDPの長さと送信結果を読む</h3>
+<p>UDPヘッダーは送信元ポート、宛先ポート、長さ、チェックサムの4欄がそれぞれ2バイトで、計8バイトです。通常のデータグラムでは <b>Length</b> はUDPヘッダーとデータの合計です。Lengthが48ならアプリのデータは40バイトで、外側のIPヘッダーはこの計算に入りません。</p>
+<p>送信側で <code>sendto()</code> が送信バイト数を返せば、ローカルOSがデータグラムの送信依頼を受け付けたと分かります。相手に届いたことや処理されたことは、受信側のログやアプリ独自の応答で確かめます。</p>
+<div class="endChapter ui"><button data-done="5" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch6">次へ　ポート番号とソケット →</a></div></section>
+<section id="ch6" class="chapter" aria-labelledby="t6"><div class="eyebrow"><span></span>CHAPTER 06</div><h2 id="t6">ポート番号とソケット</h2>
+<p class="lead">同じサーバーでWebとSSHが同時に動いていても、OSは宛先ポート番号などを見て、該当するソケットにデータを渡せます。</p>
+<h3 id="source-destination-ports">宛先と送信元には、それぞれポートがある</h3>
+<p>ソケットは、プログラムがOSの通信機能を使うための窓口です。サーバーは特定のアドレスとポートにソケットを結び付けます。この操作を <b>bind</b> といいます。TCPサーバーはさらに <b>listen</b> で接続を待ち、<b>accept</b> で個々の接続を受け入れます。</p>
+<figure><svg viewBox="0 0 534 221" role="img" aria-label="クライアントのポート52134と52135が同じサーバーの80番ポートへ接続する">
+<g fill="#142e48" text-anchor="middle" font-size="17"><g font-weight="bold"><text x="109" y="23">クライアント</text><text x="425" y="23">サーバー</text></g><text x="109" y="50">192.168.1.10</text><text x="425" y="50">192.168.1.20</text>
+<rect x="8" y="72" width="202" height="50" rx="8" fill="#edf5ff"/><rect x="8" y="155" width="202" height="50" rx="8" fill="#edf5ff"/><rect x="324" y="95" width="202" height="88" rx="8" fill="#e6f7f3"/>
+<text x="109" y="103">接続 A　:52134</text><text x="109" y="186">接続 B　:52135</text><text x="425" y="131" font-weight="bold">:80　HTTP</text><text x="425" y="158" font-size="16">両方を受け付ける</text>
+<g stroke="#1857bd" stroke-width="2" fill="none"><path d="M213 97H264L290 122H320m-10-6 10 6-10 6"/><path d="M213 179H264L290 154H320m-10-6 10 6-10 6"/></g></g></svg>
+<figcaption>サーバー側のポートは同じ80番です。接続元の一時ポートが異なるため、同じ2台の間の接続を区別できます。</figcaption></figure>
+<p>TCPとUDPはそれぞれ16ビットのポート番号を持ちます。<code>53/tcp</code> と <code>53/udp</code> は別の通信端点です。番号は0〜65535で、0は予約されています。アプリケーションが自分のポートとして0を指定し、空いている番号をOSに選ばせることもあります。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>範囲</th><th>IANAの分類 <a class="ref" href="#ref7">[7]</a></th><th>考え方</th></tr></thead><tbody>
+<tr><td>0〜1023</td><td>System / Well-known</td><td>SSHやHTTPなど広く使うサービスの多くが含まれます。</td></tr>
+<tr><td>1024〜49151</td><td>User / Registered</td><td>アプリケーション向けの登録番号を含みます。</td></tr>
+<tr><td>49152〜65535</td><td>Dynamic / Private</td><td>動的・私的な用途向け。OSの一時ポート範囲は設定により異なります。</td></tr></tbody></table></div>
+<h3 id="five-tuple">通信を識別する5つの情報</h3>
+<p>図の接続Aを5タプルで書くと次のようになります。接続直後の返信では、送信元と宛先のIPアドレスとポートがそれぞれ逆になります。アドレス変換がある場合は、どの地点で観測したかも記録します。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>項目</th><th>要求</th><th>返信</th></tr></thead><tbody>
+<tr><td>送信元IP</td><td>192.168.1.10</td><td>192.168.1.20</td></tr><tr><td>送信元ポート</td><td>52134</td><td>80</td></tr>
+<tr><td>宛先IP</td><td>192.168.1.20</td><td>192.168.1.10</td></tr><tr><td>宛先ポート</td><td>80</td><td>52134</td></tr>
+<tr><td>プロトコル</td><td>TCP</td><td>TCP</td></tr></tbody></table></div>
+<h3 id="socket-states">待受と接続を区別する</h3>
+<p>自分のLinux上で待受ソケットを表示します。<code>-t</code> はTCP、<code>-u</code> はUDP、<code>-l</code> は待受、<code>-n</code> は数値表示、<code>-p</code> はプロセス情報です。権限によって一部のプロセス情報は表示されません。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>ss -tulnp</code></pre></div>
+<pre><code>Netid  State   Local Address:Port
+tcp    LISTEN      0.0.0.0:22
+tcp    LISTEN    127.0.0.1:3306
+tcp    LISTEN      0.0.0.0:80
+udp    UNCONN      0.0.0.0:161</code></pre>
+<p>22番と80番はすべてのローカルIPv4アドレス、3306番はループバックだけで待ち受けています。161番は特定の相手に固定していないUDPソケットです。<code>UNCONN</code> は異常を意味しません。番号からサービス名を予想できますが、何のプログラムかはプロセス情報などで確認します。</p>
+<p>待受以外のTCP接続を調べるには <code>ss -tnp</code>、確立した接続だけに絞るには次を使います。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>ss -tnp state established</code></pre></div>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>状態</th><th>何を待っているか</th></tr></thead><tbody>
+<tr><td>LISTEN</td><td>新しい接続要求を待っています。</td></tr><tr><td>SYN-SENT</td><td>SYNを送り、相手の応答を待っています。</td></tr>
+<tr><td>SYN-RECV</td><td>SYNに応答し、相手から最後のACKを待っています。</td></tr>
+<tr><td>ESTABLISHED</td><td>接続が成立し、データを送受信できます。</td></tr>
+<tr><td>FIN-WAIT-1 / 2</td><td>自分が送ったFINの確認応答、次いで相手のFINを待ちます。</td></tr>
+<tr><td>CLOSE-WAIT</td><td>相手のFINを受け取り、自分側のアプリが接続を閉じるのを待っています。</td></tr>
+<tr><td>TIME-WAIT</td><td>最後のACKが失われた際の再応答や、古いセグメントの混入を避けるため、接続情報を一時保持します。</td></tr></tbody></table></div>
+<h3 id="socket-types-and-listeners">待受ソケットと接続先の種類を区別する</h3>
+<ul><li><b>TCPの受付と個々の接続</b>　<code>accept()</code> が成功すると、サーバーはそのクライアントと通信するための新しいソケットを受け取ります。元の待受ソケットは次の接続を受け付けます。</li><li><b>IPv6の待受</b>　Linuxの <code>[::]:8080</code> は全ローカルIPv6アドレスでの待受を表します。このソケットでIPv4の接続も受けるかは <code>IPV6_V6ONLY</code> に依存します。有効ならIPv6専用、無効ならIPv4をIPv4射影IPv6アドレスとして扱えます。</li><li><b>同じOS内の接続</b>　Unixドメインソケットは、たとえばファイルシステム上のパスを宛先にしてプロセス同士を結びます。データベースにこの方法でつながっても、TCPのIPアドレスとポートに待受があるかは別に確認します。</li></ul>
+<div class="endChapter ui"><button data-done="6" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch7">次へ　ポートの状態を読み解く →</a></div></section>
+<section id="ch7" class="chapter" aria-labelledby="t7"><div class="eyebrow"><span></span>CHAPTER 07</div><h2 id="t7">ポートの状態を読み解く</h2>
+<p class="lead">「80番ポートが開いている」とは、ある時点・観測地点から、そのポートが接続を受け付けるという意味です。サービス名や、画面が正常に開くことまでは分かりません。</p>
+<h3 id="tcp-port-states">TCPの応答とNmapの表示</h3>
+<p>Nmapは、ネットワーク通信の応答をもとにポートの状態を分類します。ここでは、TCPのSYNに対する応答を記録した例を読みます。通常の接続ではSYNとACKが返った後に最後のACKを返します。SYNスキャンでは通常、接続を確立しきらずにRSTで打ち切ります。<a class="ref" href="#ref3">[3]</a></p>
+<figure><svg viewBox="0 0 530 238" role="img" aria-label="SYNに対するSYN ACK、RST、無応答を、それぞれopen、closed、filteredと対応させた図">
+<g font-size="16" fill="#142e48" text-anchor="middle">
+<text x="57" y="22">送信</text><text x="244" y="22">観測した応答</text><text x="452" y="22">状態の推定</text>
+<g fill="#edf5ff"><rect x="6" y="40" width="103" height="49" rx="7"/><rect x="6" y="111" width="103" height="49" rx="7"/><rect x="6" y="182" width="103" height="49" rx="7"/></g>
+<g stroke="#86a0b9" fill="none" stroke-width="2"><path id="ar7" d="M110 65H145l-8 -5m8 5-8 5M340 65H375l-8 -5m8 5-8 5"/><use href="#ar7" y="71"/><use href="#ar7" y="142"/></g>
+<g fill="#f3f6fa"><rect x="148" y="40" width="191" height="49" rx="7"/><rect x="148" y="111" width="191" height="49" rx="7"/><rect x="148" y="182" width="191" height="49" rx="7"/></g>
+<rect x="378" y="40" width="147" height="49" rx="7" fill="#e6f7f3"/><rect x="378" y="111" width="147" height="49" rx="7" fill="#ffece8"/><rect x="378" y="182" width="147" height="49" rx="7" fill="#fff2da"/>
+<text x="57" y="70">SYN</text><text x="57" y="141">SYN</text><text x="57" y="212">SYN</text>
+<text x="244" y="70">SYN + ACK</text><text x="244" y="141">RST（多くは + ACK）</text><text x="244" y="212">繰り返し無応答など</text>
+<g font-family="monospace" font-size="18" font-weight="bold"><text x="452" y="70" fill="#007465">open</text><text x="452" y="141" fill="#a5402e">closed</text><text x="452" y="212" fill="#925708">filtered</text></g></g></svg><figcaption>通常のTCP SYNに対する代表例。途中の機器が応答を生成したり、パケットを破棄したりする場合もあります。</figcaption></figure>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>判定</th><th>分かること</th><th>まだ分からないこと</th></tr></thead><tbody>
+<tr><td>open</td><td>接続を受け付ける応答を観測しました。</td><td>アプリの種類、認証の成否、処理の正常性。</td></tr>
+<tr><td>closed</td><td>明示的な拒否が返りました。典型例は待受のないTCPポートです。</td><td>端末と経路上の機器のどちらが拒否したか。</td></tr>
+<tr><td>filtered</td><td>再試行後も返答がない、または特定のICMPエラーがあり、開閉を判定できません。</td><td>どこで通信が止まったか。無応答だけでは破棄・損失・障害を区別できません。</td></tr>
+</tbody></table></div>
+<h3 id="udp-port-states">UDPが「開いているか不明」になりやすい理由</h3>
+<p>UDPには接続開始を確認するSYNがありません。動いているアプリが、形式の合わないデータグラムを無視する場合があります。さらに、ICMPエラーには送信頻度の制限が設けられることがあり、待ち時間が長くなる場合があります。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>観測した内容</th><th>通常の判定</th></tr></thead><tbody>
+<tr><td>アプリケーションからUDP応答</td><td>open</td></tr>
+<tr><td>ICMPv4の宛先到達不能・ポート到達不能（Type 3、Code 3）</td><td>closed</td></tr>
+<tr><td>再試行しても応答なし</td><td>open|filtered</td></tr>
+<tr><td>管理上の禁止など、特定のICMP到達不能エラー</td><td>filtered</td></tr></tbody></table></div>
+<h3 id="port-diagnostics">ツールの表示を読み解く</h3>
+<p>出力例の <code>PORT</code> はポート番号とプロトコル、<code>STATE</code> は応答に基づく推定、<code>SERVICE</code> はサービス名の候補です。</p>
+<pre><code>PORT       STATE          SERVICE
+22/tcp     open           ssh
+80/tcp     closed         http
+443/tcp    filtered       https
+8080/tcp   open           http-proxy
+161/udp    open|filtered  snmp</code></pre>
+<p>この例で <code>80/tcp</code> の横に <code>http</code> とあっても、状態は <code>closed</code> です。番号に対応する慣用名が表示されたと読むのが自然です。8080番の <code>http-proxy</code> についても同様に、HTTPプロキシと断定する根拠にはなりません。</p>
+<aside class="tip"><b>手元の記録と照合する</b>自分の端末で <code>ss</code> を確認すると、OSの待受状態が分かります。接続する側の応答と突き合わせれば、どのアドレスで待ち受けているか、どこから接続したかという違いに気づけます。</aside>
+<h3 id="nmap-terms">Nmapの記録に出てくる用語</h3>
+<p>実習記録の先頭にオプションが残っていたら、どの条件で判定した結果かを確認します。たとえば、TCPの結果だけを見てUDPでも同じサービスが応答すると判断することはできません。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>記録上の表記</th><th>読み取れる条件</th></tr></thead><tbody>
+<tr><td><code>-sS</code> / <code>-sT</code></td><td>前者はTCPのSYNに対する応答を見る方式、後者はOSが提供するTCP接続処理を利用する方式です。</td></tr>
+<tr><td><code>-sU</code></td><td>UDPの記録です。TCPと無応答の解釈が異なります。</td></tr>
+<tr><td><code>-sV</code></td><td>サービス名やバージョンの判別を試みたことを示します。表示は推定を含みます。</td></tr>
+<tr><td><code>-p</code> / <code>-p-</code></td><td>前者はポート範囲の指定、後者は1〜65535の範囲を表します。表にないポートが閉じていると結論づける前に、確認範囲と省略表示を読みます。</td></tr>
+<tr><td><code>-sn</code> / <code>-Pn</code></td><td>前者はホストの稼働確認のみ、後者は事前のホスト検出を省略した記録です。後者の稼働扱いは実測による確認とは限りません。</td></tr>
+<tr><td><code>-O</code> / <code>-oN</code></td><td>前者はOSの推定、後者は通常形式の出力ファイルを表します。大文字と小文字で意味が変わります。</td></tr>
+</tbody></table></div>
+<div class="endChapter ui"><button data-done="7" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch8">次へ　ICMPとping →</a></div></section>
+<section id="ch8" class="chapter" aria-labelledby="t8"><div class="eyebrow"><span></span>CHAPTER 08</div><h2 id="t8">ICMPとping</h2>
+<p class="lead">「ping は失敗したのに、同じ相手の Web ページは開けた」。この二つの結果は両立します。返事を求めたプロトコルが違うからです。</p>
+<h3 id="ping-echo">ping で確かめていること</h3>
+<p>ICMP（Internet Control Message Protocol）は、IP 通信の診断やエラー通知に使います。TCP や UDP のようなポート番号を持たず、メッセージの種類を <b>Type</b>、その詳細を <b>Code</b> で表します。ここでは IPv4 で使う ICMPv4 を扱います。</p>
+<figure>
+<svg viewBox="0 0 520 206" role="img" aria-label="Kali Linux が Echo Request を送ると、応答するホストから Echo Reply が返る。要求はタイプ8、応答はタイプ0。">
+<g fill="#142e48" text-anchor="middle" font-size="17">
+<rect x="6" y="6" width="135" height="39" rx="7" fill="#edf5ff"/><rect x="379" y="6" width="135" height="39" rx="7" fill="#e6f7f3"/>
+<text x="73" y="32" font-weight="bold">Kali Linux</text><text x="447" y="32" font-weight="bold">相手ホスト</text>
+<path d="M73 45V195M447 45V195" stroke="#597188" stroke-dasharray="5 5" fill="none"/>
+<text x="260" y="77" fill="#1857bd">Echo Request（Type 8）</text>
+<path d="M73 91H445m-11-7 11 7-11 7" stroke="#1857bd" stroke-width="2.4" fill="none"/>
+<text x="260" y="139" fill="#007465">Echo Reply（Type 0）</text>
+<path d="M447 153H75m11-7-11 7 11 7" stroke="#007465" stroke-width="2.4" fill="none"/>
+<text x="260" y="191" font-size="16" fill="#597188">要求から応答までの時間が RTT</text>
+</g>
+</svg>
+<figcaption>往復時間（Round Trip Time）には、行きと帰りの伝送時間や相手側の処理時間が含まれます。</figcaption>
+</figure>
+<p>Kali Linux 上で、まず自分自身に 3 回だけ送ってみましょう。</p>
+<pre><code>ping -c 3 127.0.0.1</code></pre>
+<p>出力中の <code>icmp_seq</code> は要求を識別する通し番号、<code>time</code> は往復時間です。<code>ttl</code> は返ってきた IP パケットの残りの TTL です。ループバックで成功しても、VirtualBox の仮想 NIC や VPN を通る経路はまだ試していません。</p>
+<h3 id="icmp-types">覚えたい ICMPv4 メッセージ</h3>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>Type</th><th>名前</th><th>読み方</th></tr></thead><tbody>
+<tr><td>0</td><td>Echo Reply</td><td>Echo Request に対する応答。</td></tr>
+<tr><td>3</td><td>Destination Unreachable</td><td>配送できない理由を Code で通知。Code 3 は宛先ポートに届けられないことを示します。</td></tr>
+<tr><td>8</td><td>Echo Request</td><td>相手に応答を求める要求。</td></tr>
+<tr><td>11</td><td>Time Exceeded</td><td>Code 0 は転送途中の TTL 超過。経路の観察に使います。</td></tr>
+</tbody></table></div>
+<p>たとえば、待受のない UDP ポートに届いたデータグラムに対し、相手の OS が ICMP Type 3 / Code 3（Port Unreachable）を返すことがあります。<b>送ったデータは UDP、返ってきたエラーは ICMP</b> という組み合わせです。</p>
+<h3 id="ttl-traceroute">TTL と traceroute の関係</h3>
+<p>ルーター同士が誤って互いを次の転送先に指定すると、パケットが循環します。これを止めるのが IPv4 ヘッダーの TTL（Time To Live）です。通常、ルーターはパケットを転送するたびに TTL を 1 減らし、0 になると破棄します。このとき送信元に ICMP Time Exceeded が返ることがあります。</p>
+<p><code>traceroute</code> は TTL を 1、2、3 と増やしながら別々のパケットを送り、応答したルーターのアドレスを記録します。たとえば TTL が 1 なら最初のルーター、2 なら次のルーターで期限が切れます。途中に <code>*</code> が出ても、その先の機器が応答する場合があります。中継する処理と、自分で診断メッセージを返す処理は独立しているためです。</p>
+<aside class="tip"><b>応答の有無から言えること</b>ping が成功すれば、その時点で ICMP の要求と応答が往復しています。Web や SSH の動作は別に確認します。無応答なら、相手の停止、パケット損失、ICMP の制限、戻り経路の問題などが候補に残ります。</aside>
+<h3 id="ping-loss-and-replies">pingの未応答率と通知を返した機器を読む</h3>
+<p><code>5 packets transmitted, 4 received</code> なら、送った5回のうち1回は応答を観測できなかったので、損失率は (5 − 4) ÷ 5 × 100 ＝ 20% です。この割合だけでは、要求と応答のどちらが失われたかは分かりません。</p>
+<p>Linuxのpingで <code>From 192.0.2.1 … Destination Host Unreachable</code> とあれば、<code>From</code> の直後が到達不能を通知した機器です。最初に指定した宛先とは違う場合があります。tracerouteの各ホップに表示される時間も、測定した端末が試験パケットを送ってから、その試行への応答が返るまでの往復時間です。</p>
+<div class="endChapter ui"><button data-done="8" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch9">次へ　ルーティングとゲートウェイ →</a></div></section>
+<section id="ch9" class="chapter" aria-labelledby="t9"><div class="eyebrow"><span></span>CHAPTER 09</div><h2 id="t9">ルーティングとゲートウェイ</h2>
+<p class="lead">送信元の OS は宛先 IP アドレスを見て、どのインターフェースから、次に誰へ渡すかを決めます。この判断を手元の経路表で追ってみましょう。</p>
+<h3 id="direct-and-routed">直接届ける場合と、ルーターに渡す場合</h3>
+<p>Kali Linux のアドレスを <code>192.168.1.10/24</code> とします。ここでは同じ LAN 上の端末を直接結ぶ経路と、異なるネットワークを結ぶルーターがあります。アドレス変換は行いません。</p>
+<figure>
+<svg viewBox="0 0 530 356" role="img" aria-label="Kali Linux 192.168.1.10 は同じLAN上のサーバーAには直接送り、サーバーB 10.0.0.20 にはルーター 192.168.1.1 経由で送る。">
+<g font-size="17" text-anchor="middle" fill="#142e48">
+<rect x="5" y="4" width="520" height="141" rx="10" fill="#edf5ff"/>
+<rect x="5" y="225" width="520" height="126" rx="10" fill="#e6f7f3"/>
+<text x="265" y="30" fill="#1857bd" font-weight="bold">LAN A　192.168.1.0/24</text>
+<g fill="white" stroke="#1857bd"><rect x="23" y="49" rx="7" width="156" height="68"/><rect x="351" y="49" rx="7" width="156" height="68"/></g>
+<text x="101" y="75" font-weight="bold">Kali Linux</text><text x="101" y="99">192.168.1.10</text>
+<text x="429" y="75" font-weight="bold">サーバー A</text><text x="429" y="99">192.168.1.20</text>
+<text x="265" y="76" fill="#1857bd">同一 LAN</text>
+<path d="M179 91H349m-11-7 11 7-11 7" fill="none" stroke="#1857bd" stroke-width="2.4"/>
+<path d="M101 117V183H180m-11-7 11 7-11 7" fill="none" stroke="#007465" stroke-width="2.4"/>
+<rect x="182" y="156" width="166" height="54" rx="7" fill="#142e48"/><text x="265" y="189" fill="white" font-weight="bold">ルーター</text>
+<text x="265" y="138" fill="#1857bd">192.168.1.1</text>
+<path d="M348 183H429V262m-7-11 7 11 7-11" stroke="#007465" stroke-width="2.4" fill="none"/>
+<text x="439" y="211" fill="#007465" text-anchor="start">10.0.0.1</text>
+<rect x="351" y="264" width="156" height="68" rx="7" fill="white" stroke="#007465"/>
+<text x="429" y="290" font-weight="bold">サーバー B</text><text x="429" y="314">10.0.0.20</text>
+<text x="169" y="277" fill="#007465" font-weight="bold">LAN B　10.0.0.0/24</text>
+<text x="169" y="308" font-size="16">別の LAN へはルーター経由</text>
+</g>
+</svg>
+<figcaption>ルーターには LAN A 側と LAN B 側のアドレスがあります。端末が最初に渡す相手を「次ホップ」と呼びます。</figcaption>
+</figure>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>宛先</th><th>IP ヘッダーの宛先</th><th>最初のフレームの宛先 MAC</th></tr></thead><tbody>
+<tr><td>サーバー A</td><td><code>192.168.1.20</code></td><td>サーバー A の MAC</td></tr>
+<tr><td>サーバー B</td><td><code>10.0.0.20</code></td><td>ルーターの LAN A 側の MAC</td></tr>
+</tbody></table></div>
+<p>サーバー B 宛てに送るとき、Kali が ARP で調べる相手は、次ホップの <code>192.168.1.1</code> です。ルーターは受信したフレームから IP パケットを取り出し、LAN B 用の新しいフレームに入れて転送します。リンクが変わればフレームの MAC アドレスも変わります。最終宛先の IP アドレスはこの例では変わりません。</p>
+<h3 id="routing-table">ルーティングテーブルを読む</h3>
+<p>次は VPN もつながっている別の例です。Kali Linux で <code>ip route</code> を実行すると、IPv4 の主な経路を確認できます。</p>
+<pre><code>default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 src 192.168.1.10
+10.10.0.0/16 dev tun0 src 10.10.14.5</code></pre>
+<ul>
+<li><code>dev</code> は送信に使うインターフェースです。<code>eth0</code> はここでは LAN 側、<code>tun0</code> は VPN 側です。</li>
+<li><code>via</code> は次に渡すゲートウェイのアドレスです。<code>src</code> は、この経路で自分から通信を始めるときに優先する送信元アドレスです。</li>
+<li><code>default</code> は <code>0.0.0.0/0</code> と同じ意味です。より具体的な経路が一致しない場合に使う出口です。</li>
+</ul>
+<p>この表なら <code>192.168.1.20</code> へは <code>eth0</code> から直接、<code>10.10.20.30</code> へは <code>tun0</code> から送ります。ほかに一致する経路のない宛先へは、<code>eth0</code> 上の <code>192.168.1.1</code> に渡します。</p>
+<h3 id="longest-prefix">最長プレフィックス一致で出口を選ぶ</h3>
+<p>同じ経路表に複数の候補があるときは、宛先に一致するプレフィックスのうち最も長いものが優先されます。たとえば <code>10.10.20.15</code> には <code>/0</code>、<code>10.10.0.0/16</code>、<code>10.10.20.0/24</code> がすべて一致します。先頭 24 ビットまで指定した経路が最も具体的です。同じ長さの候補同士では、メトリックなども判断材料になります。</p>
+<p>次の例では先ほどの経路表に、<code>10.10.20.0/24</code> を <code>tun1</code> に送る経路が加わります。宛先の第 3 オクテットを 20 から 50 に変えると、どの候補が残るでしょうか。</p>
+<div class="widget" id="router">
+<div class="toolTitle">経路選択シミュレーター</div>
+<label>宛先IPv4アドレス<input id="dst" type="text" value="10.10.20.15" autocomplete="off" spellcheck="false" inputmode="decimal" maxlength="16"></label>
+<div class="examples ui" id="routeSamples"><button>10.10.20.15</button><button>10.10.50.10</button><button>192.168.1.50</button><button>8.8.8.8</button></div>
+<p class="error" id="dstErr" role="alert" hidden></p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>経路</th><th>出口</th><th>判定</th></tr></thead><tbody id="rtBody">
+<tr><td>0.0.0.0/0</td><td>eth0 経由で 192.168.1.1 へ</td><td>一致</td></tr>
+<tr><td>192.168.1.0/24</td><td>eth0 から直接</td><td>不一致</td></tr>
+<tr><td>10.10.0.0/16</td><td>tun0</td><td>一致</td></tr>
+<tr><td>10.10.20.0/24</td><td>tun1</td><td>採用</td></tr></tbody></table></div>
+<div id="rtNote" class="out" role="status"></div>
+<p class="meta">単一の経路表で通常のユニキャスト宛先を比較します。OS固有のローカル経路やポリシールーティングは省略しています。実際に通信は行いません。</p></div>
+<h3 id="route-lookup">実際に選ばれる経路を調べる</h3>
+<pre><code>ip route get 192.168.1.20</code></pre>
+<p>このコマンドは、指定した宛先へ送る場合の判断をカーネルに問い合わせます。結果の <code>dev</code> と <code>src</code> を確認しましょう。相手にパケットを送って疎通を試す処理は行わないため、経路が出ても相手が応答するとは限りません。</p>
+<h3 id="return-route">IP 転送と戻り経路</h3>
+<p>自分が送信元のパケットに経路を選ぶ処理と、ほかの機器から受け取ったパケットを中継する処理は区別します。後者が IP Forwarding です。Linux では、IPv4 転送の全体設定を次のコマンドで確認できます。</p>
+<pre><code>sysctl net.ipv4.ip_forward</code></pre>
+<p>値が <code>0</code> なら無効、<code>1</code> なら有効です。インターフェースが 2 つあっても、転送設定やファイアウォールの条件によっては中継されません。</p>
+<aside class="tip"><b>返信の宛先も考える</b>最初の図で、サーバー B の返信先は 192.168.1.10 です。B 側にも、この宛先への経路が必要です。たとえば 10.0.0.1 をデフォルトゲートウェイにすれば、図のルーターに返信を渡せます。</aside>
+<h3 id="route-metrics">経路のメトリックと接続口を読み取る</h3>
+<p>まず、宛先に一致するプレフィックスが最も長い行を選びます。同じ経路表の中に、同じ宛先範囲を持つ有効な経路が二つ残ったら、通常はメトリックの小さい方が優先されます。Linuxで二つのデフォルト経路があり、ほかに条件がなければ、<code>metric 100</code> の経路が <code>metric 600</code> より先に選ばれます。</p>
+<p>Windowsで <code>RouteMetric</code> と <code>InterfaceMetric</code> が別の列にあるときは、経路ごとに合計して比べます。また、宛先欄の <code>0.0.0.0/0</code> はデフォルト経路、IPv4の <code>NextHop</code> 欄の <code>0.0.0.0</code> はそのリンクに直接送る指定です。選んだ経路の <code>ifIndex</code> をアダプター一覧の同じ番号と照合すると、<code>InterfaceAlias</code> 欄で接続口の名前を確認できます。</p>
+<h3 id="routing-domains">組織の内側と境界で経路を交換する</h3>
+<p>一つの管理方針で運用されるネットワークのまとまりを自律システム（AS）と呼びます。AS内で使われるOSPFは、リンクのつながりとコストをルーター間で共有し、各ルーターが経路を計算できるようにします。異なるASの境界で使うeBGPは、到達できるプレフィックスや経路の属性を交換し、組織の方針に沿って経路を選ぶための仕組みです。</p>
+<div class="endChapter ui"><button data-done="9" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch10">次へ　NATとファイアウォール →</a></div></section>
+<section id="ch10" class="chapter" aria-labelledby="t10"><div class="eyebrow"><span></span>CHAPTER 10</div><h2 id="t10">NATとファイアウォール</h2>
+<p class="lead">NAT はパケットに書かれたアドレスを変換します。ファイアウォールは通信を通すかどうかを判断します。家庭用ルーターは通常、両方の役割を兼ねています。</p>
+<h3 id="nat-pat">複数の端末で 1 つの外部アドレスを使う仕組み</h3>
+<p>NAT は Network Address Translation の略です。家庭や仮想環境では、外向き通信の送信元 IP アドレスと、必要に応じてポート番号を変換します。ポート番号も使って複数の接続を区別する方式は NAPT や PAT と呼ばれます。</p>
+<figure>
+<svg viewBox="0 0 524 224" role="img" aria-label="端末Aと端末Bが同じ送信元ポートを使用しても、NATルーターは外側のポートを61000と61001に分けて対応付ける。">
+<g font-size="17" text-anchor="middle" fill="#142e48">
+<text x="110" y="26" font-weight="bold">内側の送信元</text><text x="413" y="26" font-weight="bold">外側の送信元</text>
+<g fill="#edf5ff"><rect x="4" y="48" width="212" height="60" rx="7"/><rect x="4" y="138" width="212" height="60" rx="7"/></g>
+<g fill="#e6f7f3"><rect x="307" y="48" width="212" height="60" rx="7"/><rect x="307" y="138" width="212" height="60" rx="7"/></g>
+<text x="110" y="84">192.168.1.10<tspan fill="#1857bd" font-weight="bold">:51000</tspan></text>
+<text x="110" y="174">192.168.1.20<tspan fill="#1857bd" font-weight="bold">:51000</tspan></text>
+<text x="413" y="84">203.0.113.10<tspan fill="#007465" font-weight="bold">:61000</tspan></text>
+<text x="413" y="174">203.0.113.10<tspan fill="#007465" font-weight="bold">:61001</tspan></text>
+<path d="M219 78H302m-11-7 11 7-11 7M219 168H302m-11-7 11 7-11 7" stroke="#597188" stroke-width="2" fill="none"/>
+<text x="262" y="129" font-weight="bold" fill="#597188">NAPT</text>
+</g>
+</svg>
+<figcaption>2 台が同じ Web サーバーに TCP で接続する例です。外側の IP アドレスは説明用の値です。</figcaption>
+</figure>
+<p>相手が <code>203.0.113.10:61001</code> に返信すると、ルーターは記録した対応表を引き、返信の宛先を <code>192.168.1.20:51000</code> に戻します。変換前はどちらも 51000 番ですが、外側ではポートが異なるため区別できます。</p>
+<p>外側から突然、新しい接続要求が来た場合を考えましょう。対応する変換情報や転送設定がなければ、この方式の NAT ではどの内部端末に渡すべきか分かりません。逆に、宛先を変換する規則が設定済みでも、ファイアウォールの規則で通信が拒否されることがあります。</p>
+<h3 id="virtualbox-network">VirtualBox のネットワークモード</h3>
+<p>Mac 上の VirtualBox で Kali Linux を動かす場合、Mac がホスト、Kali がゲストです。以下はアダプター 1 枚で、追加の転送や経路設定をしていない場合の目安です。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>モード</th><th>ゲストの接続先</th><th>ホストや外部から見たゲスト</th></tr></thead><tbody>
+<tr><td>NAT</td><td>通常はホスト側やインターネットへ通信可能。</td><td>外部からゲストへの新規接続には通常、個別の転送設定が必要。</td></tr>
+<tr><td>ブリッジ</td><td>物理 LAN に参加し、ほかの端末と同様に通信。</td><td>LAN 側から直接届く可能性あり。無線 LAN や端末間の通信制限にも依存。</td></tr>
+<tr><td>ホストオンリー</td><td>ホストと同じ仮想ネットワークのゲスト。</td><td>ホストから通信可能。標準では物理 LAN と分離。</td></tr>
+<tr><td>内部ネットワーク</td><td>同じ名前の内部ネットワークに接続したゲスト。</td><td>標準ではホストも物理 LAN も参加しない。</td></tr>
+</tbody></table></div>
+<aside class="tip"><b>仮想マシンの localhost はどこか</b>Mac のブラウザが 127.0.0.1 に接続すると、接続先は Mac 自身です。Kali の 127.0.0.1 で待ち受けているサービスを確認するときは、Kali の中から接続します。学習用の VM を物理 LAN から隔離する場合は、追加のアダプターも確認しましょう。</aside>
+<h3 id="firewall-state">どの方向から、どの状態の通信が来たか</h3>
+<p><b>Inbound</b> は観察している機器に入ってくる方向、<b>Outbound</b> は出ていく方向です。クライアントの送信は、相手サーバーから見ると受信です。サーバーから外向きの接続を開始できても、外側からそのサーバーに新たな接続を開始できるとは限りません。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>方式</th><th>主に判断する情報</th></tr></thead><tbody>
+<tr><td>ステートレス</td><td>個々のパケットの送信元・宛先、プロトコル、ポートなど。往路と復路をそれぞれ考慮します。</td></tr>
+<tr><td>ステートフル</td><td>追跡中の接続に属する返信か、新規の通信かを区別できます。</td></tr>
+<tr><td>アプリケーション層の検査</td><td>アプリケーション固有の情報を検査。Web 向けの WAF では HTTP のパスやヘッダーなども判断材料になります。</td></tr>
+</tbody></table></div>
+<p>たとえば手元の TCP 52134 番からサーバーの 443 番へ接続した場合、返信の宛先は手元の <b>52134 番</b> です。ステートフルな規則なら、これを許可済みの通信への返信として扱えます。外部から手元の 52134 番への新規接続を許可する必要はありません。</p>
+<h3 id="drop-reject">DROP と REJECT を区別する</h3>
+<p><b>DROP</b> は破棄したことを相手に通知しません。送信側では待ち時間が過ぎてタイムアウトすることがあります。<b>REJECT</b> は TCP RST や ICMP エラーなどで拒否を通知します。通信がすぐに失敗したか、しばらく待って失敗したかは判断材料です。ただし、パケット損失でもタイムアウトしますし、待受のない OS 自身も RST を返せます。観測結果だけで原因を一つに絞るのは早計です。</p>
+<h3 id="iptables-filter-path">iptablesのチェーンと規則を読む順番</h3>
+<p>Linuxのfilterテーブルでは、パケットがこの端末でどう扱われるかで読むチェーンが決まります。自身に届く通信は <code>INPUT</code>、自身で作って送る通信は <code>OUTPUT</code>、他の機器から受け取って別の機器に中継する通信は <code>FORWARD</code> です。例えば同じインターフェースで受信しても、宛先が自端末か、その先の端末かで読むチェーンが変わります。</p>
+<p>読む方向を決めたら、上から各規則の送信元・宛先のCIDR、プロトコル、宛先ポートなどを照合します。1行に複数の条件があれば、すべてを満たす必要があります。例えば狭い範囲の拒否を広い範囲の許可より先に置いていれば、両方に当てはまる通信には先の拒否が適用されます。<code>ACCEPT</code> や <code>DROP</code> に一致すれば、そのチェーンでの判定は終了します。組み込みチェーンの末尾まで判定が付かなければ既定ポリシーを適用します。なお、状態追跡の <code>ESTABLISHED</code> は、両方向のパケットを観測した通信の手掛かりです。アプリケーションでの認証の成否までは示しません。</p>
+<p><code>iptables -L INPUT -n -v --line-numbers</code> はINPUTの規則を並び順のまま表示します。<code>-n</code> は数値表示、<code>-v</code> はパケット数やバイト数などの詳細表示、<code>--line-numbers</code> は行番号の表示です。直近の通信で増えた数を調べるには、同じ規則の累積値を前後で比較します。</p>
+<h3 id="nftables-rules-counters">nftablesの規則、評価順、カウンター</h3>
+<p><code>iptables --version</code> の表示に <code>(nf_tables)</code> があれば、入力はiptables構文で、カーネル側の仕組みにはnf_tablesを使っています。現在のnftablesのテーブル、チェーン、規則は <code>nft list ruleset</code> で読み取れます。<code>table inet classroom</code> の <code>inet</code> はIPv4・IPv6の両方を扱えるアドレスファミリーで、<code>classroom</code> はテーブル名です。</p>
+<p>同じフックを処理するベースチェーンは、優先度の数値が小さいものから評価されます。前のチェーンで <code>accept</code> されても、後のチェーンの規則や既定の <code>policy drop</code> で破棄されることがあります。規則の <code>counter packets</code> は一致したパケット数、<code>bytes</code> はバイト数の累計です。同じ規則を途中で初期化せずに2回読んだなら、後の値から前の値を引くと、その間に増えた分が分かります。</p>
+<h3 id="nat-translation-state">宛先変換と返信の対応を読む</h3>
+<p>公開用の <code>203.0.113.9:443</code> に来た要求を内部の <code>10.7.0.8:8443</code> へ渡す場合、書き換わるのは宛先のIPとポートです。これは宛先NAT（DNAT）を使ったポート転送です。返信も同じ変換装置を通れば逆向きに変換され、利用者には最初に指定した <code>203.0.113.9:443</code> からの返信として届きます。</p>
+<p>送信元NATで動的に作った対応表には有効期限があります。たとえば、しばらく通信していないUDPの対応が消えた後では、遅れて外側に届いた返信を元の内部端末に結び付けられない場合があります。期限は機器の設定や通信の種類によって異なります。</p>
+<div class="endChapter ui"><button data-done="10" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch11">次へ　主要サービスとポート番号 →</a></div></section>
+<section id="ch11" class="chapter" aria-labelledby="t11"><div class="eyebrow"><span></span>CHAPTER 11</div><h2 id="t11">主要サービスとポート番号</h2>
+<p class="lead">ポート番号は、通信相手の役割を推測する手がかりになります。まずは「番号・TCPかUDPか・何をするサービスか」をまとめて覚えましょう。</p>
+<h3 id="service-ports">よく使うポート一覧 <a class="ref" href="#ref4">[4]</a></h3>
+<p>太字は先に覚えたい番号です。表は一般的な構成を示しています。たとえば、8080番で動いているプログラムがHTTPプロキシかどうかは、番号だけでは分かりません。</p>
+<div id="portFilter" class="ui">
+<div class="inputs"><label>番号・サービス名・用途<input type="search" id="portText" placeholder="例　445、DNS、認証"></label>
+<label>分類<select id="portGroup"><option value="">すべて</option><option value="base">基本サービス</option><option value="ad">Windows・AD</option><option value="db">データベース</option></select></label>
+</div><div class="row"><span id="portCount" class="meta" role="status"></span><button id="allPorts" class="textBtn">絞り込みを解除</button></div>
+</div>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table id="ports">
+<thead><tr><th>ポート</th><th>TCP/UDP</th><th>サービス名</th><th>役割</th></tr></thead>
+<tbody>
+<tr data-group="base" id="port-21"><td>21</td><td>TCP</td><td>FTP</td><td>ファイル転送の制御。データ転送には別の接続を使う</td></tr>
+<tr data-group="base" id="port-22"><td><b>22</b></td><td>TCP</td><td>SSH</td><td>暗号化されたリモート操作、ファイル転送</td></tr>
+<tr data-group="base"><td>23</td><td>TCP</td><td>Telnet</td><td>リモート端末操作。通常は平文で通信する</td></tr>
+<tr data-group="base"><td>25</td><td>TCP</td><td>SMTP</td><td>主にメールサーバー間の転送</td></tr>
+<tr data-group="base" id="port-53"><td><b>53</b></td><td>TCP/UDP</td><td>DNS</td><td>名前解決やサービス情報の問い合わせ</td></tr>
+<tr data-group="base" id="port-67"><td>67 / 68</td><td>UDP</td><td>DHCPv4</td><td>IPアドレスなどの自動割り当て。サーバー側が67、クライアント側が68</td></tr>
+<tr data-group="base"><td><b>80</b></td><td>TCP</td><td>HTTP</td><td>暗号化していないWeb通信</td></tr>
+<tr data-group="base"><td>110</td><td>TCP</td><td>POP3</td><td>メールの受信</td></tr>
+<tr data-group="base" id="port-123"><td>123</td><td>UDP</td><td>NTP</td><td>機器間の時刻同期</td></tr>
+<tr data-group="base"><td>143</td><td>TCP</td><td>IMAP</td><td>サーバー上のメールの閲覧・管理</td></tr>
+<tr data-group="base"><td>161</td><td>UDP</td><td>SNMP</td><td>ネットワーク機器やサーバーの監視・管理</td></tr>
+<tr data-group="base"><td>162</td><td>UDP</td><td>SNMP Trap</td><td>機器から管理システムへのイベント通知</td></tr>
+<tr data-group="base" id="port-443"><td><b>443</b></td><td>TCP/UDP</td><td>HTTPS</td><td>暗号化されたWeb通信。HTTP/1.1・HTTP/2はTCP、HTTP/3は通常UDP上のQUIC</td></tr>
+<tr data-group="base" id="port-2049"><td>2049</td><td>TCP/UDP</td><td>NFS</td><td>主にUnix系OSのファイル共有。NFSv4では通常TCP</td></tr>
+<tr data-group="base"><td>8080</td><td>TCP</td><td>HTTPなど</td><td>Webアプリやプロキシで使われる代替ポート</td></tr>
+<tr data-group="ad" id="port-88"><td><b>88</b></td><td>TCP/UDP</td><td>Kerberos</td><td>チケットを使ったドメイン認証</td></tr>
+<tr data-group="ad" id="port-135"><td>135</td><td>TCP</td><td>MSRPC</td><td>RPCで利用する通信先を案内するエンドポイントマッパー</td></tr>
+<tr data-group="ad"><td>137</td><td>UDP</td><td>NetBIOS-NS</td><td>従来のWindowsネットワークにおける名前解決</td></tr>
+<tr data-group="ad"><td>139</td><td>TCP</td><td>NetBIOS-SSN</td><td>セッション通信。NetBIOS経由のSMBなど</td></tr>
+<tr data-group="ad"><td><b>389</b></td><td>TCP/UDP</td><td>LDAP / CLDAP</td><td>TCPはディレクトリの検索・管理、UDPは主にドメインコントローラーの検出など</td></tr>
+<tr data-group="ad" id="port-445"><td><b>445</b></td><td>TCP</td><td>SMB</td><td>ファイル・プリンターの共有や名前付きパイプによる通信</td></tr>
+<tr data-group="ad"><td>464</td><td>TCP/UDP</td><td>Kerberos</td><td>パスワードの変更</td></tr>
+<tr data-group="ad"><td>636</td><td>TCP</td><td>LDAPS</td><td>接続開始時からTLSで保護するLDAP</td></tr>
+<tr data-group="ad"><td>3268</td><td>TCP</td><td>Global Catalog</td><td>ADフォレスト内の複数ドメインを横断する検索</td></tr>
+<tr data-group="ad" id="port-3269"><td>3269</td><td>TCP</td><td>Global Catalog TLS</td><td>TLSで保護するグローバルカタログ検索</td></tr>
+<tr data-group="ad" id="port-3389"><td><b>3389</b></td><td>TCP/UDP</td><td>RDP</td><td>リモートデスクトップの画面操作</td></tr>
+<tr data-group="ad"><td><b>5985</b></td><td>TCP</td><td>WinRM</td><td>HTTPを使ったWindowsのリモート管理</td></tr>
+<tr data-group="ad"><td><b>5986</b></td><td>TCP</td><td>WinRM</td><td>HTTPSを使ったWindowsのリモート管理</td></tr>
+<tr data-group="db"><td>1433</td><td>TCP</td><td>Microsoft SQL Server</td><td>既定のインスタンスへの接続</td></tr>
+<tr data-group="db"><td>1521</td><td>TCP</td><td>Oracle Database</td><td>Oracle Netリスナーへの接続</td></tr>
+<tr data-group="db"><td>3306</td><td>TCP</td><td>MySQL / MariaDB</td><td>SQLによるデータベース操作</td></tr>
+<tr data-group="db"><td>5432</td><td>TCP</td><td>PostgreSQL</td><td>SQLによるデータベース操作</td></tr>
+<tr data-group="db"><td>6379</td><td>TCP</td><td>Redis</td><td>インメモリのデータストアへの接続</td></tr>
+<tr data-group="db"><td>27017</td><td>TCP</td><td>MongoDB</td><td>ドキュメント型データベースへの接続</td></tr>
+</tbody>
+</table></div>
+<h3 id="dhcp-lease">DHCPで端末に設定が届くまで</h3>
+<p>IPv4アドレスをまだ持たない端末は、通常、同じリンクに <code>Discover</code> をブロードキャストします。サーバーが <code>Offer</code> でアドレスを提示し、端末が <code>Request</code> で希望する提示を選びます。サーバーの <code>ACK</code> でリースが確定します。端末側はUDP 68番、サーバー側はUDP 67番です。</p>
+<p>配布内容にはアドレスのほかに、サブネットマスク、通常の出口を示す <code>Router</code> オプション、DNSサーバー、リース期間などがあります。同じLANにだけ届く端末では、取得したマスクとデフォルト経路を照合します。サーバーが別のVLANにある場合は、ルーターなどのDHCPリレーが要求をサーバーへ中継します。端末側でDiscoverが見えてサーバー側で見えなければ、そのVLANの中継先を確認します。</p>
+<h3 id="ssh-session">SSH接続とSFTPの記録</h3>
+<p>SSHでは、TCP接続後に使える方式を交換し、鍵交換とサーバーのホスト鍵の確認を経て利用者を認証します。<code>no matching key exchange method</code> は両端に共通の鍵交換方式がないことを示します。保存したホスト鍵と今回の鍵が違うという記録は、サーバーの身元を以前の鍵で確かめられなかったという意味です。鍵の変更理由や利用者の認証結果は、それぞれの記録で確認します。</p>
+<p>SFTPはSSHの接続内で動くファイル転送用の仕組みです。TCP 22番への接続に続いて <code>subsystem sftp</code> が受理されていれば、その接続の用途まで読み取れます。</p>
+<h3 id="ftp-data-channel">FTPの制御接続とデータ接続</h3>
+<p>FTPのログインや指示に使う制御接続と、一覧やファイル本体を運ぶデータ接続は別々です。データ接続をサーバーから始めるのがアクティブ方式、クライアントから始めるのがパッシブ方式です。ファイルをダウンロードする場合も、接続を始める側とデータを送る側が同じとは限りません。</p>
+<p>拡張パッシブ方式（EPSV）で <code>229 Entering Extended Passive Mode (|||51012|)</code> と返れば、クライアントは制御接続と同じサーバーの51012番へデータ接続を開始します。229は返答の種別、区切り記号の間の51012が案内された待受ポートです。</p>
+<h3 id="smtp-dialog">メール中継の応答と暗号化</h3>
+<p>接続直後の <code>220</code> はSMTPとFTPのどちらでも現れます。続く <code>ESMTP</code> や <code>FTP</code> の表記と、その後の会話でサービスを見分けましょう。メール中継で本文送信後に <code>250 queued</code> が返れば、その中継サーバーがメールを受け付けています。最終的な配達結果は次の中継先や配送ログで確かめます。</p>
+<p>SMTPの4で始まる返答は一時的な失敗で、再試行が想定されます。5で始まる返答は同じ要求・条件では解消しにくい恒久的な失敗です。<code>STARTTLS</code> の機能案内、開始の要求、それを受けたサーバーの <code>220</code> は、暗号化に移る準備を表します。実際にTLSを利用できたのは、その後のTLSハンドシェイクが成功した時点です。</p>
+<h3 id="snmp-observations">SNMPの要求・応答と機器からの通知</h3>
+<p>監視サーバーが値を得るときは、機器のUDP 161番へ要求を送ります。返答を対応付けるには、宛先と送信元が逆になることに加え、<code>request-id</code> が等しいことを確認します。機器が自発的に監視側のUDP 162番へ送るTrapは、状態の変化を知らせる通知です。</p>
+<p>SNMPv2cでは項目をOIDという識別子で指定します。あるOIDの問い合わせに <code>noSuchObject</code> と返り、同じ機器の別のOIDでは値が返る場合、その機器は応答しています。対象OIDの定義や、その設定で見える範囲を確認します。</p>
+<h3 id="database-connections">データベース接続の宛先とエラー</h3>
+<p>SQL Serverの既定インスタンスではTCP 1433番が代表的です。名前付きインスタンスでは、SQL Server BrowserへのUDP問い合わせで得たポートへ、続いてTCPで接続する場合があります。たとえば案内が <code>tcp=50500</code> なら、次の通信のサーバー側ポートが50500かを見ます。</p>
+<p>PostgreSQLでTCP接続後に <code>FATAL: database "orders" does not exist</code> と出れば、PostgreSQLが要求を読んで指定名について返答しています。設定したデータベース名と、どのサーバー・ポートに接続したかを照合しましょう。</p>
+<h3 id="nfs-mount-record">NFSのマウント記録</h3>
+<p><code>store.example:/exports/design on /mnt/work type nfs4 (rw,vers=4.1,proto=tcp,port=2049)</code> という例では、コロンの左が提供元、右がサーバー上の公開パスです。<code>on</code> の後ろは端末側で開く場所です。括弧内からNFSの版、トランスポート、ポートを読み取れます。<code>rw</code> はマウントの読み書き設定であり、個々のファイルへの操作にはサーバー側の権限も適用されます。</p>
+<h3 id="http-exchange">Web通信を読むときの着眼点</h3>
+<p>HTTPでは、クライアントがメソッド、パス、ヘッダーなどを送り、サーバーがステータスコード、ヘッダー、本文などを返します。次は自分のPCで動かしたWebサーバーへの問い合わせ例です。</p>
+<pre><code>GET /index.html HTTP/1.1
+Host: 127.0.0.1:8080
+Accept: text/html</code></pre>
+<ul>
+<li><b>GET</b> はリソースを取得するメソッドです。<code>/index.html</code> は要求したパスです。<code>Host</code> はどのホスト宛てかを示します。</li>
+<li><b>Cookie</b> はブラウザーが保存し、条件に合うリクエストに添えるデータです。ログイン状態の維持などに使われます。</li>
+<li><b>200</b> は成功、<b>404</b> は指定したリソースが見つからないこと、<b>500</b> はサーバー内部のエラーを表します。404でもHTTP応答は届いています。</li>
+<li><b>HTTPS</b> はHTTP通信をTLSで保護します。TCPの接続に成功しても、証明書の名前や有効期限の検証で失敗するとHTTP応答を受け取れないことがあります。</li>
+</ul>
+<h3 id="http-request-target">URLから要求行と本文を読む</h3>
+<p>ブラウザーが <code>https://docs.example:8443/list?q=blue#results</code> をHTTP/1.1で直接開く場合、要求行は <code>GET /list?q=blue HTTP/1.1</code>、Host欄は <code>docs.example:8443</code> です。パスとクエリーが対象を指定し、<code>#</code> 以下はブラウザーがページ内の位置などに使います。ヘッダーの後ろの空行を境に本文が始まります。</p>
+<p><code>application/x-www-form-urlencoded</code> の本文では <code>&amp;</code> で項目を、<code>=</code> で名前と値を区切ります。値の <code>+</code> を空白にしてから <code>%HH</code> を一度復号します。<code>label=X%2BY+plan</code> の値は「X+Y plan」です。<code>multipart/form-data</code> では <code>boundary</code> が各部分の境界を示し、部分ごとの <code>name</code> が項目名、<code>filename</code> が送信されたファイル名です。その部分の <code>Content-Type</code> は送信側が宣言した種類です。</p>
+<h3 id="http-representation">メソッド・本文の種類・キャッシュ</h3>
+<p>GETはリソースの内容を取得します。HEADはGETに相当する応答ヘッダーを返し、本文を送りません。本文のある通常のGET応答で <code>Content-Length: 900</code> とあれば、本文は900バイトの予定です。接続が切れた時点で700バイトなら200バイト不足しています。ヘッダーはこの長さに含めません。</p>
+<p><code>Content-Type</code> はそのメッセージの本文の形式、要求の <code>Accept</code> は受け取りたい応答形式です。JSONしか受け付けないAPIにフォーム形式の本文を送ると <code>415 Unsupported Media Type</code> になることがあります。対象でそのメソッドを使えない場合は <code>405 Method Not Allowed</code> が返り、<code>Allow</code> が許可するメソッドを示します。</p>
+<p>保存済みの応答を再利用できるか確かめるとき、ブラウザーは <code>If-None-Match</code> で手持ちのETagを伝えられます。サーバーから <code>304 Not Modified</code> が届けば新しい本文は送られず、条件に合う保存済みの内容を使います。</p>
+<h3 id="http-redirects">転送応答の次に起きる要求</h3>
+<p>サーバーから <code>301</code>、<code>302</code> などの転送応答が返ると、ブラウザーは <code>Location</code> で示されたURLを次の候補にします。新しいホスト名が含まれていれば、その名前も解決する必要があります。最初の要求ではHTTP応答があり、次の名前に対して <code>NXDOMAIN</code> が出たなら、失敗したのは転送先の名前解決です。</p>
+<p>フォームをPOSTした後に <code>303 See Other</code> が返れば、通常のブラウザーは案内先をGETして結果を表示します。<code>307 Temporary Redirect</code> では、転送に従うクライアントは元のメソッドを維持します。本文のあるPOSTなら、案内先にもその本文を伴うPOSTを送ります。</p>
+<h3 id="http-service-logs">Webの監視記録から失敗した段階を読む</h3>
+<p>HTTPSの記録は、TCP接続、TLSの確認、HTTPの要求と応答、アプリの処理結果の順に追います。<code>503 Service Unavailable</code> が届けば、HTTPの応答を返した機器まで通信でき、サービスはその時点で要求を処理できないと伝えています。中継サーバーが <code>504 Gateway Timeout</code> と上流応答のタイムアウトを記録した場合は、中継サーバーから上流アプリまでの通信と処理時間を調べます。</p>
+<p><code>200 OK</code> で予約結果が「満席」の場合は、HTTP要求は処理され、業務上の予約は成立していません。<code>201 Created</code> はリソース作成、<code>202 Accepted</code> は処理の受付、<code>204 No Content</code> は成功して返す本文がないことを示します。処理待ちの202なら最終結果は後続の記録で確認します。</p>
+<p>HTTP/1.1では同じTCP接続で複数の要求を送れます。接続数は接続開始・終了や接続ID、要求数は個々の要求行で数えます。中継側とアプリ側のエラーを照合する場合は、両端で共有する要求IDを使います。同じ秒に同じパスへの要求が複数あっても、一件ずつ追えます。</p>
+<h3 id="http-auth-session">HTTP認証とCookieの送信条件</h3>
+<p><code>401</code> と <code>WWW-Authenticate</code> は、対象の利用に有効な認証情報が必要であることを示します。<code>403</code> はサーバーが要求を理解したうえでの拒否です。「認証成功、その利用者の閲覧許可はなし」という記録なら、本人の確認後にアクセス権の判定で停止しています。</p>
+<p>サーバーは <code>Set-Cookie</code> で識別子などを設定し、ブラウザーは条件に合う要求の <code>Cookie</code> 欄で返します。サーバー側のセッションが期限切れになれば、ブラウザーが識別子を送り続けてもログイン状態が失われる場合があります。</p>
+<p><code>Domain</code> 属性を省略したCookieは設定元と同じホスト宛てが対象です。<code>Path=/work</code> は <code>/work</code> と <code>/work/list</code> には合い、<code>/worker</code> には合いません。<code>Secure</code> は通常HTTPSでの送信に限る属性、<code>HttpOnly</code> はページのJavaScriptから値を読み出せないようにする属性です。</p>
+<h3 id="http-browser-origin">ブラウザーのオリジンと事前確認</h3>
+<p>ブラウザーがWebページのオリジンを比べるときは、スキーム、ホスト名、実効ポートを照合します。<code>https://app.example/a</code> と <code>https://app.example:443/b</code> は同一オリジンです。パスやクエリーによる違いはこの判定に影響しません。</p>
+<p>Webページのスクリプトが別オリジンへPUTを送る場合、ブラウザーは先に <code>OPTIONS</code> でCORSの事前確認を行います。要求元のオリジン、使いたいメソッド、必要に応じてヘッダーがサーバーの応答で許可されるかを確認します。たとえば要求したPUTが <code>Access-Control-Allow-Methods: GET, POST</code> に含まれなければ、この事前確認は失敗し、本来のPUTは送られません。</p>
+<h3 id="tls-service-identity">TLSの開始と証明書の確認</h3>
+<p>クライアントはTCP接続後にTLSのClientHelloを送ります。ハンドシェイクが成立するには、サーバーもそのポートでTLSを受け付けている必要があります。平文HTTP専用の待受先へHTTPSで接続すれば、TCPで到達できても、暗号化したHTTPのやり取りには進めません。</p>
+<p>サーバー証明書の検証では、利用者が指定した接続先のホスト名が証明書の対象名に含まれるか、現在時刻が有効期間内か、中間認証局などを通じて端末が信頼する認証局に署名をたどれるかを確認します。<code>Untrusted Root</code> が1台だけで出たら、その端末で信頼するルート認証局の登録内容を照合します。同じIPの逆引きで得られた別名は、URLのホスト名に代わる検証対象にはなりません。</p>
+<h3>Windowsのサービスは「何をしたいか」で覚える</h3>
+<p>社内PCで共有フォルダーを開く場面を考えてみましょう。DNSは「どのサーバーか」、Kerberosは「誰として利用するか」、SMBは「ファイルをどう読み書きするか」を担当します。LDAPはユーザーやグループなどの登録情報を検索・管理する仕組みです。実際に発生する通信はキャッシュや認証方式によって変わります。</p>
+<p>管理の目的も区別しましょう。SSHは暗号化した端末操作やファイル転送、ポート転送などに対応します。RDPでは画面を操作し、WinRMではWindowsの管理処理をリモートで実行します。SNMPは機器の状態を監視する際によく使われます。</p>
+<aside class="tip"><b>ポート番号には通信方向も添えましょう。</b> クライアントが一時ポート52134からWebサーバーのTCP 443へ接続すると、返答は送信元443、宛先52134になります。返信パケットの宛先が443でなくても正常です。</aside>
+<h3 id="kerberos-tickets">Kerberosのチケットとサービス名</h3>
+<p>Kerberosでは、利用者がまずKDC（鍵配布センター）からTGT（チケット付与チケット）を取得します。特定のサービスを使うときは、KDC内のTGSにTGTを提示し、そのサービス向けのチケットを受け取って接続先へ提示します。NTLMによる認証の記録では、サーバーが出したチャレンジとそれに対する応答が手掛かりになります。</p>
+<p>チケットの <code>Client</code> は利用者、<code>Service</code> は対象サービスを示します。たとえばサービスプリンシパル名（SPN）<code>cifs/store.corp.example</code> は、そのホスト名に対するファイル共有サービスを表します。二つの名前が同じIPを指していても、別名のSPNが登録されているとは限りません。<code>KDC_ERR_S_PRINCIPAL_UNKNOWN</code> が出た名前を、サービスの登録と照合します。</p>
+<h3 id="kerberos-time">Kerberosの時刻差と有効期間</h3>
+<p>Kerberosは時刻を利用するため、端末と認証先の時計のずれが許容範囲を超えると <code>KRB_AP_ERR_SKEW</code> が出ることがあります。時差がある表示は日付も含めて同じ時間帯に直します。たとえば1月8日15時00分10秒（UTC）は1月9日0時00分10秒（JST）です。これと0時00分40秒（JST）の記録との差は30秒です。</p>
+<p>チケットごとに有効期間があります。<code>KRB_AP_ERR_TKT_EXPIRED</code> のときは、提示したサービスチケットの終了時刻と実際の利用時刻を、許容される時刻差も考えて比較します。TGTの残存時間は別の欄で確認します。</p>
+<h3 id="windows-logon">Windowsのアカウント名とログオン記録</h3>
+<p><code>CORP\sato</code> はCORPドメインの、<code>PC7\sato</code> はPC7のローカルのアカウント名です。短い名前が同じでも管理元を含めて区別します。ドメイン利用者には <code>sato@corp.example</code> のようなUPNも使われ、どのアカウントと対応するかは登録情報で確認できます。</p>
+<p>Windowsのセキュリティログではイベント4624がログオン成功、4625が失敗です。<code>Computer</code> は記録した機器で、<code>Source Network Address</code> がある場合は、その機器から見た接続元を示します。ログオンの種類3はネットワーク経由の利用、10はリモートデスクトップなどの遠隔対話型、11は端末に保存された情報を使う対話型です。種類11ではドメインコントローラーに今つながることまでは分かりません。</p>
+<h3 id="smb-file-shares">SMBの共有名・接続段階・アクセス権</h3>
+<p>UNCパス <code>\\fs1\Team\April\memo.txt</code> は、サーバーfs1の共有Teamの中にあるファイルを指定します。DFSでは初めに名前空間のサーバーが実際の共有先を案内する場合があります。案内後にどのサーバーから読み取りデータが届いたかを追えば、ファイルを提供した相手を特定できます。</p>
+<p>SMBでは <code>Negotiate</code> で双方が扱える版（Dialect）などを選び、<code>Session Setup</code> で認証を含むセッションの準備をし、<code>Tree Connect</code> で共有に接続します。共通の版がなければ認証より前で停止します。共有接続時の <code>STATUS_BAD_NETWORK_NAME</code> なら公開名の綴りを、<code>ACCESS_DENIED</code> なら利用者とグループの共有権限を確認します。</p>
+<p>共有経由のファイル操作には共有権限とNTFS権限の両方が適用されます。たとえばNTFSで変更可能でも、共有が読み取りのみなら、その経路で書き込みはできません。接続記録の <code>Signed</code> は署名による改変の検出、<code>Encrypted</code> は暗号化による内容の保護を表します。版の番号と、今回それぞれを利用したかを示す値を区別します。</p>
+<h3 id="ldap-bind-search">LDAPの接続・識別名と検索の起点</h3>
+<p>LDAPでは通常のTCP 389番の接続からStartTLSでTLSに移行でき、LDAPSでは一般にTCP 636番の接続直後からTLSを使います。<code>Bind</code> は接続上で利用者などの認証状態を設定する処理で、成功すれば続く検索の記録を読めます。</p>
+<p>LDAPの識別名（DN）は階層内の位置を示します。<code>CN=Ito,OU=Sales,DC=west,DC=example</code> はドメインwest.exampleの組織単位Sales内の項目です。<code>DC</code> はドメイン名の構成要素なので、左から順にドットでつなぎます。検索起点（base DN）が存在しないと <code>noSuchObject</code> が返り、<code>matchedDN</code> に既存の祖先が示される場合があります。組織変更後は、アプリの起点と現在の階層を照合します。</p>
+<h3 id="windows-remote-session">WinRMとリモートデスクトップの接続記録</h3>
+<p>WinRMのHTTP記録で <code>401</code> と <code>WWW-Authenticate</code> が出たら、サーバーは利用できる認証方式を案内しています。同じ操作の続きで認証後に <code>200</code> と操作結果が返れば、最初の401だけで失敗とは判断できません。</p>
+<p>リモートデスクトップでは、ネットワークレベル認証（NLA）をデスクトップセッションの開始前に行う構成があります。TCPとTLSの成功後にNLAが失敗すれば、画面のセッションには進んでいません。RDゲートウェイを使う構成では、端末からゲートウェイのHTTPS（通常443番）への区間と、そこから業務PCのRDP（通常3389番）への区間を別々に読みます。</p>
+<div class="endChapter ui"><button data-done="11" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch12">次へ　DNSと名前解決 →</a></div></section>
+<section id="ch12" class="chapter" aria-labelledby="t12"><div class="eyebrow"><span></span>CHAPTER 12</div><h2 id="t12">DNSと名前解決</h2>
+<p class="lead">DNS（Domain Name System）は、ドメイン名ごとにさまざまな情報を分散して管理する仕組みです。名前からIPアドレスを得るほか、必要なサービスをどのサーバーが提供しているかも調べられます。</p>
+<h3 id="dns-resolution">名前解決の流れ</h3>
+<p>ブラウザーが <code>www.example.com</code> のIPv4アドレスを必要としているとしましょう。通常、端末は設定済みのDNSリゾルバーに回答を依頼します。リゾルバーは必要に応じてほかのDNSサーバーに問い合わせます。</p>
+<figure>
+<svg viewBox="0 0 514 430" role="img" aria-label="端末は再帰リゾルバーへ問い合わせます。リゾルバーはルート、comのTLD、example.comの権威サーバーへ順次問い合わせ、得た回答を端末へ返します。">
+<defs>
+<marker id="dnsQ" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path fill="#1857bd" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="dnsR" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path fill="#007465" d="M0 0L8 4 0 8Z"/></marker>
+</defs>
+<g text-anchor="middle" font-size="17" fill="#142e48">
+<rect x="5" y="8" width="141" height="84" rx="8" fill="#edf5ff" stroke="#1857bd"/>
+<text x="75" y="44" font-size="19" font-weight="700">端末</text>
+<text x="75" y="69">Kali Linux</text>
+<rect x="310" y="8" width="199" height="84" rx="8" fill="#e6f7f3" stroke="#007465"/>
+<text x="409" y="44" font-size="19" font-weight="700">再帰リゾルバー</text>
+<text x="409" y="69">問い合わせを代行</text>
+<text x="228" y="26" fill="#1857bd">① 名前を照会</text>
+<text x="228" y="86" fill="#007465">⑤ 回答を受信</text>
+<rect x="5" y="128" width="213" height="80" rx="8" fill="#edf5ff" stroke="#1857bd"/>
+<text x="111" y="161" font-size="19" font-weight="700">ルートサーバー</text>
+<text x="111" y="187">DNS階層の起点</text>
+<rect x="5" y="233" width="213" height="80" rx="8" fill="#edf5ff" stroke="#1857bd"/>
+<text x="111" y="266" font-size="19" font-weight="700">TLDサーバー</text>
+<text x="111" y="292">.com を担当</text>
+<rect x="5" y="338" width="213" height="80" rx="8" fill="#e6f7f3" stroke="#007465"/>
+<text x="111" y="371" font-size="19" font-weight="700">権威DNSサーバー</text>
+<text x="111" y="397">example.com を担当</text>
+<g fill="#1857bd">
+<text x="345" y="140">② .com の照会先は？</text>
+<text x="345" y="245">③ example.com の照会先は？</text>
+<text x="345" y="350">④ www のIPv4アドレスは？</text>
+</g>
+<g fill="#007465">
+<text x="345" y="203">TLDサーバーを案内</text>
+<text x="345" y="308">権威サーバーを案内</text>
+<text x="345" y="413">Aレコードを回答</text>
+</g>
+</g>
+<g fill="none" stroke-width="2.3">
+<g stroke="#1857bd">
+<path d="M146 36H308" marker-end="url(#dnsQ)"/>
+<path d="M471 92V364H221" marker-end="url(#dnsQ)"/>
+<path d="M471 154H221" marker-end="url(#dnsQ)"/>
+<path d="M471 259H221" marker-end="url(#dnsQ)"/>
+</g>
+<g stroke="#007465">
+<path d="M310 61H148" marker-end="url(#dnsR)"/>
+<path d="M218 389H498V94" marker-end="url(#dnsR)"/>
+<path d="M218 179H498" marker-end="url(#dnsR)"/>
+<path d="M218 284H498" marker-end="url(#dnsR)"/>
+</g>
+</g>
+</svg>
+<figcaption>キャッシュがない場合の概念図です。青は問い合わせ、緑は応答を示します。②〜④はすべて再帰リゾルバーが行います。</figcaption>
+</figure>
+<p>ルートサーバーは <code>.com</code> を担当するトップレベルドメイン（TLD）のサーバーを案内します。TLDサーバーは <code>example.com</code> を担当する権威DNSサーバーを案内します。最後に、権威DNSサーバーが目的のレコードを返します。リゾルバーに有効なキャッシュがあれば、途中の問い合わせを省略できます。</p>
+<aside class="tip"><b>TTLは使われる場所で意味が変わります。</b> DNSのTTLは、回答をキャッシュして再利用できる秒数の上限を示します。IPヘッダーのTTLは、パケットがルーター間を巡回し続けるのを防ぐための値です。</aside>
+<h3 id="dns-records">DNSレコードの種類</h3>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>種類</th><th>何が分かるか</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>ホスト名に対応するIPv4アドレス</td></tr>
+<tr><td>AAAA</td><td>ホスト名に対応するIPv6アドレス</td></tr>
+<tr><td>CNAME</td><td>別名から参照する正規の名前</td></tr>
+<tr><td>MX</td><td>そのドメイン宛てのメールを受け取るサーバーと優先度</td></tr>
+<tr><td>NS</td><td>ゾーンを担当する権威DNSサーバー</td></tr>
+<tr><td>PTR</td><td>主にIPアドレスからホスト名を調べる逆引きの情報</td></tr>
+<tr><td>TXT</td><td>ドメインに関連付けたテキスト情報</td></tr>
+<tr><td>SOA</td><td>ゾーンの管理情報。シリアル番号や更新間隔など</td></tr>
+<tr><td>SRV</td><td>特定のサービスを提供するホスト名、ポート、優先度、重み</td></tr>
+</tbody>
+</table></div>
+<h3 id="ad-dns">Active DirectoryとDNSの関係</h3>
+<p>ドメイン内の端末は、ドメインコントローラーやKerberosのサービスを探す際にSRVレコードを利用します。SRVから接続先のホスト名とポートを得た後、AやAAAAを使ってそのホスト名をIPアドレスに変換します。社内DNSにしか登録されていない名前は、公開DNSに問い合わせても通常は解決できません。</p>
+<p>このため、IPアドレス宛てに通信できてもドメインへのサインインに失敗することがあります。端末が利用するDNSサーバー、得られた名前、アドレスの対応を順に確認しましょう。</p>
+<h3 id="dns-tools">Linuxで名前解決を確認する</h3>
+<p>次は例示用ドメインのAレコードを問い合わせる例です。いずれもDNSサーバーへ通信できる環境が必要です。</p>
+<pre><code>dig example.com A
+nslookup example.com</code></pre>
+<p><code>dig</code> では <code>status</code> と <code>ANSWER SECTION</code> を確認します。<code>NXDOMAIN</code> は問い合わせた名前が存在しないという応答です。<code>NOERROR</code> でも、要求した種類のレコードが存在せず回答が空のことがあります。タイムアウトは応答を受け取れなかった状態で、名前の有無は判定できません。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>ファイル</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td><code>/etc/hosts</code></td><td>その端末内で使うホスト名とIPアドレスの対応</td></tr>
+<tr><td><code>/etc/resolv.conf</code></td><td>問い合わせ先のDNSリゾルバーなど。OSの管理サービスが自動生成する場合もある</td></tr>
+<tr><td><code>/etc/nsswitch.conf</code></td><td>名前解決などに使う情報源と参照順序。ホスト名については <code>hosts:</code> の行に注目する</td></tr>
+</tbody>
+</table></div>
+<p><code>dig</code> や <code>nslookup</code> はDNSサーバーに問い合わせます。Linuxの一般的な名前解決で <code>/etc/hosts</code> なども含めた結果を確認するには、<code>getent hosts localhost</code> が役立ちます。</p>
+<aside class="tip" id="host-and-sni"><b>同じIPでも表示されるサイトは変わります。</b> 1台のサーバーで複数のWebサイトを提供できます。HTTP/1.1のHostヘッダーや、TLS接続時にサーバー名を伝えるSNIが、サイトや証明書の選択に使われるためです。</aside>
+<h3 id="dns-priorities">MXとSRVの候補から接続先を読む</h3>
+<p>MXレコードでは優先度の数値が小さいメールサーバーから試します。SRVの値は左から「優先度・重み・ポート・ホスト名」です。こちらも小さい優先度を先に選び、同順位の候補が複数あれば重みを使って選択します。重みの大きさが、異なる優先度の順序を逆転させることはありません。</p>
+<p>たとえば <code>SRV 10 5 389 dc-west.example.</code> は、優先度10、重み5の候補を示します。接続先はdc-west.exampleの389番です。クライアントは、このホスト名に対応するIPアドレスを別に調べます。</p>
+<h3 id="dns-response-log">DNSの応答元・エラー・再問い合わせを読む</h3>
+<p><code>dig</code> の <code>SERVER: 192.0.2.18#53</code> は、この端末へ直接返答したDNSサーバーのアドレスとポートです。<code>ANSWER SECTION</code> のアドレスは質問への答えです。UDP応答で <code>TC=1</code> が立っていれば応答が切り詰められており、完全な回答を求めて通常は同じサーバーのTCP 53番で再度問い合わせます。</p>
+<p><code>NXDOMAIN</code> はその名前が存在しないという応答、<code>SERVFAIL</code> はサーバーが回答を得られなかったこと、<code>REFUSED</code> はサーバーが処理を拒否したことを示します。タイムアウトでは応答を受信できていません。拒否の応答が返った場合と、何も返らなかった場合で、到達を確認できた範囲が違います。</p>
+<p>不存在の応答も、リゾルバーが一定時間保存する場合があります。たとえば9時00分から5分間の負のキャッシュが有効なら、9時02分に権威サーバーへ新規登録しても、9時04分にはリゾルバーが古い不存在の回答を返す可能性があります。</p>
+<h3 id="linux-host-lookups">アプリケーションと同じ情報源でIPv4を調べる</h3>
+<p><code>dig</code> がDNSから得たIPv4アドレスと、アプリケーションが実際に使う結果が違うことがあります。一般的なLinuxアプリが使うNSSの順序は <code>/etc/nsswitch.conf</code> の <code>hosts:</code> 行にあります。<code>files dns</code> の順なら、まず <code>/etc/hosts</code> を参照します。<code>getent ahostsv4 printer.example</code> のように問い合わせると、NSSの設定に従って対象名のIPv4アドレスを確認できます。</p>
+<h3 id="vpn-dns-names">VPN接続前後でDNSの答えが変わるとき</h3>
+<p>同じ完全修飾名に対して、接続場所や利用するリゾルバーに応じて異なる答えを返す設計をスプリットDNSと呼びます。VPNの前後で、実際に問い合わせた名前、問い合わせ先、返ったアドレスの三つを比べると、どこに差があるか分かります。</p>
+<p>短い名前で開く場合は検索ドメインも確認します。たとえば <code>wiki</code> を <code>wiki.home.example</code> と補う端末は、目的の <code>wiki.corp.example</code> を問い合わせていない可能性があります。完全な名前を指定した場合と照合しましょう。明示的なプロキシが名前解決を引き受ける構成では、端末とプロキシの問い合わせ先や結果を個別に読みます。</p>
+<div class="endChapter ui"><button data-done="12" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch13">次へ　VPNとトンネリング →</a></div></section>
+<section id="ch13" class="chapter" aria-labelledby="t13"><div class="eyebrow"><span></span>CHAPTER 13</div><h2 id="t13">VPNとトンネリング</h2>
+<p class="lead">VPN に接続すると、Kali Linux には通常のネットワーク用と、ラボ用のアドレスが並びます。宛先ごとに、どの経路と送信元が選ばれるかを考えましょう。</p>
+<h3 id="tunnel-layers">トンネルの内側と外側</h3>
+<p>VPN（Virtual Private Network）は、既存のネットワークを介して、離れた機器を仮想的なプライベートネットワークに参加させる仕組みです。ここでは仮想インターフェースを使う暗号化 VPN を例にします。</p>
+<figure>
+<svg viewBox="0 0 530 296" role="img" aria-label="Kaliの仮想インターフェースから出たラボ宛てのIPパケットが暗号化され、通常のインターフェースを通ってVPNサーバーに届く。VPNサーバーで取り出されてラボへ転送される。">
+<g fill="#142e48" text-anchor="middle" font-size="17">
+<rect x="6" y="7" width="202" height="280" rx="10" fill="#edf5ff"/><rect x="322" y="7" width="202" height="280" rx="10" fill="#e6f7f3"/>
+<text x="107" y="34" font-weight="bold">Kali Linux</text><text x="423" y="34" font-weight="bold">ラボ側</text>
+<g fill="white" stroke="#1857bd"><rect x="20" y="53" width="174" height="68" rx="7"/><rect x="20" y="199" width="174" height="68" rx="7"/></g>
+<g fill="white" stroke="#007465"><rect x="336" y="53" width="174" height="68" rx="7"/><rect x="336" y="199" width="174" height="68" rx="7"/></g>
+<text x="107" y="80" font-weight="bold">仮想 NIC　tun0</text><text x="107" y="104">10.10.14.5</text>
+<text x="107" y="225" font-weight="bold">通常の NIC　eth0</text><text x="107" y="250">192.168.1.10</text>
+<text x="423" y="80" font-weight="bold">ラボマシン</text><text x="423" y="104">10.10.20.30</text>
+<text x="423" y="225" font-weight="bold">VPN サーバー</text><text x="423" y="250">トンネル終端</text>
+<g fill="none" stroke-width="2.3">
+<path d="M44 121V197m-7-11 7 11 7-11" stroke="#1857bd"/>
+<path d="M194 233H333m-11-7 11 7-11 7" stroke="#1857bd"/>
+<path d="M487 199V123m-7 11 7-11 7 11" stroke="#007465"/>
+<path d="M194 87H334" stroke="#597188" stroke-dasharray="5 5"/>
+</g>
+<text x="265" y="76" fill="#597188" font-size="16">仮想の経路</text>
+<text x="122" y="155" fill="#1857bd" font-size="16">カプセル化</text><text x="122" y="177" fill="#1857bd" font-size="16">暗号化</text>
+<text x="402" y="155" fill="#007465" font-size="16">復号して</text><text x="402" y="177" fill="#007465" font-size="16">取り出す</text>
+<text x="265" y="217" fill="#1857bd" font-size="16">外側の通信</text>
+</g>
+</svg>
+<figcaption>上の破線はアプリケーションから見た経路、実線は VPN を介してパケットを運ぶ流れです。アドレスは説明用です。</figcaption>
+</figure>
+<p>内側の IP パケットの宛先はラボマシン <code>10.10.20.30</code> です。VPN ソフトウェアがこれを包み、VPN サーバーを宛先とする外側のパケットで運びます。VPN サーバーで元のパケットが取り出され、ラボ側へ転送されます。このように、ある通信を別の通信の中に包んで運ぶことが <b>トンネリング</b> です。暗号化の有無は利用する方式によります。</p>
+<h3 id="vpn-addresses">自分の IP アドレスはどれか</h3>
+<pre><code>ip addr show
+ip route</code></pre>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>インターフェース例</th><th>IPv4 の例</th><th>この構成での役割</th></tr></thead><tbody>
+<tr><td><code>lo</code></td><td>127.0.0.1</td><td>Kali 内で完結する通信。</td></tr>
+<tr><td><code>eth0</code></td><td>192.168.1.10</td><td>通常の LAN への出口。VPN の外側の通信もここを通ります。</td></tr>
+<tr><td><code>tun0</code></td><td>10.10.14.5</td><td>ラボへの仮想的な出口。内側の IP パケットが通ります。</td></tr>
+</tbody></table></div>
+<p>デバイス名や IP アドレスは環境ごとに異なります。VPN がつながっても、通常の通信がすべて VPN を通るとは限りません。指定したネットワークだけを VPN に通す構成を <b>スプリットトンネル</b> と呼びます。仮想 NIC の存在に加えて、第 9 章の経路表で宛先ごとの出口を確認する理由がここにあります。</p>
+<h3 id="port-forwarding">ポートフォワーディングの読み方</h3>
+<p>ポートフォワーディングは、あるアドレスとポートに来た通信を、別の宛先へ転送する仕組みです。たとえば A の <code>127.0.0.1:8080</code> で転送用のプログラムが待ち受け、B の Web サーバーの TCP 80 番へ通信を中継する構成を考えます。A のブラウザが指定する番号は 8080、B の Web サーバーが待ち受ける番号は 80 です。</p>
+<p>SSH のように接続を中継する方式では、ブラウザから転送用の待受までの TCP 接続と、転送先に向かう TCP 接続は別々です。最初の接続だけが成功しても、先のサービスが応答するとは限りません。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>方式</th><th>SSH クライアントを基準にした区別</th></tr></thead><tbody>
+<tr><td>ローカル転送</td><td>クライアント側で待ち受け、SSH サーバー側から指定先へ接続します。</td></tr>
+<tr><td>リモート転送</td><td>SSH サーバー側で待ち受け、クライアント側から指定先へ接続します。</td></tr>
+<tr><td>動的転送</td><td>SOCKS などを利用し、対応するアプリケーションが接続ごとに宛先を指定します。</td></tr>
+</tbody></table></div>
+<h3 id="network-boundaries">ピボッティングとネットワークの境界</h3>
+<p>ペネトレーションテストでは、許可された範囲で、あるシステムを経由して別のネットワークと通信することをピボッティングと呼びます。たとえば検証端末はネットワーク A のみに、内部サーバーは B のみに、中間端末は A と B の両方に接続されているとします。</p>
+<p>このとき、検証端末から中間端末に届き、中間端末から内部サーバーに届いても、検証端末と内部サーバーが直接通信できるとは限りません。IP パケットを中継する構成では、転送機能、経路、ファイアウォールの規則が関係します。接続を代理する構成では、中間端末を境に通信相手が変わります。</p>
+<aside class="tip"><b>図に書き込む 3 点</b>接続を開始する機器、待ち受けているアドレスとポート、次の接続を開始する機器を確認します。特に 127.0.0.1 が出てきたら、それがどの機器自身を表すかを明記しましょう。</aside>
+<h3 id="tun-and-tap">TUNとTAPが受け渡すデータ</h3>
+<p>VPNの仮想インターフェースには、IPパケットを受け渡すTUNと、MACアドレスを含むEthernetフレームを受け渡すTAPがあります。TAPではARPのようなIP以外のフレームも受け渡せます。記録を見るときは、VPN用の接続口と外側の物理回線のどちらで採ったものかも確認しましょう。</p>
+<h3 id="vpn-path-mtu">トンネルの内側で使えるMTUを求める</h3>
+<p>VPNの外側の経路には、内側のデータにトンネル用のヘッダーなどが加わったパケットが流れます。外側のMTUが1500バイトで追加分が60バイトなら、分割せず運べる内側のIPパケットは最大1440バイトです。</p>
+<p>小さいパケットは往復するのに大きな転送だけが止まる場合は、この上限を確かめます。分割禁止のIPv4パケットが次のリンクを通れないとき、ルーターが返す「断片化が必要」（ICMP Type 3／Code 4）という通知は、送信元がサイズを調整する手掛かりです。通知が途中で失われると、送信元が大きすぎるパケットを送り続ける場合があります。</p>
+<h3 id="http-proxy-endpoints">HTTPS利用時のプロキシと接続先を見分ける</h3>
+<p>明示的なHTTPプロキシを使うブラウザーは、最初にプロキシのIPとポートへTCP接続します。その接続上の <code>CONNECT docs.example:443</code> は、次にプロキシからどこへ接続してほしいかを示します。プロキシがこの名前を解決する構成なら、端末で同じ名前を調べたときと異なる結果になることがあります。</p>
+<p>CONNECTへの応答が <code>407 Proxy Authentication Required</code> なら、資格情報を求めているのはプロキシです。この応答の時点で、目的のWebサイトでの利用者認証の結果は分かりません。</p>
+<div class="endChapter ui"><button data-done="13" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch14">次へ　Wiresharkとtcpdump →</a></div></section>
+<section id="ch14" class="chapter" aria-labelledby="t14"><div class="eyebrow"><span></span>CHAPTER 14</div><h2 id="t14">Wiresharkとtcpdump</h2>
+<p class="lead">自分のKali Linuxで起こした通信を記録し、要求と応答を時系列で照合します。まず、どのインターフェースを通る通信かを特定しましょう。</p>
+<h3 id="wireshark-panes">Wiresharkの画面を上から読む</h3>
+<p>WiresharkはGUIでパケットを記録・解析するツールです。自分のマシンの <code>127.0.0.1</code> 宛ての通信は、ループバックインターフェース <code>lo</code> で観察します。仮想マシンの中だけで完結する通信は、その仮想マシン内で確認します。</p>
+<ul>
+<li><b>パケット一覧</b> で時刻、送信元、宛先、プロトコル、概要をたどります。最初の要求と、逆向きに返った応答を探します。</li>
+<li><b>パケット詳細</b> でIP、TCP、HTTPなどを展開します。IPアドレス、ポート、フラグがどの層の情報か確かめます。</li>
+<li><b>パケットバイト列</b> で、選択した項目が実際にどのバイトに対応するかを見ます。</li>
+</ul>
+<h3 id="wireshark-filters">Wiresharkの表示フィルター <a class="ref" href="#ref6">[6]</a></h3>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>フィルター</th><th>表示される通信</th></tr></thead>
+<tbody>
+<tr><td><code>tcp</code> / <code>udp</code></td><td>それぞれTCP、UDP。どちらか一方を入力する</td></tr>
+<tr><td><code>icmp</code></td><td>ICMPv4。IPv6では <code>icmpv6</code> を使う</td></tr>
+<tr><td><code>dns</code></td><td>DNSとして解析された通信</td></tr>
+<tr><td><code>http</code></td><td>HTTPとして解析された通信。暗号化されたHTTPSの本文は通常そのままでは読めない</td></tr>
+<tr><td><code>tcp.port == 80</code></td><td>送信元か宛先がTCP 80番</td></tr>
+<tr><td><code>ip.addr == 192.168.1.10</code></td><td>送信元か宛先が指定のIPv4アドレス</td></tr>
+<tr><td><code>tcp.flags.syn == 1</code></td><td>SYNが立っているパケット。SYN＋ACKも含む</td></tr>
+<tr><td><code>tcp.flags.reset == 1</code></td><td>RSTが立っているパケット</td></tr>
+</tbody>
+</table></div>
+<h3 id="tcpdump-local">tcpdumpでループバック通信を観察する</h3>
+<p>tcpdumpはターミナルで動作します。次の例の1行目はループバック通信全体、2行目はTCP 8080番関連だけを記録します。目的に合うコマンドを1つ選んで実行してください。<code>Ctrl+C</code> で終了できます。</p>
+<pre><code>sudo tcpdump -i lo -nn
+sudo tcpdump -i lo -nn tcp port 8080</code></pre>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>オプション</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td><code>-i</code></td><td>観察するインターフェースを指定する</td></tr>
+<tr><td><code>-n</code></td><td>IPアドレスの名前解決をせず、数値で表示する</td></tr>
+<tr><td><code>-nn</code></td><td>ポート番号もサービス名に変換せず、数値で表示する</td></tr>
+<tr><td><code>-w</code></td><td>記録を指定したファイルに保存する。Wiresharkでも開ける</td></tr>
+<tr><td><code>-r</code></td><td>保存したキャプチャファイルを読み込む</td></tr>
+</tbody>
+</table></div>
+<aside class="tip"><b>絞り込むタイミングに注意しましょう。</b> tcpdumpの <code>tcp port 8080</code> は記録する対象を選びます。Wiresharkの表示フィルター <code>tcp.port == 8080</code> は記録済みのパケットから画面に出すものを選びます。前者で除外した通信は後から表示できません。</aside>
+<p>保存済みの記録を <code>-r</code> で開いた場合も、末尾の条件で読み出すパケットを絞れます。たとえば <code>udp port 53</code> は、送信元か宛先のどちらかが53番のUDPパケットを選ぶので、要求も返信も対象です。</p>
+<h3 id="capture-handshake">3行の記録から接続を読み取る</h3>
+<p>下は自分のWebサーバーに接続した例です。読みやすくするため時刻とオプションを省略し、シーケンス番号は絶対値で表記しました。</p>
+<pre><code>127.0.0.1.52134 &gt; 127.0.0.1.8080   Flags [S],  seq 1000
+127.0.0.1.8080  &gt; 127.0.0.1.52134  Flags [S.], seq 3000, ack 1001
+127.0.0.1.52134 &gt; 127.0.0.1.8080   Flags [.],  seq 1001, ack 3001</code></pre>
+<p>末尾の <code>.52134</code> と <code>.8080</code> はポート番号です。1行目はクライアントのSYN、2行目はサーバーのSYN＋ACK、3行目はクライアントのACKです。SYNはシーケンス番号を1つ消費するので、相手が次に期待する番号は1001と3001になります。</p>
+<p>ここで確認できたのはTCP接続の確立までです。HTTPの成功を確認するには、続くリクエストとステータスコードも読む必要があります。キャプチャにはCookieなどが含まれることがあるので、練習は自分で用意したテストデータに限りましょう。</p>
+<h3 id="capture-match-conversations">同時に流れた要求と応答を対応付ける</h3>
+<p>同じサーバーへ複数のTCP接続があるとき、Wiresharkでは <code>tcp.stream == 7</code> のように、その記録で割り当てられたストリーム番号を指定すると、一つの接続を双方向に追えます。UDPで同じDNSサーバーに複数の問い合わせをした場合は、返信で入れ替わった送信元・宛先IPとポートに加え、DNSのトランザクションIDも照合します。</p>
+<p>ICMPエラーでは、外側のIPヘッダーは通知した機器と通知先を示します。どの要求へのエラーかは、本文に引用された元のパケットから調べます。たとえば、引用されたプロトコルがUDPであれば、元の送信元・宛先IPとUDPポートの組を送信記録と突き合わせます。</p>
+<h3 id="capture-limits">記録上の欠けと実際のパケット損失を見分ける</h3>
+<p>Wiresharkの <code>Frame length</code> は回線上のフレーム長、<code>Capture length</code> はファイルに保存された長さです。後者が短い場合、記録の上限で末尾が省略された可能性があります。送信元だけにチェックサム不一致が出る場合は、NICに計算を任せる機能も確認します。OSが計算前に記録し、NICが正しい値を入れて送れば、受信側の記録では一致します。</p>
+<p><code>Previous segment not captured</code> は、その観測点の記録に連続するシーケンス番号がそろっていないという表示です。受信側での損失を確かめるには、両端の記録で同じ範囲のバイトが初回または再送で届いた時刻と、その後の累積ACKを照合します。再送は同じ番号の範囲をもう一度運ぶので、異なるデータ量を数えるときは重複分を除きます。</p>
+<div class="endChapter ui"><button data-done="14" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch15">次へ　LinuxとWindowsのコマンド →</a></div></section>
+<section id="ch15" class="chapter" aria-labelledby="t15"><div class="eyebrow"><span></span>CHAPTER 15</div><h2 id="t15">LinuxとWindowsのコマンド</h2>
+<p class="lead">「自分のアドレスは何か」「どこへ送るか」「受け付けるサービスはあるか」を区別し、知りたい情報に合わせてコマンドを選びます。</p>
+<h3 id="network-commands">LinuxとWindowsの対応表</h3>
+<p>Windows欄で <code>Get-</code> や <code>Test-</code> から始まるコマンドはPowerShellで使います。コマンド名だけを記載したものは、目的に応じて引数を付けてください。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table>
+<thead><tr><th>確認したいこと</th><th>Linux / Kali</th><th>Windows</th></tr></thead>
+<tbody>
+<tr><td>IPアドレスと設定</td><td><code>ip addr</code></td><td><code>ipconfig /all</code></td></tr>
+<tr><td>インターフェースの状態</td><td><code>ip link</code></td><td><code>Get-NetAdapter</code></td></tr>
+<tr><td>ルーティングテーブル</td><td><code>ip route</code></td><td><code>route print</code></td></tr>
+<tr><td>近隣機器の情報・ARP</td><td><code>ip neigh</code></td><td><code>arp -a</code></td></tr>
+<tr><td>待受ポート・プロセス</td><td><code>ss -tulnp</code></td><td><code>netstat -ano</code></td></tr>
+<tr><td>TCP接続の状態</td><td><code>ss -tnp</code></td><td><code>Get-NetTCPConnection</code></td></tr>
+<tr><td>ICMPによる疎通</td><td><code>ping</code></td><td><code>ping</code></td></tr>
+<tr><td>途中の経路</td><td><code>traceroute</code></td><td><code>tracert</code></td></tr>
+<tr><td>DNSでの名前解決</td><td><code>dig</code></td><td><code>nslookup</code></td></tr>
+<tr><td>HTTPの応答</td><td><code>curl</code></td><td><code>curl.exe</code></td></tr>
+<tr><td>TCP接続の可否</td><td><code>nc</code></td><td><code>Test-NetConnection</code></td></tr>
+<tr><td>ファイアウォール規則</td><td><code>nft list ruleset</code></td><td><code>Get-NetFirewallRule</code></td></tr>
+</tbody>
+</table></div>
+<p>Linuxでは古い教材の <code>ifconfig</code>、<code>route</code>、<code>netstat</code> に対し、現在は主に <code>ip addr</code>、<code>ip route</code>、<code>ss</code> を使います。ディストリビューションによっては追加のツールが未導入の場合もあります。</p>
+<h3>出力を比較するときの注意点</h3>
+<ul>
+<li><b>待受と接続は別々に読みましょう。</b> Linuxの <code>ss -tulnp</code> は主に待受側を示します。Windowsの <code>netstat -ano</code> は確立済み接続なども表示するため、TCPなら <code>LISTENING</code> の行に注目します。</li>
+<li><b>プロセスの表示には権限が関係します。</b> 他のユーザーのプロセス名やファイアウォール規則を確認するには管理者権限が必要なことがあります。</li>
+<li><b>同じ目的でも観測方法が違います。</b> Linuxの <code>traceroute</code> は標準設定でUDPを使う実装が多く、Windowsの <code>tracert</code> はICMP Echoを使います。機器の応答設定によって結果が異なる場合があります。</li>
+</ul>
+<aside class="tip"><b>ターミナルを開く場所を確認しましょう。</b> VirtualBox上のKali Linuxと、ホストのMacはそれぞれ別のネットワーク設定を持ちます。次の演習で使う3つのターミナルは、すべて同じKali Linuxの中で開きましょう。</aside>
+<h3 id="interface-and-ping">インターフェースの状態とアドレスを読む</h3>
+<p>Linuxの <code>ip -br address</code> は、インターフェースごとに名前、状態、割り当てられたIPv4・IPv6アドレスを1行にまとめます。有線LANで通信できない場合は、<code>ip link show</code> の状態も見ます。<code>UP</code> は管理上有効という意味です。<code>NO-CARRIER</code> と <code>state DOWN</code> が並ぶなら、実際のリンクが確立していません。ケーブルとスイッチポート、仮想マシンなら仮想NICの接続状態を確認します。</p>
+<p>リンクを確かめたら、試験の回数をそろえて疎通を比較できます。4回のEcho Requestを送る指定は、Linuxでは <code>ping -c 4</code>、Windowsでは <code>ping -n 4</code> です。どちらも末尾に宛先を指定します。</p>
+<h3 id="windows-network-output">Windowsで設定、接続先、プロセスを照合する</h3>
+<ul><li><code>Get-NetAdapter</code> でアダプターの状態、<code>ipconfig /all</code> で各アダプターの詳細な設定を読みます。DHCPを使う場合は配布元とリース期限、利用するDNSサーバーも確認できます。DNSクライアントのキャッシュ表示は <code>ipconfig /displaydns</code> です。<code>/flushdns</code> はキャッシュを消去し、<code>/release</code> はDHCPで取得した設定を解放します。</li>
+<li><code>Test-NetConnection</code> でポートを指定したとき、<code>TcpTestSucceeded</code> が <code>True</code> なら、表示されたアドレスとポートへのTCP接続がその時点で成立しています。TLSの証明書検証やHTTPの応答は、それぞれ別に確かめます。</li>
+<li><code>netstat -ano</code> では、待受なら <code>LISTENING</code> の行でローカルアドレスとポートを探し、右端のPIDを読みます。確立済みの接続を特定するには相手側のIPとポートも照合します。PowerShellの <code>Get-NetTCPConnection</code> では <code>OwningProcess</code> がその行の所有プロセスIDです。同じ端末でこの数値を <code>Get-Process -Id</code> に渡すと、プロセス名を確認できます。</li></ul>
+<h3 id="kali-interface-profiles">Kaliのネットワーク設定と有効なプロファイル</h3>
+<p>NetworkManagerで管理する端末では、デバイスは有線・無線などのインターフェースで、接続プロファイルはそのデバイスに適用できる保存済みの設定です。<code>nmcli device status</code> の <code>DEVICE</code> が機器名、<code>TYPE</code> が種類、<code>STATE</code> が現在の状態、<code>CONNECTION</code> が使用中のプロファイルです。<code>nmcli connection show</code> は保存済みのプロファイルも一覧にします。<code>DEVICE</code> 欄が <code>--</code> なら、現在その設定を使っているデバイスはありません。</p>
+<p>通常の有線LANでDHCPからIPv4設定を取得するプロファイルでは、<code>ipv4.method</code> が <code>auto</code> です。固定アドレスを継続して使う場合は、対象のプロファイルに手動設定としてアドレスとプレフィックス長を保存します。<code>ip addr add</code> による現在のインターフェースへの追加だけでは、再起動時にその設定を再現できません。</p>
+<p>ifupdownで管理する構成では <code>/etc/network/interfaces</code> を読みます。たとえば <code>auto eth1</code> は通常の起動時にeth1を設定対象にする指定で、<code>iface eth1 inet dhcp</code> はそのIPv4設定をDHCPで取得する指定です。</p>
+<div class="endChapter ui"><button data-done="15" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch16">次へ　Kaliで通信を観察する →</a></div></section>
+<section id="ch16" class="chapter" aria-labelledby="t16"><div class="eyebrow"><span></span>CHAPTER 16</div><h2 id="t16">Kaliで通信を観察する</h2>
+<p class="lead">同じURLにアクセスして「成功」「ページがない」「接続を拒否された」の違いを見ます。使うのはVirtualBox上のKali Linux 1台です。VPNも、ほかのマシンも必要ありません。</p>
+<aside class="tip"><b>準備するもの</b>同じKali内でターミナルを3つ開き、Aをサーバー、Bを観察、Cをリクエスト用にします。Mac側のターミナルは使いません。コマンドは自分のループバック宛てです。この教材のボタンからコマンドが実行されることはありません。</aside>
+<h3>1　待受のないポートを確認する</h3>
+<p><b>ターミナルC</b> で必要なコマンドと8080番の利用状況を確認します。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>command -v python3 ss curl tcpdump
+ss -ltn 'sport = :8080'</code></pre></div>
+<p>最初の行で4つのパスが出ることを確認します。tcpdumpがない場合も、Bの手順を省いてHTTP応答と待受の違いを確認できます。2行目で見出しの下に待受が出れば、別のプログラムが利用中です。そのプロセスは止めず、この章の8080を空いている番号に統一して読み替えます。</p>
+<h3 id="lab-web-server">2　自分のKali内だけでWebサーバーを起動する</h3>
+<p><b>ターミナルA</b> で新しい一時ディレクトリにテスト用のファイルを1つ作ります。このコマンドの実行中はターミナルを開いたままにします。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>labdir=$(mktemp -d) &amp;&amp;
+printf 'Hello TCP/IP\n' &gt; "$labdir/index.html" &amp;&amp;
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$labdir"</code></pre></div>
+<p><b>ターミナルC</b> で待受が始まったことを確認します。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>ss -ltnp 'sport = :8080'</code></pre></div>
+<pre><code>State   Recv-Q   Send-Q   Local Address:Port
+LISTEN  0        5        127.0.0.1:8080</code></pre>
+<p>キューの数値やプロセスの表示は環境で変わります。見るべき箇所は <code>LISTEN</code> と <code>127.0.0.1:8080</code> です。</p>
+<h3>3　1本の通信を記録する</h3>
+<p><b>ターミナルB</b> で、ループバック上のTCP 8080番に絞って観察を始めます。パスワードを求められたらKaliで管理権限を使えるアカウントのものを入力します。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>sudo tcpdump -i lo -nn 'tcp port 8080'</code></pre></div>
+<p><b>ターミナルC</b> からページを要求します。<code>--noproxy '*'</code> はこのリクエストをプロキシに送らず、<code>-v</code> は接続やHTTPヘッダーも表示します。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>curl --noproxy '*' -v http://127.0.0.1:8080/</code></pre></div>
+<pre><code>&gt; GET / HTTP/1.1
+&lt; HTTP/1.0 200 OK
+…
+Hello TCP/IP</code></pre>
+<p>これは出力の抜粋です。Cでリクエスト、Aでアクセスログ、Bでパケットを確認します。Bでは次のフラグを探します。ACKとデータの組み合わせや終了時の順序は環境により異なります。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>tcpdumpの表示</th><th>意味</th><th>この演習での読み方</th></tr></thead><tbody>
+<tr><td><code>[S]</code></td><td>SYN</td><td>一時ポートから8080へ接続要求</td></tr>
+<tr><td><code>[S.]</code></td><td>SYN + ACK</td><td>8080側から受理の応答</td></tr>
+<tr><td><code>[.]</code></td><td>ACK</td><td>3番目の応答で接続成立。その後にも現れる</td></tr>
+<tr><td><code>[P.]</code></td><td>PSH + ACK</td><td>データ送信時の一例。データの長さはlengthで確認</td></tr>
+<tr><td><code>[F.]</code></td><td>FIN + ACK</td><td>一方の送信終了</td></tr>
+<tr><td><code>[R.]</code></td><td>RST + ACK</td><td>次の比較で、待受がないときに見られる応答</td></tr>
+</tbody></table></div>
+<h3 id="lab-http-404">4　同じサーバーに存在しないページを要求する</h3>
+<p><b>ターミナルC</b> で、パスだけ変えて同じサーバーに接続します。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>curl --noproxy '*' -i http://127.0.0.1:8080/missing</code></pre></div>
+<p><code>404 File not found</code> が返ります。ここでTCP接続が成功していると言えるのは、HTTPサーバーがリクエストを読んで、指定されたファイルが見つからないと回答できたからです。</p>
+<details><summary>任意の比較　自分の8080番がどう見えるか</summary>
+<p>KaliにNmapが入っている場合、ターミナルCで下の1行を、サーバーの停止前と停止後に1回ずつ実行してみましょう。対象は、この演習で用意した自分自身のループバック上のTCP 8080番だけです。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>nmap -sT -p 8080 127.0.0.1</code></pre></div>
+<pre><code>起動中　8080/tcp  open    http-proxy
+停止後　8080/tcp  closed  http-proxy</code></pre>
+<p>出力例のうち、変化したのは状態の列です。サービス名は環境によって変わります。この実習で自分が起動したのはPythonのWebサーバーですから、仮に <code>http-proxy</code> と表示されても、それだけでプロキシと判断できないことが分かります。</p></details>
+<h3 id="lab-stop-server">5　待受を止めてから、最初の要求を繰り返す</h3>
+<p><b>ターミナルA</b> で <kbd>Ctrl</kbd> + <kbd>C</kbd> を押してPythonサーバーを終了します。Bのキャプチャはまだ止めません。<b>ターミナルC</b> でもう一度確認します。</p>
+<div class="terminal"><div class="row"><span>Kali Linux</span><button class="copy ui" aria-label="コマンドをコピー">コピー</button></div><pre><code>ss -ltn 'sport = :8080'
+curl --noproxy '*' -v http://127.0.0.1:8080/</code></pre></div>
+<p>ほかに待受がなく通信を遮る設定もない場合、Cで <code>Connection refused</code>、BでSYNの直後に <code>[R.]</code> を確認できます。HTTPは始まっていないので、HTTPのステータスコードはありません。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>観察した結果</th><th>TCP接続</th><th>HTTPの応答</th></tr></thead><tbody><tr><td>通常のページ</td><td>成立</td><td>200 OK</td></tr><tr><td>存在しないページ</td><td>成立</td><td>404</td></tr><tr><td>待受停止後</td><td>通常は拒否</td><td>なし</td></tr></tbody></table></div>
+<h3>6　記録を止めて振り返る</h3>
+<p><b>ターミナルB</b> で <kbd>Ctrl</kbd> + <kbd>C</kbd> を押します。Aで作った一時フォルダーには練習用の <code>index.html</code> が残ります。Aで <code>printf '%s\n' "$labdir"</code> と入力すると保存先を確認できます。</p>
+<details><summary>同じIPとポートなのに、なぜ404と接続拒否が分かれるのか？</summary><p>404のとき、Webサーバーは稼働しています。OSがTCP接続を処理し、Webサーバーがパスを確認した段階で失敗しています。接続拒否のときは、その手前のTCP接続が成立していません。宛先とポートが同じでも、どの層まで応答したかが異なります。</p></details>
+<h3 id="kali-service-status">サービスの稼働状態と今回の起動ログ</h3>
+<p>パッケージを入れたサービスが接続を受けられるか調べるには、サービスユニットと待受ソケットを別々に確認します。<code>systemctl status</code> にユニット名を指定して現在の状態を読み、<code>ss -ltnp</code> で目的のアドレスとTCPポートに待受があるかを照合します。ログの <code>Address already in use</code> は、要求された端点の競合を調べる手掛かりです。</p>
+<p><code>systemctl is-active</code> は現在そのユニットが稼働中か、<code>systemctl is-enabled</code> は自動起動のために有効化されているかを示します。手動で開始した場合などは <code>active</code> と <code>disabled</code> が同時に成り立ちます。<code>journalctl -b -u lab-web.service</code> の <code>-b</code> は今回のOS起動、<code>-u</code> は指定ユニットにログを絞るための指定です。</p>
+<div class="endChapter ui"><button data-done="16" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch17">次へ　理解度確認テスト →</a></div></section>
+<section id="ch17" class="chapter" aria-labelledby="t17"><div class="eyebrow"><span></span>CHAPTER 17</div><h2 id="t17">理解度確認テスト</h2>
+<p class="lead">全10問、各10点のオリジナル問題です。全問に回答すると採点でき、各問の解説と復習する章が表示されます。</p>
+<div class="widget" id="quiz"><div class="quizTop ui"><div class="row"><b id="qProgress"></b><span id="qScore" role="status"></span></div><div id="qNav" aria-label="問題を選ぶ"><button data-index="0" aria-label="第1問">1</button><button data-index="1" aria-label="第2問">2</button><button data-index="2" aria-label="第3問">3</button><button data-index="3" aria-label="第4問">4</button><button data-index="4" aria-label="第5問">5</button><button data-index="5" aria-label="第6問">6</button><button data-index="6" aria-label="第7問">7</button><button data-index="7" aria-label="第8問">8</button><button data-index="8" aria-label="第9問">9</button><button data-index="9" aria-label="第10問">10</button></div></div><fieldset class="question"><legend><span>第1問</span>192.168.10.130/26 のネットワークアドレスはどれか？</legend><label class="answer"><input type="radio" name="q0" value="0"><span>A.</span> 192.168.10.0</label><label class="answer"><input type="radio" name="q0" value="1"><span>B.</span> 192.168.10.64</label><label class="answer"><input type="radio" name="q0" value="2"><span>C.</span> 192.168.10.128</label><label class="answer"><input type="radio" name="q0" value="3"><span>D.</span> 192.168.10.130</label></fieldset><fieldset class="question"><legend><span>第2問</span>TCP SYN スキャンで RST が返された場合、通常どう判断するか？</legend><label class="answer"><input type="radio" name="q1" value="0"><span>A.</span> open</label><label class="answer"><input type="radio" name="q1" value="1"><span>B.</span> closed</label><label class="answer"><input type="radio" name="q1" value="2"><span>C.</span> filtered</label><label class="answer"><input type="radio" name="q1" value="3"><span>D.</span> established</label></fieldset><fieldset class="question"><legend><span>第3問</span>UDP スキャンで再試行しても応答がない場合、通常の判定は？</legend><label class="answer"><input type="radio" name="q2" value="0"><span>A.</span> 必ず open</label><label class="answer"><input type="radio" name="q2" value="1"><span>B.</span> 必ず closed</label><label class="answer"><input type="radio" name="q2" value="2"><span>C.</span> open|filtered</label><label class="answer"><input type="radio" name="q2" value="3"><span>D.</span> 必ずホストが停止している</label></fieldset><fieldset class="question"><legend><span>第4問</span>127.0.0.1:3306 だけで待ち受けているサービスに、別のコンピュータから直接接続できるか？</legend><label class="answer"><input type="radio" name="q3" value="0"><span>A.</span> 常に可能</label><label class="answer"><input type="radio" name="q3" value="1"><span>B.</span> 通常は直接接続できない</label><label class="answer"><input type="radio" name="q3" value="2"><span>C.</span> UDP なら可能</label><label class="answer"><input type="radio" name="q3" value="3"><span>D.</span> DNS を設定すれば必ず可能</label></fieldset><fieldset class="question"><legend><span>第5問</span>同一 Ethernet ネットワークで IPv4 アドレスから MAC アドレスを調べるプロトコルは？</legend><label class="answer"><input type="radio" name="q4" value="0"><span>A.</span> DNS</label><label class="answer"><input type="radio" name="q4" value="1"><span>B.</span> DHCP</label><label class="answer"><input type="radio" name="q4" value="2"><span>C.</span> ICMP</label><label class="answer"><input type="radio" name="q4" value="3"><span>D.</span> ARP</label></fieldset><fieldset class="question"><legend><span>第6問</span>Active Directory の Kerberos 認証で標準的に利用するポートは？</legend><label class="answer"><input type="radio" name="q5" value="0"><span>A.</span> 22</label><label class="answer"><input type="radio" name="q5" value="1"><span>B.</span> 88</label><label class="answer"><input type="radio" name="q5" value="2"><span>C.</span> 389</label><label class="answer"><input type="radio" name="q5" value="3"><span>D.</span> 445</label></fieldset><fieldset class="question"><legend><span>第7問</span>10.0.0.0/8 と 10.10.0.0/16 の経路がある。10.10.20.30 への通常の通信で優先されるのは？</legend><label class="answer"><input type="radio" name="q6" value="0"><span>A.</span> 10.0.0.0/8</label><label class="answer"><input type="radio" name="q6" value="1"><span>B.</span> 10.10.0.0/16</label><label class="answer"><input type="radio" name="q6" value="2"><span>C.</span> 常にデフォルトルート</label><label class="answer"><input type="radio" name="q6" value="3"><span>D.</span> 常に両方</label></fieldset><fieldset class="question"><legend><span>第8問</span>ping に応答しないサーバーについて、正しい判断はどれか？</legend><label class="answer"><input type="radio" name="q7" value="0"><span>A.</span> サーバーは必ず停止している</label><label class="answer"><input type="radio" name="q7" value="1"><span>B.</span> TCP 通信も不可能である</label><label class="answer"><input type="radio" name="q7" value="2"><span>C.</span> ICMP のみ制限されている可能性がある</label><label class="answer"><input type="radio" name="q7" value="3"><span>D.</span> UDP ポートはすべて閉じている</label></fieldset><fieldset class="question"><legend><span>第9問</span>Linux で TCP の待受ポートを確認するコマンドはどれか？</legend><label class="answer"><input type="radio" name="q8" value="0"><span>A.</span> ip route</label><label class="answer"><input type="radio" name="q8" value="1"><span>B.</span> ss -tln</label><label class="answer"><input type="radio" name="q8" value="2"><span>C.</span> dig</label><label class="answer"><input type="radio" name="q8" value="3"><span>D.</span> ip neigh</label></fieldset><fieldset class="question"><legend><span>第10問</span>Active Directory のクライアントがドメインコントローラーなどのサービスを発見する際に重要な DNS レコードは？</legend><label class="answer"><input type="radio" name="q9" value="0"><span>A.</span> MX</label><label class="answer"><input type="radio" name="q9" value="1"><span>B.</span> PTR</label><label class="answer"><input type="radio" name="q9" value="2"><span>C.</span> TXT</label><label class="answer"><input type="radio" name="q9" value="3"><span>D.</span> SRV</label></fieldset><div id="qWhy" class="out ui" hidden></div><div class="quizNav ui"><button id="qPrev" class="secondary">← 前の問題</button><button id="qNext" class="secondary">次の問題 →</button><button id="grade" class="primary" disabled>採点する</button><button id="retry" class="primary" hidden>再挑戦</button></div><div id="qReview" class="ui" hidden></div></div><div class="printOnly"><h3>解答と解説</h3><p><b>第1問　C　</b>/26 ではホスト部が 6 ビットなので、1 区画は 2 の 6 乗で 64 アドレスです。最後の数値は 0、64、128、192 で区切ります。130 は 128～191 の範囲に入るため、先頭の 192.168.10.128 がネットワークアドレスです。（第3章）</p><p><b>第2問　B　</b>接続要求の SYN に対し、待ち受けているサービスがなければ通常は RST が返ります。接続を拒否する応答を観測したため closed と判定します。応答を確認できない場合とは区別します。（第7章）</p><p><b>第3問　C　</b>UDP には TCP のような接続確立の応答がありません。サービスが待ち受けていても、想定した形式と違うデータには応答しないことがあります。通信が途中で破棄された場合と区別できず、open|filtered と判定します。（第7章）</p><p><b>第4問　B　</b>127.0.0.1 は、そのアドレスを使った機器自身を指します。たとえば Mac から 127.0.0.1 に接続しても、仮想マシンの Kali には届きません。Kali 側のサービスは外部向けのアドレスでは待ち受けていないためです。（第2章）</p><p><b>第5問　D　</b>ARP は同じリンク上の IPv4 アドレスに対応する MAC アドレスを調べます。別のネットワークに送る場合、通常は次にパケットを渡すルーターの MAC アドレスを調べます。（第4章）</p><p><b>第6問　B　</b>Kerberos は通常 TCP または UDP の 88 番を使います。22 番は SSH、389 番はディレクトリ情報を扱う LDAP、445 番はファイル共有などを担う SMB の代表的なポートです。（第11章）</p><p><b>第7問　B　</b>どちらも宛先に一致します。/8 は先頭の 10 まで、/16 は先頭の 10.10 までを指定しています。最長プレフィックス一致により、より具体的な 10.10.0.0/16 が優先されます。（第9章）</p><p><b>第8問　C　</b>ping が確かめるのは ICMP の要求と応答です。ファイアウォールが ICMP の応答を制限し、Web 用の TCP 通信を許可している場合もあります。無応答という観測だけではサーバーの停止は確定できません。（第8章）</p><p><b>第9問　B　</b>ss の -t は TCP、-l は待受中のソケット、-n はポート番号などを数値で表示する指定です。ip route は経路、dig は DNS、ip neigh は近隣のアドレス対応を確認するときに使います。（第6章）</p><p><b>第10問　D　</b>SRV レコードは、指定したサービスを提供するホスト名とポート番号などを伝えます。クライアントはそのホスト名に対応する IP アドレスを A や AAAA レコードで調べ、接続先を決められます。（第12章）</p></div>
+<div class="endChapter ui"><button data-done="17" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch18">次へ　学習計画とチェックリスト →</a></div></section>
+<section id="ch18" class="chapter" aria-labelledby="t18"><div class="eyebrow"><span></span>CHAPTER 18</div><h2 id="t18">学習計画とチェックリスト</h2>
+<p class="lead">20時間は、本書の基礎をひと通り学ぶ場合の配分例です。すでに説明できる項目は演習で確かめ、難しかった章に時間を回してください。</p>
+<div class="scrollTable" tabindex="0" role="region" aria-label="表"><table><thead><tr><th>順番</th><th>内容</th><th>時間</th><th>ここまでできれば次へ</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="#ch1">通信の構造</a></td><td>2時間</td><td>HTTP要求に、どの層が何を追加するか説明する。</td></tr>
+<tr><td>2</td><td><a href="#ch3">IP・CIDR・ARP</a></td><td>3時間</td><td>/26の範囲とARPの問い合わせ先を求める。</td></tr>
+<tr><td>3</td><td><a href="#ch5">TCP・UDP・ポート</a></td><td>3時間</td><td>パケットから接続成立と拒否の違いを指摘する。</td></tr>
+<tr><td>4</td><td><a href="#ch11">主要サービス</a></td><td>3時間</td><td>DNS、HTTP、SSH、SMB、LDAP、Kerberosの役割を説明する。</td></tr>
+<tr><td>5</td><td><a href="#ch9">経路と通信制御</a></td><td>3時間</td><td>経路表を読み、NATとファイアウォールの影響を区別する。</td></tr>
+<tr><td>6</td><td><a href="#ch16">観察と実習</a></td><td>4時間</td><td>ローカルHTTPの挙動を予想し、実際の応答と照らす。</td></tr>
+<tr><td>7</td><td><a href="#ch13">VPNとトンネル</a></td><td>2時間</td><td>通信の両端と中継点を図に描く。</td></tr>
+</tbody></table></div>
+<p>この配分はOffSec公式の学習時間ではありません。コース本編やラボ、試験対策の所要時間は別です。最初からすべてを暗記する必要はありません。CIDR、TCPの応答、宛先に対する経路を説明できたら、本編と並行して復習できます。</p>
+<h3>自分の言葉で説明できるか</h3>
+<p>説明や操作を再現できた項目にチェックを入れます。章末の「学習済み」とは別に記録します。</p>
+<div class="widget checkList"><div class="row"><b>習得状況</b><strong id="skillsCount">0 / 15</strong></div><progress id="skillBar" max="15" value="0" aria-label="習得した項目"></progress><label><input type="checkbox"><span>OSI参照モデルとTCP/IPモデルの対応を説明できる</span></label><label><input type="checkbox"><span>IPアドレスとMACアドレスの役割を区別できる</span></label><label><input type="checkbox"><span>/24、/25、/26のアドレス範囲を計算できる</span></label><label><input type="checkbox"><span>TCPとUDPのデータの扱いの違いを説明できる</span></label><label><input type="checkbox"><span>3ウェイハンドシェイクを図にして説明できる</span></label><label><input type="checkbox"><span>SYN、ACK、RST、FINの役割を説明できる</span></label><label><input type="checkbox"><span>主要な20個程度のポート番号とサービス名を対応付けられる</span></label><label><input type="checkbox"><span>LISTENとESTABLISHEDの違いを説明できる</span></label><label><input type="checkbox"><span>open、closed、filteredの判定根拠を説明できる</span></label><label><input type="checkbox"><span>経路表を読み、指定した宛先への出口を選べる</span></label><label><input type="checkbox"><span>NATとファイアウォールの役割を区別できる</span></label><label><input type="checkbox"><span>DNS、SMB、LDAP、Kerberosの役割を説明できる</span></label><label><input type="checkbox"><span>VPNの仮想インターフェースが扱う通信を説明できる</span></label><label><input type="checkbox"><span>ポートフォワーディングの待受側と転送先を区別できる</span></label><label><input type="checkbox"><span>Wiresharkまたはtcpdumpで自分のTCP通信を確認できる</span></label></div>
+<div class="endChapter ui"><button data-done="18" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch19">次へ　参考資料と使い方 →</a></div></section>
+<section id="ch19" class="chapter" aria-labelledby="t19"><div class="eyebrow"><span></span>CHAPTER 19</div><h2 id="t19">参考資料と使い方</h2>
+<p class="lead">本文、図、計算機、テストはオフラインで利用できます。以下は詳しく調べたいときに開く公式資料で、外部ページの閲覧にはインターネット接続が必要です。</p>
+<ol class="refList"><li id="ref1"><span>01　OffSec</span><a href="https://help.offsec.com/hc/en-us/articles/4406841351316-PEN-200-Onboarding-A-Learner-Introduction-Guide-to-the-OSCP" target="_blank" rel="noopener noreferrer">PEN-200 公式受講ガイド ↗</a>TCP/IPの前提知識を確認する。</li><li id="ref2"><span>02　OffSec</span><a href="https://manage.offsec.com/app/uploads/2026/03/PEN-200_Syllabus.pdf" target="_blank" rel="noopener noreferrer">PEN-200 公式シラバス（2026年3月版・PDF） ↗</a>コース全体で扱う範囲を確認する。</li><li id="ref3"><span>03　Nmap</span><a href="https://nmap.org/man/ja/man-port-scanning-basics.html" target="_blank" rel="noopener noreferrer">ポートスキャンの基本（日本語） ↗</a>open、closed、filteredなどの意味を区別する。</li><li id="ref4"><span>04　Microsoft Learn</span><a href="https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements" target="_blank" rel="noopener noreferrer">Windows Server のサービス概要とポート要件（日本語） ↗</a>Active Directoryを含むサービスの通信要件を調べる。</li><li id="ref5"><span>05　RFC Editor</span><a href="https://www.rfc-editor.org/rfc/rfc9293.html" target="_blank" rel="noopener noreferrer">RFC 9293　Transmission Control Protocol ↗</a>TCPヘッダー、接続状態、シーケンス番号の定義を読む。</li><li id="ref6"><span>06　Wireshark</span><a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html" target="_blank" rel="noopener noreferrer">Building Display Filter Expressions ↗</a>表示フィルターの書式と組み合わせ方を調べる。</li><li id="ref7"><span>07　IANA</span><a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" target="_blank" rel="noopener noreferrer">Service Name and Transport Protocol Port Number Registry ↗</a>プロトコル、ポート番号、登録されたサービス名を照合する。</li></ol>
+<h3>この教材の使い方と保存について</h3>
+<p>目次で章を移動できます。「検索」から用語を探すと、見つかった章の該当箇所に移動します。印刷時は問題と解説を分け、ポート一覧は絞り込みを外して全件を出力します。</p>
+<p>学習済みの章、テストの解答、チェック項目、文字サイズは、ブラウザが許可する場合にこの端末のローカルストレージに記録します。ファイルの移動や改名、別のブラウザで開いたときは記録を引き継げないことがあります。データを外部には送信しません。</p>
+<div class="ui saveRow"><span id="saveStatus" class="meta" role="status">学習記録を確認中</span><button id="clearProgress" class="secondary">学習記録をリセット</button></div>
+<div class="endChapter ui"><button data-done="19" class="secondary" aria-pressed="false">学習済みにする</button><a href="#ch20">次へ　通信の切り分け方 →</a></div></section>
+<section id="ch20" class="chapter" aria-labelledby="t20"><div class="eyebrow"><span></span>CHAPTER 20</div><h2 id="t20">通信の切り分け方</h2>
+<p class="lead">最初の問いに戻りましょう。同じPCではWebサーバーが使えて、隣のPCでは使えない。どういう順で調べ、何を根拠に判断しますか。</p>
+<ol class="routeList"><li><b>待受先を調べる</b><span>サーバーで <code>ss -ltnp</code> を見ます。<code>127.0.0.1:8080</code> だけならLAN側のIPに届いた接続をそのソケットで受け付けられません。VirtualBox上のKaliとMacは別の端末として考えます。</span></li>
+<li><b>名前と宛先を照合する</b><span>クライアント側でホスト名が意図したIPに解決されるか確認します。HTTPのHostやTLSの接続先名によって、同じIPでも異なるサイトを返すことがあります。</span></li>
+<li><b>両方向の経路を追う</b><span>宛先に一致する最も具体的な経路を探します。VPN、仮想マシンのNAT、帰りの経路、通信許可を別々に考えます。</span></li>
+<li><b>応答で到達した層を判断する</b><span>RSTは明示的な拒否やリセット、無応答は原因未確定です。HTTP 404なら応答したHTTPサーバーまで届いています。意図したサーバーかどうかはログとも照らします。</span></li></ol>
+<h3 id="web-response-troubleshooting">Webの中継先と保存した内容を確かめる</h3>
+<p>リバースプロキシはクライアントのHTTP要求を受け、裏側のサーバーに別の接続で問い合わせます。クライアントの記録にHTTP 502があり、同じ要求のプロキシログに <code>upstream ... connection refused</code> があれば、クライアントにはプロキシが応答し、プロキシから裏側への接続が拒否されています。502という番号だけでは、裏側で何が起きたかは分かりません。</p>
+<p>ダウンロードでは、途中のHTTP 302と <code>Location</code> をたどり、最後にどのURLが200を返したかを見ます。移動先がサインイン画面なら、拡張子が <code>.zip</code> でも保存内容はHTMLかもしれません。応答の <code>Content-Type</code> と実際の本文を照合します。</p>
+<p>配布元と保存先で長さが同じでも、内容が同じとは限りません。配布元の信頼できる照合値と、保存したファイル全体について同じ方式で計算したSHA-256値が違えば、バイト列は異なります。どの段階で差が生じたかは、その比較だけでは特定できません。</p>
+<h3 id="dual-stack-troubleshooting">IPv4とIPv6を分けて接続を確かめる</h3>
+<p>同じ名前でも、AレコードはIPv4、AAAAレコードはIPv6の宛先を示します。<code>curl -4</code> と <code>curl -6</code> に同じURLを指定すると、どちらの経路で問題が起きるかを比較できます。両方のアドレスは解決でき、IPv6だけ <code>Network is unreachable</code> なら、まず端末のIPv6アドレスと、AAAAの宛先に向かうIPv6経路を調べます。IPv4で受け取ったHTTP応答はIPv4経路での観測です。</p>
+<h3 id="correlating-endpoints">両端の記録で同じ通信を見つける</h3>
+<p>端末とサーバーのログを照合する前に、時計とタイムゾーンをそろえます。JSTはUTCより9時間進んでいるので、JSTの深夜の記録がUTCでは前日になることがあります。同じ時刻に複数の接続があれば、プロトコル、両端のIPアドレスとポートを照合します。送信元と宛先は返信では逆になります。同じ端末内の接続は、二つのソケットのローカルと相手が入れ替わった2行で見えることもあります。</p>
+<p>両端で同じTCP接続を記録したとき、サーバーでSYNの受信とSYN+ACKの送信を確認でき、クライアントにはその返信が届いていないなら、次に点検するのはサーバー側の観測点からクライアント側の観測点までの戻り経路です。一方、HTTPSで <code>certificate is not yet valid</code> が出たら、端末時計と証明書の有効期間の開始時刻を、同じタイムゾーンで比較します。</p>
+<aside class="tip"><b>最後の確認</b>「どこで何を観測したか」「そこから何が言えるか」「まだ何が分からないか」を分けて説明できれば、次のラボでも同じ考え方が使えます。</aside>
+<p class="ui"><a href="#ch16">演習をもう一度試す</a>　 <a href="#ch17">確認テストを開く</a>　 <a href="#ch18">習得状況を確認する</a></p>
+<div class="endChapter ui"><button data-done="20" class="secondary" aria-pressed="false">学習済みにする</button><a href="#start">表紙へ戻る ↑</a></div></section>
+<footer>PEN-200　／　TCP/IPの基礎と実践　　自主学習用・非公式教材</footer>
+</main>
+</div>
+<dialog id="searchBox" aria-labelledby="searchTitle"><div class="row"><strong id="searchTitle">教材を検索</strong><button aria-label="検索を閉じる" id="closeSearch">×</button></div>
+<input type="search" id="term" placeholder="例　ARP、ルーティング、445" aria-label="検索語">
+<p id="howMany" class="meta" aria-live="polite"></p><div id="hits"></div></dialog>
+<script>(()=>{
+"use strict";
+const qs=[{"q": "192.168.10.130/26 のネットワークアドレスはどれか？", "a": ["192.168.10.0", "192.168.10.64", "192.168.10.128", "192.168.10.130"], "c": 2, "e": "/26 ではホスト部が 6 ビットなので、1 区画は 2 の 6 乗で 64 アドレスです。最後の数値は 0、64、128、192 で区切ります。130 は 128～191 の範囲に入るため、先頭の 192.168.10.128 がネットワークアドレスです。", "ch": 3}, {"q": "TCP SYN スキャンで RST が返された場合、通常どう判断するか？", "a": ["open", "closed", "filtered", "established"], "c": 1, "e": "接続要求の SYN に対し、待ち受けているサービスがなければ通常は RST が返ります。接続を拒否する応答を観測したため closed と判定します。応答を確認できない場合とは区別します。", "ch": 7}, {"q": "UDP スキャンで再試行しても応答がない場合、通常の判定は？", "a": ["必ず open", "必ず closed", "open|filtered", "必ずホストが停止している"], "c": 2, "e": "UDP には TCP のような接続確立の応答がありません。サービスが待ち受けていても、想定した形式と違うデータには応答しないことがあります。通信が途中で破棄された場合と区別できず、open|filtered と判定します。", "ch": 7}, {"q": "127.0.0.1:3306 だけで待ち受けているサービスに、別のコンピュータから直接接続できるか？", "a": ["常に可能", "通常は直接接続できない", "UDP なら可能", "DNS を設定すれば必ず可能"], "c": 1, "e": "127.0.0.1 は、そのアドレスを使った機器自身を指します。たとえば Mac から 127.0.0.1 に接続しても、仮想マシンの Kali には届きません。Kali 側のサービスは外部向けのアドレスでは待ち受けていないためです。", "ch": 2}, {"q": "同一 Ethernet ネットワークで IPv4 アドレスから MAC アドレスを調べるプロトコルは？", "a": ["DNS", "DHCP", "ICMP", "ARP"], "c": 3, "e": "ARP は同じリンク上の IPv4 アドレスに対応する MAC アドレスを調べます。別のネットワークに送る場合、通常は次にパケットを渡すルーターの MAC アドレスを調べます。", "ch": 4}, {"q": "Active Directory の Kerberos 認証で標準的に利用するポートは？", "a": ["22", "88", "389", "445"], "c": 1, "e": "Kerberos は通常 TCP または UDP の 88 番を使います。22 番は SSH、389 番はディレクトリ情報を扱う LDAP、445 番はファイル共有などを担う SMB の代表的なポートです。", "ch": 11}, {"q": "10.0.0.0/8 と 10.10.0.0/16 の経路がある。10.10.20.30 への通常の通信で優先されるのは？", "a": ["10.0.0.0/8", "10.10.0.0/16", "常にデフォルトルート", "常に両方"], "c": 1, "e": "どちらも宛先に一致します。/8 は先頭の 10 まで、/16 は先頭の 10.10 までを指定しています。最長プレフィックス一致により、より具体的な 10.10.0.0/16 が優先されます。", "ch": 9}, {"q": "ping に応答しないサーバーについて、正しい判断はどれか？", "a": ["サーバーは必ず停止している", "TCP 通信も不可能である", "ICMP のみ制限されている可能性がある", "UDP ポートはすべて閉じている"], "c": 2, "e": "ping が確かめるのは ICMP の要求と応答です。ファイアウォールが ICMP の応答を制限し、Web 用の TCP 通信を許可している場合もあります。無応答という観測だけではサーバーの停止は確定できません。", "ch": 8}, {"q": "Linux で TCP の待受ポートを確認するコマンドはどれか？", "a": ["ip route", "ss -tln", "dig", "ip neigh"], "c": 1, "e": "ss の -t は TCP、-l は待受中のソケット、-n はポート番号などを数値で表示する指定です。ip route は経路、dig は DNS、ip neigh は近隣のアドレス対応を確認するときに使います。", "ch": 6}, {"q": "Active Directory のクライアントがドメインコントローラーなどのサービスを発見する際に重要な DNS レコードは？", "a": ["MX", "PTR", "TXT", "SRV"], "c": 3, "e": "SRV レコードは、指定したサービスを提供するホスト名とポート番号などを伝えます。クライアントはそのホスト名に対応する IP アドレスを A や AAAA レコードで調べ、接続先を決められます。", "ch": 12}];
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const by=id=>document.getElementById(id), set=(id,value)=>{by(id).textContent=value;};
+function make(tag,value,cl){const n=document.createElement(tag);n.textContent=value;if(cl)n.className=cl;return n;}
+const sections=$$('.chapter'),links=$$('#toc a'),skills=$$('.checkList input'),key='pen200.tcpip.book.2026.1';
+const startState=()=>({done:sections.map(()=>false),skills:skills.map(()=>false),answers:qs.map(()=>-1),graded:false,idx:0,font:0,last:0});
+let st=startState();
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(st));set('saveStatus','このブラウザに記録しています');}
+ catch{set('saveStatus','この環境では記録はページを開いている間だけ有効です');}
+}
+try{
+ const data=JSON.parse(localStorage.getItem(key)||'{}');
+ for(const k of ['done','skills','answers']){
+   if(Array.isArray(data[k])&&data[k].length===st[k].length)
+     st[k]=data[k].map(v=>k==='answers'?(Number.isInteger(v)&&v>=0&&v<=3?v:-1):v===true);
+ }
+ st.graded=data.graded===true&&!st.answers.includes(-1);
+ for(const [k,n] of [['idx',qs.length],['font',3],['last',sections.length]]) if(Number.isInteger(data[k])&&data[k]>=0&&data[k]<n) st[k]=data[k];
+}catch{}
+function ipNum(ip){
+ const parts=ip.trim().split('.');
+ if(parts.length!==4||parts.some(v=>!/^(0|[1-9][0-9]{0,2})$/.test(v)||Number(v)>255)) return null;
+ return parts.reduce((n,x)=>n*256+Number(x),0);
+}
+function fmt(n){return [24,16,8,0].map(i=>Math.floor(n/(2**i))%256).join('.');}
+function network(n,p){
+ const total=2**(32-p),lo=Math.floor(n/total)*total,hi=lo+total-1;
+ return {total,lo,hi,mask:2**32-total,count:p<31?total-2:total,first:p<31?lo+1:lo,last:p<31?hi-1:hi};
+}
+function matchRoutes(n,routes){
+ const match=routes.map(r=>n!==null&&network(n,r.p).lo===r.base);
+ let best=-1;
+ match.forEach((v,i)=>{if(v&&(best<0||routes[i].p>routes[best].p))best=i;});
+ return {match,best};
+}
+function invalid(id,err,n){
+ by(id).setAttribute('aria-invalid',String(n===null));
+ by(err).hidden=n!==null;
+ set(err,n===null?'0〜255の数値を4つ、半角のピリオドで区切ってください。先頭の余分な0は省きます。':'');
+}
+function calc(){
+ const n=ipNum(by('ip').value),p=Number(by('prefix').value);
+ invalid('ip','ipErr',n);by('ipPanel').hidden=n===null;if(n===null)return;
+ const a=network(n,p);
+ set('cidrNet',fmt(a.lo)+'/'+p);set('cidrMask',fmt(a.mask));
+ set('cidrBcast',p>30?'該当なし':fmt(a.hi));set('cidrCount',a.count.toLocaleString('ja-JP')+' / '+a.total.toLocaleString('ja-JP'));
+ set('cidrRange',p===32?fmt(n):fmt(a.first)+' 〜 '+fmt(a.last));
+ const msg=p===32?'単一のアドレスを指定します。':p===31?'ポイントツーポイントリンクの2端点として扱います。':
+ (n===a.lo?'入力値はネットワークアドレスです。':n===a.hi?'入力値はブロードキャストアドレスです。':'入力値はホスト用の範囲内です。')+
+ ' ホスト部は'+(32-p)+'ビット。総数から両端の2個を除きます。';
+ set('cidrNote',msg);set('netBits','ネットワーク部 '+p+' bit');set('hostBits','ホスト部 '+(32-p)+' bit');
+ const bin=n.toString(2).padStart(32,'0'),box=by('bits');box.replaceChildren();
+ for(let i=0;i<4;i++){let row=make('div','');for(let j=i*8;j<i*8+8;j++)row.append(make('i',bin[j],j<p?'net':'host'));box.append(row);}
+}
+by('ip').oninput=calc;by('prefix').onchange=calc;
+$$('#ipSamples button').forEach(btn=>btn.onclick=()=>{if(btn.dataset.val==='reset'){by('ip').value='192.168.1.130';by('prefix').value='26';}else{by('prefix').value=btn.dataset.val;}calc();});calc();
+const routeRows=$$('#rtBody tr'),routes=routeRows.map(row=>{
+ const [addr,p]=row.cells[0].textContent.split('/');return {base:ipNum(addr),p:Number(p)};
+});
+function route(){
+ const n=ipNum(by('dst').value);invalid('dst','dstErr',n);
+ const {match,best}=matchRoutes(n,routes);
+ routeRows.forEach((row,i)=>{row.classList.toggle('win',i===best);row.cells[2].textContent=n===null?'—':i===best?'採用':match[i]?'一致':'不一致';});
+ by('rtNote').hidden=best<0;
+ if(best>=0){const cells=routeRows[best].cells;
+ set('rtNote',cells[0].textContent+' を選択。'+(best===0?'より具体的な経路がないため、デフォルト経路を使います。':match.filter(Boolean).length+'件が一致し、/'+routes[best].p+' が最も長いプレフィックスです。')+' 出口は '+cells[1].textContent+'。');}
+}
+by('dst').oninput=route;$$('#routeSamples button').forEach(b=>b.onclick=()=>{by('dst').value=b.textContent;route();});route();
+const hsText=['クライアントがSYNを送ります。最初の番号は1000です。まだサーバーからの応答はありません。','サーバーは次に1001を期待するので Ack = 1001 を返します。自分の開始番号3000もSYNで相手に伝えます。',by('hsText').textContent];
+$$('#hs button').forEach(b=>b.onclick=()=>{
+ const step=Number(b.dataset.step);$$('.hsStep').forEach((e,i)=>e.classList.toggle('dim',i>=step));
+ $$('#hs button').forEach(e=>e.setAttribute('aria-pressed',String(b===e)));set('hsCounter',step+' / 3');set('hsText',hsText[step-1]);
+});
+const norm=s=>s.normalize('NFKC').trim().toLowerCase(),ports=$$('#ports tbody tr');
+function filterPorts(){
+ const q=norm(by('portText').value),group=by('portGroup').value;
+ let shown=0;
+ ports.forEach(row=>{const yes=(!group||group===row.dataset.group)&&norm(Array.from(row.cells,c=>c.textContent).join(' ')).includes(q);row.hidden=!yes;if(yes)shown++;});
+ set('portCount',shown?shown+' / '+ports.length+' 件を表示':'該当する項目はありません');
+}
+by('portText').oninput=filterPorts;by('portGroup').onchange=filterPorts;
+by('allPorts').onclick=()=>{by('portText').value='';by('portGroup').value='';filterPorts();};filterPorts();
+function status(){
+ let n=st.done.filter(Boolean).length;
+ set('readCount',n+' / '+sections.length+' 学習済み');by('readBar').value=n;
+ $$('[data-done]').forEach((button,i)=>{
+ const done=st.done[i];links[i].classList.toggle('done',done);button.setAttribute('aria-pressed',String(done));button.textContent=done?'✓ 学習済み':'学習済みにする';
+ });
+ let c=st.skills.filter(Boolean).length;set('skillsCount',c+' / '+skills.length);by('skillBar').value=c;
+ skills.forEach((b,i)=>b.checked=st.skills[i]);
+ const next=st.last>0?st.last:st.done.some(Boolean)?st.done.findIndex(v=>!v):1;
+ const go=by('goStudy');go.href=next<0?'#ch18':'#ch'+next;
+ go.firstChild.nodeValue=next<0?'習得状況を見る ':st.last>0?'第'+st.last+'章から再開 ':next===0?'序章から読む ':'第'+next+'章から読む ';
+}
+$$('[data-done]').forEach((button,i)=>button.onclick=()=>{st.done[i]=!st.done[i];status();save();});
+skills.forEach((b,i)=>b.onchange=()=>{st.skills[i]=b.checked;status();save();});
+function font(){
+ document.documentElement.style.setProperty('--size',[16,18,20][st.font]+'px');
+ $('#fontBtn span').textContent=['標準','大','特大'][st.font];by('fontBtn').setAttribute('aria-label','文字サイズは'+$('#fontBtn span').textContent+'。押すと変更');
+}
+by('fontBtn').onclick=()=>{
+ const el=document.elementFromPoint(innerWidth/2,Math.min(innerHeight-20,156))?.closest('p,h3,h2,table,section,figure,li');
+ const old=el?.getBoundingClientRect().top;st.font=(st.font+1)%3;font();
+ if(el&&el.closest('main'))window.scrollBy(0,el.getBoundingClientRect().top-old);save();
+};
+by('printBtn').onclick=()=>window.print();
+const pageItems=$$('.question'),qBtns=$$('#qNav button');
+function score(ans){return qs.reduce((n,q,i)=>n+Number(ans[i]===q.c),0);}
+function goQ(i){st.idx=i;showQ();save();if(by('quiz').getBoundingClientRect().top<68)by('quiz').scrollIntoView({block:'start'});}
+function showQ(){
+ const cur=st.idx,graded=st.graded,tally=st.answers.filter(x=>x>=0).length,q=qs[cur];
+ set('qProgress',tally+' / '+qs.length+' 問 回答済み');set('qScore',graded?score(st.answers)*10+' / 100 点':'');
+ pageItems.forEach((page,i)=>{
+  page.hidden=i!==cur;
+  const btn=qBtns[i],answered=st.answers[i]>=0,correct=st.answers[i]===qs[i].c;
+  if(i===cur)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
+  btn.classList.toggle('answered',answered);btn.classList.toggle('right',graded&&correct);btn.classList.toggle('wrong',graded&&!correct);
+  btn.textContent=String(i+1)+(graded?(correct?' ✓':' ×'):'');
+  btn.setAttribute('aria-label','第'+(i+1)+'問　'+(graded?(correct?'正解':'不正解'):answered?'回答済み':'未回答'));
+  Array.from(page.querySelectorAll('input')).forEach((el,j)=>{
+   el.checked=j===st.answers[i];el.disabled=graded;
+   el.parentElement.classList.toggle('correct',graded&&j===qs[i].c);
+   el.parentElement.classList.toggle('missed',graded&&el.checked&&!correct);
+  });
+ });
+ by('qPrev').disabled=cur===0;
+ const first=st.answers.indexOf(-1),atEnd=cur===qs.length-1;
+ by('qNext').disabled=atEnd&&!(first>=0&&first!==cur);
+ set('qNext',atEnd&&first>=0&&first!==cur?'未回答へ →':'次の問題 →');
+ by('grade').disabled=tally!==qs.length;by('grade').hidden=graded;by('retry').hidden=!graded;
+ by('qWhy').hidden=!graded;by('qReview').hidden=!graded;
+ if(graded){
+  const right=st.answers[cur]===q.c,why=by('qWhy');
+  const ref=make('a','第'+q.ch+'章で復習する');ref.href='#ch'+q.ch;
+  why.replaceChildren(make('b',(right?'正解':'不正解')+'　正答は '+String.fromCharCode(65+q.c)+'. '+q.a[q.c]),document.createTextNode(q.e+' '),ref);
+  const review=by('qReview');review.replaceChildren(document.createTextNode(score(st.answers)===qs.length?'全問正解です。問題番号を選ぶと各問の解説を読めます。':'間違えた問題　'));
+  qs.forEach((qq,i)=>{if(qq.c!==st.answers[i]){let link=make('button','第'+(i+1)+'問');link.onclick=()=>goQ(i);review.append(link);}});
+ }
+}
+qBtns.forEach((b,i)=>b.onclick=()=>goQ(i));
+pageItems.forEach((page,i)=>page.onchange=event=>{if(!st.graded&&event.target.type==='radio'){st.answers[i]=Number(event.target.value);showQ();save();}});
+by('qPrev').onclick=()=>goQ(Math.max(st.idx-1,0));
+by('qNext').onclick=()=>{const next=st.idx<qs.length-1?st.idx+1:st.answers.indexOf(-1);if(next>=0)goQ(next);};
+by('grade').onclick=()=>{if(st.answers.includes(-1))return;st.graded=true;goQ(Math.max(0,qs.findIndex((q,i)=>st.answers[i]!==q.c)));};
+by('retry').onclick=()=>{st.graded=false;st.answers=qs.map(()=>-1);goQ(0);};
+by('clearProgress').onclick=()=>{
+ if(!confirm('学習済みの章、テストの解答、チェック項目と文字サイズを初期化しますか？'))return;
+ st=startState();font();status();showQ();save();set('saveStatus','学習記録を初期化しました');window.location.hash='start';
+};
+font();status();showQ();save();
+$$('.copy').forEach(b=>b.onclick=async()=>{
+ const code=b.closest('.terminal').querySelector('code');
+ try{await navigator.clipboard.writeText(code.textContent);b.textContent='コピーしました';}
+ catch{
+  let range=document.createRange();range.selectNodeContents(code);let sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+  let ok=false;try{ok=document.execCommand('copy');}catch{}b.textContent=ok?'コピーしました':'選択中の文字をコピーしてください';
+ }
+ setTimeout(()=>{b.textContent='コピー';},2800);
+});
+const narrow=window.matchMedia('(max-width:985px)'),side=by('sidebar');
+function drawer(open){
+ side.classList.toggle('visible',open);by('shade').hidden=!open;
+ by('openToc').setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';
+ if(open)by('closeToc').focus();
+}
+by('openToc').onclick=()=>{drawer(true);revealToc();};by('closeToc').onclick=by('shade').onclick=()=>{drawer(false);by('openToc').focus();};
+window.addEventListener('resize',()=>{if(!narrow.matches&&side.classList.contains('visible'))drawer(false);});
+links.forEach(a=>a.onclick=()=>drawer(false));
+let active=-1,queued=false;
+function revealToc(){
+ if(active<0||side.offsetWidth===0)return;
+ const r=links[active].getBoundingClientRect(),s=by('toc').getBoundingClientRect();
+ if(r.bottom>s.bottom||r.top<s.top)by('toc').scrollTop+=r.top-s.top-(s.height-r.height)*.5;
+}
+function locate(){
+ queued=false;let next=0;
+ for(let i=0;i<sections.length;i++){if(sections[i].getBoundingClientRect().top<=Math.min(190,innerHeight*.33))next=i;else break;}
+ if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-6)next=sections.length-1;
+ if(active===next)return;
+ if(active!==-1)links[active].removeAttribute('aria-current');active=next;
+ links[next].setAttribute('aria-current','location');revealToc();
+ if(next>0){st.last=next;status();save();}
+}
+window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(locate);}},{passive:true});
+window.addEventListener('load',locate);locate();
+const dialog=by('searchBox'),term=by('term'),hitNodes=by('hits');
+function search(){
+ hitNodes.replaceChildren();const word=norm(term.value);
+ if(!word){set('howMany','章や用語を検索します。例　CIDR、ARP、DNS、tcpdump');return;}
+ let n=0;
+ sections.forEach((section,i)=>{
+ const candidates=Array.from(section.querySelectorAll('h2,h3,p,li,aside,tr,pre,legend,figcaption,summary,.checkList label')).filter(node=>!node.closest('.ui,.printOnly'));
+ const match=candidates.filter(node=>norm(node.textContent).includes(word));
+ if(!match.length)return;
+ const first=match[0];
+ const source=first.tagName==='TR'?Array.from(first.cells,c=>c.textContent).join('　'):first.textContent.trim().replace(/\s+/g,' ');
+ const start=Math.max(0,norm(source).indexOf(word)-22),excerpt=(start?'…':'')+source.slice(start,start+96)+(source.length>start+96?'…':'');
+ const link=make('a',String(i).padStart(2,'0')+'　'+by('t'+i).textContent+'（'+match.length+'か所）');link.href='#ch'+i;
+ link.append(make('span',excerpt));link.onclick=event=>{
+  event.preventDefault();dialog.close();
+  if(first.closest('#ports'))by('allPorts').click();
+  if(first.closest('.question'))goQ(pageItems.indexOf(first.closest('.question')));
+  const target=first.closest('.scrollTable')||first;
+  try{if(location.hash!=='#ch'+i)history.replaceState(null,'','#ch'+i);}catch{}
+  (first.tagName==='TR'?first:target).scrollIntoView({block:'start'});
+  if(first.animate)first.animate([{backgroundColor:'#fff1b6'},{backgroundColor:'transparent'}],{duration:2400});
+ };hitNodes.append(link);n++;
+ });
+ set('howMany',n?n+'章に該当します。選ぶとその章の最初の一致箇所へ移動します。':'一致する箇所がありません。別の語句でお試しください。');
+}
+by('searchBtn').onclick=()=>{drawer(false);dialog.showModal();term.focus();term.select();search();};term.oninput=search;
+by('closeSearch').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+term.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)hitNodes.firstElementChild?.click();};
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!dialog.open)by('searchBtn').click();}
+ if(e.key==='Escape'&&side.classList.contains('visible')){drawer(false);by('openToc').focus();}
+ if(e.key==='Tab'&&side.classList.contains('visible')){
+  if(e.shiftKey&&document.activeElement===by('closeToc')){e.preventDefault();links[links.length-1].focus();}
+  else if(!e.shiftKey&&document.activeElement===links[links.length-1]){e.preventDefault();by('closeToc').focus();}
+ }
+});
+let wasOpen=[];
+window.addEventListener('beforeprint',()=>{wasOpen=$$('details:not([open])');wasOpen.forEach(d=>d.open=true);});
+window.addEventListener('afterprint',()=>{wasOpen.forEach(d=>d.open=false);wasOpen=[];});
+})();</script></body></html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ゼロから学ぶ Active Directory ｜ PEN-200・OSCP+ 受験準備</title><style>:root{--ink:#162e3c;--text:#283f4d;--muted:#4f6774;--line:#d7e1e4;--light:#f4f8f8;--a:#006d62;--mint:#e7f6f1;--orange:#9c481c;--sand:#fff2e4;--paper:#fff;--mono:"SFMono-Regular","Menlo",Consolas,monospace;color-scheme:light;scroll-padding-top:24px}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:var(--text);font:16px/1.91 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;letter-spacing:.013em;overflow-wrap:anywhere}b,strong,h1,h2,h3,h4{color:var(--ink);font-weight:700}a{color:var(--a);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eb934f;outline-offset:4px}
+button,select,input{font:inherit;accent-color:var(--a);cursor:pointer}button,select{color:var(--ink);border:1px solid #b8cbcf;background:white;border-radius:7px;padding:7px 12px}button:hover{background:var(--mint)}code,.mono{font-family:var(--mono);letter-spacing:0;font-size:.92em}code{background:#edf3f4;color:#17455a;padding:.09em .32em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}p{margin:.85em 0}h1,h2,h3,h4{line-height:1.48;margin:0}h2{font-size:clamp(23px,2.8vw,30px);letter-spacing:-.035em}h3{font-size:1.22em;margin:1.75em 0 .55em}h4{font-size:1.02em;margin:1em 0 .4em}ul,ol{padding-left:1.5em}li+li{margin-top:.45em}li::marker{color:var(--a);font-weight:700}main{max-width:1170px;display:grid;grid-template-columns:226px minmax(0,1fr);gap:34px;margin:auto;padding:30px 28px 60px}article{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+nav{position:sticky;top:25px;align-self:start;max-height:calc(100vh - 45px);overflow:auto;padding:9px 0 20px}.brand{display:flex;align-items:center;gap:11px;line-height:1.5;margin:0 0 22px;font-size:.93em;font-weight:700;color:var(--ink)}.mark{width:40px;height:40px;display:grid;place-items:center;background:var(--ink);color:#a2e5d2;border-radius:11px;font:700 18px var(--mono)}.brand small,.eyebrow,.kicker,.num,.tag,.meta{font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em}.brand small{display:block;color:var(--a);font-size:11px}nav a{color:#3b5462;display:flex;gap:11px;border-radius:8px;text-decoration:none;font-size:14px;line-height:1.6;padding:9px 8px}nav a span{font:13px/1.7 var(--mono);color:var(--a)}nav a.active,nav a:hover{background:#dfeeea;color:#005e54;font-weight:700}.utils{margin-top:14px;border-top:1px solid var(--line);padding:18px 8px 0;color:var(--muted);font-size:13px}.utils button{margin-top:10px;display:block;width:100%}
+header{background:#102d3b;color:#dbeaf0;padding:clamp(24px,5vw,54px)}.eyebrow{color:#8ee0c7}h1{font-size:clamp(30px,4.3vw,51px);color:white;letter-spacing:-.038em;line-height:1.26;margin:.4em 0 .5em}h1 span{font-size:.56em;font-weight:600;letter-spacing:.02em;display:block;margin-top:.25em}header p{line-height:1.8;margin:.9em 0 0}.intro{font-weight:600;color:white;font-size:1.15em}.meta{font-size:12px;margin-top:1.9em;color:#b1cdd6;letter-spacing:.025em}
+section{padding:clamp(26px,4.6vw,52px);border-bottom:1px solid var(--line)}section:last-child{border:none}.kicker{display:flex;align-items:center;gap:10px;color:var(--a);margin-bottom:11px}.kicker:after{content:"";height:1px;flex:1;background:var(--line)}.lead{font-size:1.06em;color:var(--muted);line-height:1.82;margin-top:.65em}.note,.answer,.aside{margin:1.35em 0;padding:1em 1.2em;background:var(--mint);border-radius:0 8px 8px 0;border-left:4px solid var(--a)}.note b,.answer b{color:#005a50}.aside{background:var(--sand);border-color:#d38345}.aside b{color:var(--orange)}.note p,.aside p{margin:0}.note p+p,.aside p+p{margin-top:.5em}.small,figcaption,.sources{color:var(--muted);font-size:.86em;line-height:1.75}.sources{display:flex;flex-wrap:wrap;gap:.45em 1em;border-top:1px dashed #c7d6da;padding-top:1.15em;margin-top:2em}.sources a{font-size:.96em}table{border-spacing:0;width:100%;margin:1em 0 1.35em;table-layout:fixed;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.94em;line-height:1.72}th,td{padding:.8em .95em;text-align:left;vertical-align:top}th{background:#e7eff1;color:var(--ink);font-weight:600}td{border-top:1px solid var(--line)}td:first-child{font-weight:600;color:var(--ink)}tr:nth-child(even) td{background:#f8fafb}tr{break-inside:avoid}
+figure{margin:1.5em 0}figcaption{margin-top:.65em}.network{background:#f1f7f6;padding:20px;border-radius:12px;border:1px solid #d0e4de}.domain{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#17485a;font-weight:600;margin-bottom:16px;flex-wrap:wrap;line-height:1.5}.domain .mono{color:var(--a);font-size:.83em}.nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.node{background:white;border:1px solid #ccdfdf;padding:14px 6px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:5px;line-height:1.6;text-align:center}.node svg{width:42px;height:42px;color:var(--a)}.node b{font:700 17px/1.45 var(--mono)}.node span{font-size:14px}.node small{color:var(--muted);font-size:12px}.ex{padding:.8em 0 0;border-top:1px solid #c9deda;margin-top:15px;font-size:.94em}
+.seq{border:1px solid var(--line);border-radius:12px;padding:4px 18px;background:var(--light)}.phase{display:grid;grid-template-columns:32px 1fr;gap:13px;padding:17px 0;break-inside:avoid}.phase+.phase{border-top:1px dashed #bfced2}.num{font-size:15px;background:#0b7065;color:white;text-align:center;border-radius:50%;width:30px;height:30px;line-height:30px}.phase:last-child .num{background:var(--ink)}.phase p{margin:.28em 0 0;line-height:1.77;font-size:.96em}.tag{display:block;font-size:12px;color:var(--a);margin-bottom:.35em;text-transform:none}.phase h4{margin:0}.pair,.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1.25em 0}.box{padding:16px 18px;border:1px solid var(--line);border-radius:9px;background:var(--light);line-height:1.8}.box p{font-size:.93em;margin:.4em 0 0}.box h4{margin:0}.box strong{color:var(--a)}
+details{margin:1em 0;padding:.9em 1.05em;background:#f6f9fa;border:1px solid var(--line);border-radius:10px}summary{cursor:pointer;font-weight:650;color:#215069}details p:last-child{margin-bottom:.15em}.lab{padding:20px;border-radius:12px;background:var(--light);border:1px solid #c4d5d9;margin-top:18px}.controls{margin:.55em 0}.controls label{font-size:.93em;font-weight:600}.controls select{display:block;width:100%;margin-top:5px;background:white;font-size:16px}.lab output{display:block;background:white;margin:1em 0 .3em;padding:.85em 1em;color:#005850;border-radius:8px;border:1px solid #c5e0d9;font-weight:650}.lab output small{display:block;font-size:.89em;font-weight:400;color:var(--text);margin-top:3px}.lab>.small{margin-bottom:0}
+.quizhead{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.9em}.quizhead strong{color:var(--a)}progress{width:100%;height:11px;accent-color:var(--a);border:none;margin:1em 0;display:block}.q{margin:1.75em 0 2em;border-bottom:1px solid var(--line);padding-bottom:1.6em;break-inside:avoid}.q p{margin:0 0 .8em;font-weight:600;color:var(--ink)}.q label{border:1px solid var(--line);padding:10px 13px;line-height:1.65;display:flex;gap:10px;border-radius:8px;font-size:.94em;cursor:pointer;align-items:baseline;margin:.47em 0}.q input{flex-shrink:0;width:15px;height:15px;margin:0}.q label:hover{background:var(--light)}.q label.good{background:#e7f6ef;border-color:#6bb499}.q label.bad{background:#fff1e5;border-color:#d89361}.q details{font-size:.93em;margin-bottom:0}.q details p{font-weight:400;margin:.45em 0 0}.q .result{font-size:.86em;color:var(--a);font-weight:bold}.q .result.wrong{color:var(--orange)}.q .tag{display:flex;gap:12px;align-items:center;margin-bottom:.55em}.q .tag a{font-family:inherit;letter-spacing:0;font-weight:500}.q:last-child{border:none}.requires-js{display:none}.js .requires-js{display:block}.js .quizhead{display:flex}.review{display:flex;gap:1em;justify-content:space-between;flex-wrap:wrap}.foot{margin:2em 0 0;font-size:.85em;color:var(--muted)}
+@media(max-width:940px){main{display:block;max-width:835px;padding:16px}nav{position:static;max-height:none;padding:3px 0 16px}.brand{margin:0 0 10px}.toc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.toc a{padding:6px 8px;font-size:13px;background:#e8eff0}.utils{display:none}}
+@media(max-width:600px){body{font-size:15.5px;line-height:1.86}main{padding:0}nav{padding:13px}.brand{font-size:.85em}.mark{width:33px;height:33px;font-size:15px}.toc{grid-template-columns:repeat(2,minmax(0,1fr))}.toc a{padding:5px;gap:5px;font-size:12px}.toc a span{font-size:11px}article{border-radius:0;border-width:1px 0}section,header{padding:27px 18px}h1{font-size:clamp(28px,8vw,38px)}h1 span{font-size:.61em}.pair,.controls{grid-template-columns:1fr;gap:8px}.network{padding:12px}.nodes{gap:5px}.node span{font-size:12px}.node small{font-size:11px}.node{padding:10px 2px}.node b{font-size:14px}.node svg{width:33px;height:33px}.domain{font-size:.92em}.lab{padding:15px}.seq{padding:0 12px}.phase{grid-template-columns:23px minmax(0,1fr);gap:10px}.num{width:23px;height:23px;font-size:12px;line-height:23px}table{font-size:.9em}td,th{padding:.64em .54em}table.triple,table.triple tbody,table.triple tr,table.triple td{display:block;width:auto}table.triple thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}table.triple tr{padding:11px 13px;border-top:1px solid var(--line)}table.triple tr:first-child{border:none}table.triple tr:nth-child(even){background:#f8fafb}table.triple td{padding:0;border:none;background:none}table.triple td+td{margin-top:.35em}table.triple td:first-child{color:#005f55}table.triple td+td::before{content:attr(data-label) "　";font-size:.89em;font-weight:700;color:var(--muted)}.note,.aside{padding:.85em 1em}.sources{gap:.6em 1em}}
+@media print{@page{size:A4;margin:16mm 15mm}body{background:white;font-size:10.5pt;line-height:1.65;color:#142d38}main{display:block;padding:0}article{border:none;overflow:visible}header,section{padding:0;border:none}header{margin:0 0 1.8em;background:white}header *,header,h1,h1 span{color:var(--ink)!important}h1{font-size:29pt}h2{font-size:18pt}h3{font-size:13pt}h2,h3,h4,summary,.kicker,.tag{break-after:avoid}section:not(#begin){break-before:page}.note,.aside,.pair,.q,figure,.lab,.phase,.box{break-inside:avoid}nav,.utils,.review,.js .requires-js,.quizhead,button,.result,progress{display:none!important}.q{margin:1em 0;padding-bottom:1em}.q label{margin:0;border:none;padding:3px 0}details{padding:.6em .9em}details>*{display:block!important}details::details-content{display:block!important;content-visibility:visible!important}table{overflow:visible}a{color:var(--ink)}.num{color:var(--ink);background:white;border:1px solid}section:last-child{break-before:auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media screen{article [id]:target:not(section){outline:2px solid var(--a);outline-offset:2px}tr:target td{background:var(--mint)}}
+</style></head><body><main id="top"><nav aria-label="章の一覧"><div class="brand"><div class="mark">AD</div><div><small>PEN-200 / OSCP+</small>Active Directory 入門</div></div><div class="toc"><a href="#begin"><span>00</span>試験と学習の順番</a><a href="#c1"><span>01</span>ドメインとDC</a><a href="#c2"><span>02</span>アカウントとSID</a><a href="#c3"><span>03</span>DNSと通信の役割</a><a href="#c4"><span>04</span>KerberosとNTLM</a><a href="#c5"><span>05</span>ファイルのアクセス権</a><a href="#c6"><span>06</span>GPOと信頼関係</a><a href="#c7"><span>07</span>PEN-200の用語</a><a href="#c8"><span>08</span>事例と練習方法</a><a href="#quiz"><span>09</span>確認問題 16問</a></div><div class="utils">目次から各章へ移動できます。<button type="button" id="print" class="requires-js">印刷・PDF保存</button></div></nav>
+<article><header><div class="eyebrow">PEN-200　/　OSCP+　　STUDY GUIDE</div><h1>Active Directory<span>ゼロから学ぶ Windows の認証と権限</span></h1><p class="intro">会社のPCには入れる。共有ファイルも読める。<br>それなのに、なぜ上書きできないのか？</p><p>社員のアキさんが業務ファイルを開くまでを追い、どのコンピューターが、何を根拠に、どの操作を許可するのかを学びます。</p><div class="meta">2026.12.17　／　全8章・権限の組み合わせ演習・解説付き16問</div></header>
+<section id="begin"><div class="kicker">00　/　Start here</div><h2>最初の目標は「どこで拒否されたか」を説明すること</h2><p class="lead">Active Directory（AD）は、組織のユーザー、コンピューター、グループなどをまとめて管理し、本人確認やアクセス制御に必要な情報を提供する仕組みです。本書では Windows Server の Active Directory ドメインサービス（AD DS）を扱います。</p>
+<div class="pair"><div class="box"><h4>認証　Authentication</h4><p>「そのIDの持ち主だと確認できるか」を判断します。たとえば、会社のIDでサインインするときにパスワードなどを使って本人確認をします。</p></div><div class="box"><h4>認可　Authorization</h4><p>「このアカウントに、この操作を許すか」を決めます。たとえば、予算表の閲覧を許可し、上書きを許可しない設定ができます。</p></div></div>
+<h3>試験でどこまで必要か</h3><p><b>PEN-200</b> はOffSecの講座名で、対応する実技試験が <b>OSCP+</b> です。試験のAD課題ではユーザー名とパスワードが与えられます。利用者側の端末（クライアント）2台が各10点、ドメインコントローラー1台が20点で、合計は素点40点です。ほかに独立した3台で素点60点があります。</p>
+<div class="aside"><b>2026年12月の採点変更</b>　12月1日17時（日本時間）以降に開始する試験は、問題セットの難易度を調整した100〜500の尺度で400が合格基準です。必要な素点は一定ではなく、400を正答率80％とも解釈できません。達成内容の報告と証拠が採点に必要です。</div>
+<table class="double"><colgroup><col style="width:31%"><col style="width:69%"></colgroup><thead><tr><th scope="col">公式シラバスの領域</th><th scope="col">この教材で最初にできるようにすること</th></tr></thead><tbody>
+<tr><td data-label="公式シラバスの領域">構造と列挙</td><td data-label="この教材で最初にできるようにすること">第1〜3・6章。ユーザー、グループ、コンピューター、共有、設定の関係を図や一覧から読み取る。</td></tr>
+<tr><td data-label="公式シラバスの領域">ADの認証</td><td data-label="この教材で最初にできるようにすること">第4・5章。KerberosとNTLMの違いを説明し、認証の成否と個別のアクセス権を区別する。</td></tr>
+<tr><td data-label="公式シラバスの領域">横展開</td><td data-label="この教材で最初にできるようにすること">第7・8章。端末が変わったとき、接続できるか、どのIDで認証されるか、どこまで許されるかを分ける。</td></tr>
+</tbody></table>
+<p>初回は第1〜5章を通読し、第5章で権限の組み合わせを試してください。第6〜8章は公式教材と並行して読み、最後に<a href="#quiz">16問の確認問題</a>で苦手な箇所へ戻ります。章の順番と練習問題は本書独自のものです。公式試験は実技形式です。</p>
+<div class="sources"><span>公式資料</span><a href="https://manage.offsec.com/app/uploads/2026/03/PEN-200_Syllabus.pdf" target="_blank" rel="noopener noreferrer">PEN-200 シラバス p.2 ↗</a><a href="https://help.offsec.com/hc/en-us/articles/38543335188756-OSCP-Body-of-knowledge" target="_blank" rel="noopener noreferrer">OSCP+ 学習目標 ↗</a><a href="https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide" target="_blank" rel="noopener noreferrer">試験ガイド ↗</a><a href="https://help.offsec.com/hc/en-us/articles/4547917816468-OffSec-OSCP-Exam-with-AD-Preparation" target="_blank" rel="noopener noreferrer">AD課題の構成 ↗</a><a href="https://help.offsec.com/hc/en-us/articles/54589877508884-OSCP-Equated-Scaled-Scoring-FAQ" target="_blank" rel="noopener noreferrer">得点換算FAQ ↗</a></div></section>
+<section id="c1"><div class="kicker">01　/　Directory</div><h2>会社のアカウントはどこにある？</h2><p class="lead">社員100人とPC100台がある会社を考えます。PCごとに利用者を登録していると、異動や退職のたびに多数のPCで設定変更が必要です。そこで会社が一元管理するアカウントを、許可された複数のPCで使えるようにします。</p>
+<p>ここでいう <b>directory</b> は、名前や所属などを検索できる台帳です。社員だけでなく、PCやグループも1件ずつ登録します。登録された1件を<b>オブジェクト</b>、その名前や説明などの項目を<b>属性</b>と呼びます。</p>
+<figure id="c1-network"><div class="network"><div class="domain">1つのドメイン <span class="mono">corp.example.test　/　CORP</span></div><div class="nodes">
+<div class="node"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="34" height="23" rx="3"/><path d="M20 28v7M12 35h16M3 22h34"/></svg><b>PC01</b><span>社員用PC</span><small>アキさんが操作</small></div>
+<div class="node"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="30" height="14" rx="3"/><rect x="5" y="22" width="30" height="14" rx="3"/><path d="M10 10h2m4 0h2m-8 19h2m4 0h2M25 10h5m-5 19h5"/></svg><b>DC01</b><span>認証を担うDC</span><small>台帳と本人確認</small></div>
+<div class="node"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 31V10a3 3 0 0 1 3-3h11l4 5h11a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3ZM4 17h32"/><path d="M11 23h13m-13 5h8"/></svg><b>FS01</b><span>ファイルサーバー</span><small>共有と権限の判定</small></div>
+</div><div class="ex">アキさんは <code>PC01</code> にサインインし、<code>FS01</code> の共有フォルダー <code>Projects</code> にある <code>budget.xlsx</code> を開きます。<b>ファイルの中身を送るのはFS01です。</b></div></div><figcaption>図1　架空の社内環境。この図ではDC01が社内の名前解決も担当します。試験ネットワークを再現したものではありません。</figcaption></figure>
+<table class="double"><colgroup><col style="width:31%"><col style="width:69%"></colgroup><thead><tr><th scope="col">用語</th><th scope="col">この例での意味</th></tr></thead><tbody>
+<tr id="c1-domain"><td data-label="用語">ドメイン<br>Domain</td><td data-label="この例での意味">アカウントとコンピューターをまとめて管理する論理的な単位。ここでは <code>corp.example.test</code>。短い名前を <code>CORP</code> とします。IPアドレスの範囲とは別の区分です。</td></tr>
+<tr id="c1-dc"><td data-label="用語">ドメインコントローラー<br>DC</td><td data-label="この例での意味">AD DSを実行し、台帳の情報を保持して認証などを担当するサーバー。同じドメインに複数のDCを置き、変更内容を複製して共有できます。</td></tr>
+<tr><td data-label="用語">ドメイン参加<br>Domain join</td><td data-label="この例での意味">PC自身もコンピューターアカウントを持ち、ドメインとの信頼できる通信を確立します。参加後も一般のメンバーPCにはローカルアカウントが残ります。</td></tr>
+<tr><td data-label="用語">メンバーサーバー<br>Member server</td><td data-label="この例での意味">ドメインに参加し、DC以外の役割を持つサーバー。FS01はファイル共有を担当します。</td></tr>
+</tbody></table>
+<h3>「どこに置くか」と「誰に権限を渡すか」</h3>
+<div class="pair"><div class="box"><h4>OU（組織単位）</h4><p>登録したオブジェクトを整理する入れ物です。営業部のユーザーをまとめて管理したり、特定のPC群に設定を配ったりします。</p></div><div class="box"><h4 id="c1-groups">セキュリティグループ</h4><p>権限をまとめて割り当てる相手です。営業部と開発部から数人ずつを <code>ProjectReaders</code> に追加し、そのグループに閲覧を許可できます。</p></div></div>
+<div id="c1-move" class="note"><b>アキさんが異動したら？</b>　営業部OUから開発部OUへ移しても、通常、その操作だけで閲覧グループから外れることはありません。OUによって配られる設定は変わり得ます。</div>
+<details id="c1-nesting"><summary>補足　グループを重ねて使う理由</summary><p>アキさんを「営業チーム」に所属させ、そのチームを「Projects閲覧者」に含めると、条件を満たす場合に間接的な所属によって閲覧権限を受け取れます。これをグループの入れ子と呼びます。メール配布専用の配布グループは、アクセス権の割り当てには使えません。</p></details>
+<div class="review small"><a href="#q1">第1章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://learn.microsoft.com/ja-jp/training/modules/introduction-to-ad-ds/" target="_blank" rel="noopener noreferrer">日本語の入門コース ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview" target="_blank" rel="noopener noreferrer">AD DSの概要 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/plan/understanding-the-active-directory-logical-model" target="_blank" rel="noopener noreferrer">論理構造 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-security-groups" target="_blank" rel="noopener noreferrer">セキュリティグループ ↗</a></div></section>
+<section id="c2"><div class="kicker">02　/　Identity</div><h2>同じ「aki」でも、誰のアカウントか</h2><p class="lead">Windowsでは、どこが管理しているアカウントかを含めてユーザーを識別します。まず名前の左側にあるPC名やドメイン名を確認しましょう。</p>
+<table id="c2-accounts" class="triple"><colgroup><col style="width:34%"><col style="width:25%"><col style="width:41%"></colgroup><thead><tr><th scope="col">表記</th><th scope="col">読み方</th><th scope="col">管理元・役割</th></tr></thead><tbody>
+<tr><td data-label="表記"><code>PC01\aki</code></td><td data-label="読み方">PC01のアキ</td><td data-label="管理元・役割">PC01の内部で管理するローカルユーザー。</td></tr>
+<tr><td data-label="表記"><code>CORP\aki</code></td><td data-label="読み方">CORPのアキ</td><td data-label="管理元・役割">会社のドメインユーザー。PC01に同名のユーザーがいても別のIDです。</td></tr>
+<tr><td data-label="表記"><code>aki@corp.example.test</code></td><td data-label="読み方">UPNというサインイン名</td><td data-label="管理元・役割">この例では <code>CORP\aki</code> と同じID。メールアドレスと一致するとは限りません。</td></tr>
+<tr><td data-label="表記"><code>CORP\PC01$</code></td><td data-label="読み方">PC01自体のID</td><td data-label="管理元・役割">コンピューターアカウントの典型的な表記です。PCを使っている社員のIDとは別です。</td></tr>
+<tr id="c2-service"><td data-label="表記"><code>CORP\svc_reports</code></td><td data-label="読み方">帳票処理用のID</td><td data-label="管理元・役割">この会社が自動処理に割り当てたサービスアカウント。名前の付け方だけで権限は分かりません。</td></tr>
+</tbody></table>
+<h3 id="c2-sid">Windowsが照合するのはSID</h3><p><b>SID（Security Identifier）</b> は、ユーザーやコンピューター、セキュリティグループを区別する識別子です。データベースで考えると、表示名は変更できる列、SIDは権限の照合に使うIDに相当します。</p>
+<div id="c2-rename" class="note">アキさんのアカウントを<b>改名</b>しても、通常は同じSIDです。いったん<b>削除して同じ名前で新しく作る</b>とSIDは変わります。古いSIDに直接与えた許可は、新しいアカウントには自動で移りません。</div>
+<h3>「管理者です」と聞いたら、対象を確認する</h3>
+<table class="double"><colgroup><col style="width:36%"><col style="width:64%"></colgroup><thead><tr><th scope="col">グループ・実行主体</th><th scope="col">権限が及ぶ範囲</th></tr></thead><tbody>
+<tr><td data-label="グループ・実行主体">Domain Users</td><td data-label="権限が及ぶ範囲">通常のドメインユーザーが既定で所属するグループ。個々の共有の読み書きは、対象ごとの許可に依存します。</td></tr>
+<tr id="c2-local-admin"><td data-label="グループ・実行主体">PC01 のローカル Administrators</td><td data-label="権限が及ぶ範囲">PC01の管理者グループ。ドメインユーザーも所属できます。FS01の管理者かどうかは別に決まります。</td></tr>
+<tr><td data-label="グループ・実行主体">Domain Admins</td><td data-label="権限が及ぶ範囲">そのドメインを管理する強い権限を持つグループ。既定ではドメイン参加PCのローカルAdministratorsにも含まれます。逆方向の関係はありません。</td></tr>
+<tr id="c2-system"><td data-label="グループ・実行主体">SYSTEM</td><td data-label="権限が及ぶ範囲">Windows自身の処理で使う強いローカル実行主体。通常、ドメイン参加PCから外部のサービスには、そのPCのコンピューターアカウントとして接続します。</td></tr>
+</tbody></table>
+<details id="c2-names"><summary>補足　名前の形式を読み分ける</summary><p><code>aki</code> はこの例の短いアカウント名（sAMAccountName）、<code>aki@corp.example.test</code> はUPN（User Principal Name）です。<br><br><code>CN=Aki,OU=Sales,DC=corp,DC=example,DC=test</code> は、登録場所を含む識別名（DN）です。左から名前、OU、ドメイン名の各部分を読みます。ここでの <code>DC=</code> は Domain Component の略です。サーバーを指す Domain Controller と区別します。</p></details>
+<div class="review small"><a href="#q3">第2章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthn/user-name-formats" target="_blank" rel="noopener noreferrer">ユーザー名の形式 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/ad/naming-properties" target="_blank" rel="noopener noreferrer">名前付けの属性 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-security-identifiers" target="_blank" rel="noopener noreferrer">SID ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/security/identity-protection/access-control/local-accounts" target="_blank" rel="noopener noreferrer">ローカルアカウント ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-security-principals" target="_blank" rel="noopener noreferrer">セキュリティ主体 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-security-groups" target="_blank" rel="noopener noreferrer">既定のグループ ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/services/localsystem-account" target="_blank" rel="noopener noreferrer">LocalSystem ↗</a></div></section>
+<section id="c3"><div class="kicker">03　/　Network</div><h2>通信の役割を分けて覚える</h2><p class="lead">PC01が会社の認証サーバーを見つけ、本人確認を済ませ、FS01からファイルを読み取るには、目的の違う通信が必要です。通信規約をプロトコル、通信先でサービスを区別する番号をポート番号と呼びます。</p>
+<h3>優先して覚える4つ</h3>
+<table class="triple"><colgroup><col style="width:22%"><col style="width:26%"><col style="width:52%"></colgroup><thead><tr><th scope="col">目的</th><th scope="col">プロトコルと代表ポート</th><th scope="col">どんな情報を扱うか</th></tr></thead><tbody>
+<tr><td data-label="目的">探す</td><td data-label="プロトコルと代表ポート"><b>DNS</b><br>53 / UDP・TCP</td><td data-label="どんな情報を扱うか">「どのサーバーがこのサービスを提供するか」「そのサーバーのIPアドレスは何か」。</td></tr>
+<tr><td data-label="目的">認証する</td><td data-label="プロトコルと代表ポート"><b>Kerberos</b><br>88 / TCP・UDP</td><td data-label="どんな情報を扱うか">ドメイン内で、本人確認やサービス利用時の認証に使うチケットを発行します。88は発行元との通信です。</td></tr>
+<tr id="c3-ldap"><td data-label="目的">台帳を調べる</td><td data-label="プロトコルと代表ポート"><b>LDAP</b><br>389 / TCP</td><td data-label="どんな情報を扱うか">ユーザー、グループ、属性の検索や更新を行います。接続時の認証もできます。DCの探索にはUDP 389も使われます。</td></tr>
+<tr id="c3-smb"><td data-label="目的">共有ファイルを扱う</td><td data-label="プロトコルと代表ポート"><b>SMB</b><br>445 / TCP</td><td data-label="どんな情報を扱うか"><code>\\FS01\Projects</code> のような共有を開きます。SMBの接続時にKerberosやNTLMで認証されることがあります。</td></tr>
+</tbody></table>
+<p id="c3-records">DNSでは <b>SRV</b> レコードがサービスを提供するホスト名とポートを示し、<b>A</b> はホスト名をIPv4アドレス、<b>AAAA</b> はIPv6アドレスに対応付けます。<code>fs01.corp.example.test</code> のようにドメインを含む完全なホスト名を <b>FQDN</b> と呼びます。</p>
+<div id="c3-internal-dns" class="note"><b>インターネットが見られるのに、会社のドメインが見つからない。</b>　外部のDNSで公開サイトを引けても、社内のDCを案内するSRVレコードが分かるとは限りません。</div>
+<h3>次に、見たときに用途が分かればよい通信</h3>
+<table class="triple"><colgroup><col style="width:25%"><col style="width:26%"><col style="width:49%"></colgroup><thead><tr><th scope="col">サービス</th><th scope="col">代表ポート</th><th scope="col">役割</th></tr></thead><tbody>
+<tr><td data-label="サービス">時刻同期（NTP）</td><td data-label="代表ポート">UDP 123</td><td data-label="役割">時計のずれを抑えます。Kerberosは古い認証メッセージの再利用を防ぐため、時刻を確認します。</td></tr>
+<tr id="c3-ldaps"><td data-label="サービス">LDAPS</td><td data-label="代表ポート">TCP 636</td><td data-label="役割">TLSで保護したLDAP。389でもStartTLSで保護でき、ポートだけで通信の保護状態は断定できません。</td></tr>
+<tr id="c3-gc"><td data-label="サービス">GC</td><td data-label="代表ポート">TCP 3268 / 3269</td><td data-label="役割">グローバルカタログ。複数のドメインをまとめた範囲（フォレスト）で情報を検索します。3269はTLSを使います。ほかのドメインのオブジェクトでは一部の属性だけを保持するため、空欄を調べる際は、その属性がGCの複製対象かも確認します。</td></tr>
+<tr id="c3-rpc"><td data-label="サービス">RPC</td><td data-label="代表ポート">TCP 135 ほか</td><td data-label="役割">離れたコンピューターの処理を呼ぶ仕組み。135は接続先の案内役で、その後に別のポートを使う場合があります。</td></tr>
+<tr id="c3-winrm"><td data-label="サービス">WinRM</td><td data-label="代表ポート">TCP 5985 / 5986</td><td data-label="役割">Windowsのリモート管理。既定のHTTP／HTTPS用ポートです。</td></tr>
+<tr><td data-label="サービス">RDP</td><td data-label="代表ポート">TCP・UDP 3389</td><td data-label="役割">別のPCのデスクトップを遠隔操作します。ファイル共有へのアクセス許可とは別です。</td></tr>
+</tbody></table>
+<p class="small">ポート番号は代表的な既定値です。通信が成立しても、利用者の身元や管理権限までは分かりません。ファイルを開くたびに、表の全通信が発生するわけでもありません。</p>
+<details id="c3-tcp-test"><summary>接続試験の結果で確認できる範囲</summary><p>たとえば <code>RemoteAddress 192.0.2.40</code>、<code>RemotePort 445</code>、<code>TcpTestSucceeded True</code> という記録なら、その端末から表示されたアドレスの445番までTCP接続が成立しました。別のアドレスや別のポートにもつながるかは、試験ごとに確かめます。</p><p>ここから共有ファイルを読むまでには、SMBでの接続、利用者の認証、対象の操作に対する許可の判定が続きます。どこまで確かめたのかを記録するときは、最後に成功した操作の名前を使いましょう。</p><p class="small"><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection" target="_blank" rel="noopener noreferrer">Microsoft Learn · Test-NetConnection の出力 ↗</a></p></details>
+<div class="review small"><a href="#q5">第3章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/dc-locator" target="_blank" rel="noopener noreferrer">DCの検索 ↗</a><a href="https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts" target="_blank" rel="noopener noreferrer">ADとポート ↗</a><a href="https://learn.microsoft.com/ja-jp/entra/architecture/auth-ldap" target="_blank" rel="noopener noreferrer">LDAP ↗</a><a href="https://learn.microsoft.com/windows-server/storage/file-server/file-server-smb-overview" target="_blank" rel="noopener noreferrer">SMB ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/winrm/installation-and-configuration-for-windows-remote-management" target="_blank" rel="noopener noreferrer">WinRM ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/remote/remote-desktop-services/remotepc/change-listening-port" target="_blank" rel="noopener noreferrer">RDP ↗</a></div></section>
+<section id="c4"><div class="kicker">04　/　Authentication</div><h2>Kerberosの2種類のチケットを追う</h2><p class="lead">会社のPCに一度サインインすれば、共有フォルダーを開くたびにパスワードを入力せずに済むことがあります。これがシングルサインオン（SSO）です。ここでは、社内に接続したPCでKerberosが正常に使える場合を考えます。</p>
+<p>アキさんの代わりにPC01上のWindowsが手続きをします。チケットを発行する機能が <b>KDC（Key Distribution Center、鍵配布センター）</b> で、AD環境ではDC上で動きます。この例ではDC01が担当します。</p><p>ここでの<b>鍵</b>は、データを暗号化したり、通信相手を確かめたりするために使う秘密の値です。特定の通信のために用意される一時的な鍵を<b>セッション鍵</b>と呼びます。</p>
+<div id="c4-flow" class="seq">
+<div class="phase"><div class="num">1</div><div><span class="tag">PC01 ↔ DC01　/　AS</span><h4>サインイン時にTGTを受け取る</h4><p>PC01は、通常、アキさんのパスワードから作った鍵などを使い、正しい秘密情報を持つことを示します。KDCの認証サービス（AS）が確認し、<b>TGT</b>（Ticket Granting Ticket、チケットを発行してもらうためのチケット）と、次のやり取りに使うセッション鍵を返します。</p></div></div>
+<div id="c4-tgs" class="phase"><div class="num">2</div><div><span class="tag">PC01 ↔ DC01　/　TGS</span><h4>ファイル共有用のチケットを受け取る</h4><p>PC01はTGTと認証用のデータをKDCに送り、FS01の共有サービスを指定します。KDCのチケット発行サービス（TGS）が、そのサービス向けの<b>サービスチケット</b>とセッション鍵を返します。</p></div></div>
+<div class="phase"><div class="num">3</div><div><span class="tag">PC01 → FS01　/　AP</span><h4>FS01にサービスチケットを提示する</h4><p>PC01はサービスチケットと、対応する鍵を使って作った認証用のデータをFS01に送ります。FS01はそれを検証して、接続相手の身元を確認します。</p></div></div>
+<div class="phase"><div class="num">4</div><div><span class="tag">FS01　/　アクセス判定</span><h4>ファイルを読めるか、変更できるかを判定する</h4><p>FS01はアキさんのアカウントとグループ、共有やファイルに設定された規則を照合します。ここで閲覧が許可されても、編集が許可されるとは限りません。</p></div></div>
+</div>
+<p class="small">図2　同一ドメイン内で初めてサービスに接続する場合を単純化しました。有効なチケットや接続が残っている場合は、一部のやり取りを省略できます。</p>
+<div id="c4-tickets" class="note"><b>どこに提示するのか</b>　TGTはKDCに見せて別のチケットをもらいます。サービスチケットは目的のサービスに見せます。<b>TGSは発行を担うサービスの名前</b>です。</div>
+<h3 id="c4-spn">サービス名と共有名の違い</h3><p><b>SPN（Service Principal Name）</b> は、Kerberosで対象サービスを識別し、そのサービスを動かすアカウントに対応付ける名前です。この例の <code>cifs/fs01.corp.example.test</code> はFS01のファイル共有サービスを表します。同じサーバーの <code>Projects</code> と <code>HR</code> は共有名です。片方にしか権限がなくても矛盾しません。</p>
+<details id="c4-clock"><summary>もう一歩　なぜ時計や鍵が必要なのか</summary><p>チケットは発行側やサービス側で保護されています。クライアントは対応するセッション鍵と時刻情報を使って、今この接続を要求していることを示します。時計が大きくずれると、有効な本人でも検証に失敗し得ます。Kerberosのメッセージ名では <code>AS-REQ / AS-REP</code> が最初の発行、<code>TGS-REQ / TGS-REP</code> がサービスチケットの発行、<code>AP-REQ</code> がサービスへの提示に対応します。</p></details>
+<h3 id="c4-ntlm">もう一つの認証方式、NTLM</h3>
+<table class="triple"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup><thead><tr><th scope="col">比較</th><th scope="col">Kerberos</th><th scope="col">NTLM</th></tr></thead><tbody>
+<tr><td data-label="比較">基本の考え方</td><td data-label="Kerberos">信頼するKDCが発行したチケットと、鍵を持つことの証明を使う。</td><td data-label="NTLM">サーバーが毎回出すお題（チャレンジ）に対して、秘密情報から計算した応答を返す。</td></tr>
+<tr><td data-label="比較">誰が確かめるか</td><td data-label="Kerberos">サービスが自分向けのチケット等を検証する。</td><td data-label="NTLM">典型的なドメイン認証ではサーバーがDCに検証を依頼する。ローカルアカウントならそのPCで検証する。</td></tr>
+<tr><td data-label="比較">覚え方</td><td data-label="Kerberos">会社のWindowsドメインで優先される方式。サービス名や時刻が重要。</td><td data-label="NTLM">互換性などのために使われることがある方式。無効化・制限される場合もある。</td></tr>
+</tbody></table>
+<p id="c4-negotiate">アプリが <b>Negotiate</b> という仕組みを使うと、条件に応じて認証方式を選びます。「Kerberosが失敗すれば必ずNTLMになる」とは限りません。NTLMもパスワードやNTハッシュをそのまま通信相手に送る方式ではありません。</p>
+<h3>「資格情報」と呼ばれるものを区別する</h3>
+<table class="double"><colgroup><col style="width:34%"><col style="width:66%"></colgroup><thead><tr><th scope="col">用語</th><th scope="col">何を指すか</th></tr></thead><tbody>
+<tr><td data-label="用語">パスワードとNTハッシュ</td><td data-label="何を指すか">パスワードは本人が知る秘密。NTハッシュはそこから計算した値で、平文が分からなくても悪用され得るため、秘密として保護します。NTLMの通信上の応答とは別です。</td></tr>
+<tr id="c4-offline"><td data-label="用語">キャッシュされたドメインログオン情報</td><td data-label="何を指すか">以前ログオンした利用者を、DCと通信できないときにもPC内で検証できるようにする情報です。保存の有無は設定に依存します。これだけで社内共有に入れるわけではありません。</td></tr>
+<tr id="c4-cache"><td data-label="用語">チケットキャッシュ</td><td data-label="何を指すか">Kerberosで再利用できる有効期限付きのチケット等を保持します。オフラインでログオンするための照合情報とは用途が異なります。</td></tr>
+<tr id="c4-stores"><td data-label="用語">SAM・NTDS.dit・LSASS</td><td data-label="何を指すか">一般のPCでローカルアカウントを管理するデータベースがSAM、DC上のAD DSのデータベースファイルがNTDS.ditです。LSASSはWindowsで認証やセキュリティ処理を担うプロセスです。</td></tr>
+</tbody></table>
+<div class="review small"><a href="#q7">第4章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://learn.microsoft.com/ja-jp/windows-server/security/kerberos/kerberos-authentication-overview" target="_blank" rel="noopener noreferrer">Kerberosの概要 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthn/authentication-service-exchange" target="_blank" rel="noopener noreferrer">AS交換 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthn/ticket-granting-service-exchange" target="_blank" rel="noopener noreferrer">TGS交換 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthn/client-server-exchange" target="_blank" rel="noopener noreferrer">サービスへの提示 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/ad/service-principal-names" target="_blank" rel="noopener noreferrer">SPN ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/security/kerberos/ntlm-overview" target="_blank" rel="noopener noreferrer">NTLM ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthn/microsoft-negotiate" target="_blank" rel="noopener noreferrer">Negotiate ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication" target="_blank" rel="noopener noreferrer">Windowsの資格情報 ↗</a><a href="https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information" target="_blank" rel="noopener noreferrer">オフラインログオン ↗</a></div></section>
+<section id="c5"><div class="kicker">05　/　Authorization</div><h2>なぜ読めるのに、保存できないのか</h2><p class="lead">アキさんはFS01で正しく認証されました。次は、FS01が「アキさんに対して、このファイルへの、この操作を許すか」を判断します。このときに使うのが、利用者側の情報と対象側の規則です。</p>
+<div class="pair"><div class="box"><h4>利用者側　アクセストークン</h4><p>Windowsが本人のSID、所属グループのSID、特権などをまとめたものです。ここではFS01側のWindowsが接続相手を表すために使います。</p></div><div class="box"><h4 id="c5-dacl">対象側　DACL</h4><p>ファイルなどに設定された許可・拒否の一覧です。一覧の中で「ProjectReadersに読み取りを許可」のような規則1件をACEと呼びます。</p></div></div>
+<p id="c5-sacl"><b>ACL</b> はアクセス制御リストの総称です。許可・拒否を定める <b>DACL</b> と、監査の対象などを定める <b>SACL</b> があります。Kerberosのチケットはサービスに本人であることを示すために使い、アクセストークンはWindowsが操作の可否を判定する際に使います。</p>
+<details id="c5-token-flags"><summary>トークンのSIDと「有効」「拒否専用」の読み方</summary><p>アプリは、現在そのプロセスが使っているトークンでアクセス判定を受けます。たとえば、台帳に「校正係」というグループが登録されていても、その名前だけで起動済みのアプリに許可があるかは決まりません。</p><p><code>Enabled group</code> は、許可・拒否の規則との照合に使えるグループです。<code>Group used for deny only</code> のSIDは拒否の規則と照合します。そのグループに対する許可の根拠には使えません。本人を表すSIDとグループのSIDを区別し、グループの行は属性欄まで読みます。</p><p class="small"><a href="https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token" target="_blank" rel="noopener noreferrer">Microsoft Learn · トークン内のSIDの属性 ↗</a></p></details>
+<h3 id="c5-share-ntfs">アキさんの予算表を判定してみる</h3><p>FS01のディスクには、ファイルとフォルダーごとに権限を設定できる <b>NTFS</b> というファイルシステムを使っています。ネットワーク経由で共有を使うと、共有自体の許可とNTFSの許可の両方が関係します。</p>
+<table class="triple"><colgroup><col style="width:42%"><col style="width:25%"><col style="width:33%"></colgroup><thead><tr><th scope="col">判定箇所</th><th scope="col">読み取り</th><th scope="col">上書き</th></tr></thead><tbody>
+<tr><td data-label="判定箇所">Projectsの共有権限</td><td data-label="読み取り">許可</td><td data-label="上書き">許可なし</td></tr>
+<tr><td data-label="判定箇所">予算表のNTFS権限</td><td data-label="読み取り">許可</td><td data-label="上書き">許可</td></tr>
+<tr><td data-label="判定箇所">SMB経由での結果</td><td data-label="読み取り"><b>読める</b></td><td data-label="上書き"><b>上書きできない</b></td></tr>
+</tbody></table>
+<div class="note"><b>冒頭の答え</b>　共有側で読み取りしか許可されていないためです。NTFS側で上書きが許可されていても、ネットワーク経由でできるのは両方が許可した操作に限られます。</div>
+<div class="lab requires-js" id="lab"><div class="tag">TRY IT　/　権限の組み合わせ</div><b>上書き保存を許可するには、どの設定が変わればよいでしょうか。</b>
+<div class="controls"><label>Projectsの共有権限<select id="share"><option value="0">許可なし</option><option value="1" selected>読み取り</option><option value="2">変更</option></select></label>
+<label>予算表のNTFS権限<select id="ntfs"><option value="0">許可なし</option><option value="1">読み取り</option><option value="2" selected>変更</option></select></label></div>
+<output id="result" aria-live="polite" for="share ntfs"></output><button id="resetLab" type="button">最初の設定に戻す</button>
+<p class="small">教材上のシミュレーションです。各欄は本人と所属グループ分をすでに集計した許可とし、「変更」には読み取りと書き込みを含めます。明示的な拒否、特権、ファイルのロック、アプリ独自の保存方法は省いています。実際の設定は変わりません。</p></div>
+<h3 id="c5-members-acl">台帳と権限表をつなげる練習</h3><p>次の3行は架空の管理記録です。グループ名を手がかりに、アキさんがどの許可を受けるのか追ってみてください。ここでは所属情報が反映済みで、ほかの許可・拒否はないものとします。</p>
+<table class="double"><colgroup><col style="width:31%"><col style="width:69%"></colgroup><thead><tr><th scope="col">記録の出所</th><th scope="col">内容</th></tr></thead><tbody>
+<tr><td data-label="記録の出所">ADのユーザー情報</td><td data-label="内容"><code>CORP\aki</code> の所属先に <code>ProjectReaders</code> がある。</td></tr>
+<tr><td data-label="記録の出所">Projectsの共有権限</td><td data-label="内容"><code>ProjectReaders</code> に読み取りを許可。</td></tr>
+<tr><td data-label="記録の出所">予算表のNTFS権限</td><td data-label="内容"><code>ProjectReaders</code> に読み取りを許可。<code>ProjectEditors</code> には変更を許可。</td></tr>
+</tbody></table>
+<details><summary>アキさんをProjectEditorsにも追加すれば、共有経由で上書きできる？</summary><p>まだできません。新しい所属が反映されるとNTFS側では変更が許可されますが、共有側では読み取りしか許可されていません。先ほどの演習で「共有は読み取り、NTFSは変更」とした場合と同じ結果です。</p></details>
+<h3 id="c5-combined">同じ層の許可はどうなるか</h3><p>たとえば、NTFS側で「閲覧者」に読み取り、「編集者」に書き込みを許可していて、アキさんが両方に所属するとします。適用される拒否がなく、ほかに制限がなければ、この層では両方の許可を得られます。その結果と共有側の結果を照らし合わせます。</p>
+<details id="c5-ace-order"><summary>発展　「拒否は常に最優先」と覚えると危ない理由</summary><p>WindowsはDACL内のACEを順番に評価し、要求された権利をすべて許可できたときや、まだ必要な権利に対する拒否に当たったときに判定を終えます。通常の並びでは明示的な規則が継承した規則より先で、明示的な拒否は明示的な許可より先です。親フォルダーから受け継いだ規則かどうかも確認します。</p></details>
+<details id="c5-icacls"><summary>icaclsで継承と操作の種類を読む</summary><p><code>WEST\Reviewers:(I)(RX)</code> という行では、左が規則の対象となるグループです。<code>(I)</code> は親からの継承、<code>(RX)</code> は読み取りと実行を表します。<code>(R)</code> は読み取り、<code>(M)</code> は変更です。どこから来た規則かと、どの操作を許しているかを別々に読みます。</p><p class="small"><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls" target="_blank" rel="noopener noreferrer">Microsoft Learn · icacls の権限表記 ↗</a></p></details>
+<details id="c5-object"><summary>発展　ADのオブジェクトにも権限がある</summary><p>AD内のグループについて、「メンバー一覧を読む」「メンバーを変更する」「そのグループの権限設定自体を変更する」は別の操作です。オブジェクトの所有者、個々の属性への書き込み、DACLの変更権限も区別します。グループのメンバー全員がそのグループ自体を管理できるわけではありません。</p></details>
+<div class="review small"><a href="#q9">第5章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-security-principals" target="_blank" rel="noopener noreferrer">SIDとアクセス判定 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthz/access-tokens" target="_blank" rel="noopener noreferrer">アクセストークン ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthz/how-dacls-control-access-to-an-object" target="_blank" rel="noopener noreferrer">DACLの評価 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/win32/secauthz/order-of-aces-in-a-dacl" target="_blank" rel="noopener noreferrer">ACEの順序 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows/security/identity-protection/access-control/access-control" target="_blank" rel="noopener noreferrer">権限と継承 ↗</a><a href="https://learn.microsoft.com/en-us/iis/web-hosting/configuring-servers-in-the-windows-web-platform/configuring-share-and-ntfs-permissions" target="_blank" rel="noopener noreferrer">共有権限とNTFS ↗</a></div></section>
+<section id="c6"><div class="kicker">06　/　Policy & trust</div><h2>設定の適用先と、信頼の向きを読む</h2><p class="lead">共有ファイルの権限のほかに、組織には「どのPCにどの設定を配るか」「別のドメインの利用者を受け入れるか」という管理上の判断があります。</p>
+<h3>GPOは設定のまとまり</h3><p><b>グループポリシーオブジェクト（GPO）</b> は、利用者やPCに配る設定をひとまとめにしたものです。たとえば、一定時間操作しないと端末をロックする設定を、社用PCにまとめて配れます。</p>
+<div class="seq">
+<div class="phase"><div class="num">1</div><div><span class="tag">対象</span><h4>設定がユーザー向けか、コンピューター向けかを確認</h4><p>アキさんのユーザーオブジェクトとPC01のコンピューターオブジェクトは、別々のOUに置けます。</p></div></div>
+<div id="c6-link" class="phase"><div class="num">2</div><div><span class="tag">場所</span><h4>GPOがどこにリンクされているかを確認</h4><p>ドメインのGPOは、サイト、ドメイン、OUにリンクします。例のPC向けの設定はPC01を含むOUにリンクします。</p></div></div>
+<div id="c6-filter" class="phase"><div class="num">3</div><div><span class="tag">適用条件</span><h4>フィルターや継承を確認</h4><p>たとえばセキュリティグループを使って適用対象を絞れます。リンクがあるだけで全員に適用されるとは限りません。</p></div></div>
+</div>
+<p id="c6-processing" class="small">一般的な処理順はローカル、サイト、ドメイン、親OU、子OUです。設定の種類や強制、継承のブロック、フィルターなどで実際の結果は変わります。</p>
+<details id="c6-gpresult"><summary>gpresultで適用対象と除外理由を読む</summary><p>まず見出しで対象を確認します。<code>COMPUTER SETTINGS</code> は端末に関する結果、<code>USER SETTINGS</code> はユーザーに関する結果です。次に目的のGPO名を探し、適用欄にあるか、除外欄に理由付きで載ったかを記録します。</p><p><code>Denied (Security)</code> はセキュリティによる絞り込みの結果です。どの権限が関係したのかを特定するには、対象のアカウントについてGPOの「読み取り」と「グループポリシーの適用」の両方を確認します。</p><p class="small"><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult" target="_blank" rel="noopener noreferrer">Microsoft Learn · gpresult の対象と出力 ↗</a></p></details>
+<details id="c6-precedence"><summary>継承のブロック・強制・同じOUのリンク順</summary><p>同じ設定値を複数のGPOで指定した例を考えます。どれが対象に届くかを先に調べ、届いた設定の中で優先順位を比べます。子OUの継承ブロックは通常の上位リンクに作用しますが、上位で「強制」されたリンクの設定は届きます。</p><p>同じOUに複数のリンクがある場合、リンク順の数字が小さい方が優先されます。たとえば順序1と順序2が同じ上書き型の項目を指定し、どちらも適用されるなら、順序1の値が残ります。</p><p class="small"><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing" target="_blank" rel="noopener noreferrer">Microsoft Learn · GPOの処理と優先順位 ↗</a></p></details>
+<table class="double"><colgroup><col style="width:31%"><col style="width:69%"></colgroup><thead><tr><th scope="col">用語</th><th scope="col">何のための区分か</th></tr></thead><tbody>
+<tr id="c6-site"><td data-label="用語">サイト（Site）</td><td data-label="何のための区分か">ネットワーク上の物理的な近さを表す単位。近いDCを選んだり、複製を調整したりするときに利用します。</td></tr>
+<tr id="c6-forest"><td data-label="用語">フォレスト（Forest）</td><td data-label="何のための区分か">1つ以上のドメインが、データの定義（スキーマ）や構成を共有する全体です。ドメインが1つでもフォレストはあります。</td></tr>
+<tr id="c6-transitive"><td data-label="用語">信頼関係（Trust）</td><td data-label="何のための区分か">別のドメインが確認した利用者の身元を受け入れる関係です。一方向と双方向があり、信頼が別の関係を通じて先まで及ぶかを「推移性」と呼びます。</td></tr>
+<tr id="c6-delegation"><td data-label="用語">管理の委任（Delegation）</td><td data-label="何のための区分か">特定OU内のユーザー情報の更新など、管理作業の一部だけを担当者に任せることです。サービスが利用者に代わって別のサービスにアクセスするKerberosの委任とは文脈が異なります。</td></tr>
+</tbody></table>
+<div id="c6-trust" class="note"><b>「AがBを信頼する」なら、誰がどこへ？</b>　リソースを持つA側が、B側で本人確認した利用者を受け入れられます。Bの社員にAの予算表を読ませるには、A側でその人や所属グループに閲覧権限を与える必要があります。逆向きの信頼はこの一文からは分かりません。</div>
+<details id="c6-scope"><summary>2回目に読む用語　グループの範囲とSYSVOL</summary><p>グローバルグループは主に同一ドメインの利用者をまとめます。ドメインローカルグループは主にそのドメイン内の資源へ権限を与えるために使い、ユニバーサルグループはフォレスト内の複数ドメインの所属をまとめられます。<br><br>SYSVOLはグループポリシーのファイル部分などをDC間で共有・複製するための領域です。GPOの情報はAD側とSYSVOL側に分かれています。</p></details>
+<div class="review small"><a href="#q11">第6章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview" target="_blank" rel="noopener noreferrer">GPOの概要 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing" target="_blank" rel="noopener noreferrer">ポリシー処理 ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/plan/understanding-the-active-directory-logical-model" target="_blank" rel="noopener noreferrer">フォレストとOU ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-security-groups" target="_blank" rel="noopener noreferrer">グループの範囲 ↗</a><a href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/08b36439-331a-4e20-89a5-12f3fab33dfc" target="_blank" rel="noopener noreferrer">信頼する側とされる側 ↗</a></div></section>
+<section id="c7"><div class="kicker">07　/　PEN-200 vocabulary</div><h2>公式教材の用語を、これまでの知識に結びつける</h2><p class="lead">この章は公式教材を読むときの索引です。用語を見たら、どの情報や仕組みが関係するのかを第1〜6章に戻って説明してみましょう。ここでは全体像とリスクを扱います。</p>
+<h3 id="c7-enum">1　列挙（Enumeration）で得た情報を読む</h3><p>列挙とは、環境内にある対象とその関係を調べ、整理することです。教材ではWindowsの標準機能、PowerShell、.NETを使った調査のほか、情報を集めるSharpHoundと、関係をグラフで分析するBloodHoundが登場します。機器やアカウントを点、その間の関係を線として読みます。</p>
+<table class="triple"><colgroup><col style="width:25%"><col style="width:35%"><col style="width:40%"></colgroup><thead><tr><th scope="col">記録の種類</th><th scope="col">この例で分かること</th><th scope="col">この記録だけでは不明なこと</th></tr></thead><tbody>
+<tr><td data-label="記録の種類">MemberOf<br>所属</td><td data-label="この例で分かること">アキさんがProjectReadersに所属する。</td><td data-label="この記録だけでは不明なこと">予算表の読み取りが最終的に許可されたか。</td></tr>
+<tr id="c7-admin"><td data-label="記録の種類">AdminTo<br>管理権限</td><td data-label="この例で分かること">あるアカウントがPC01の管理者である。</td><td data-label="この記録だけでは不明なこと">FS01でも管理者か、接続できるか。</td></tr>
+<tr id="c7-session"><td data-label="記録の種類">HasSession<br>セッション</td><td data-label="この例で分かること">ある時点でPC01にアキさんのログオン状態が観測された。</td><td data-label="この記録だけでは不明なこと">現在も有効か、PC01の管理者か、特定のファイルを開いたか。</td></tr>
+<tr><td data-label="記録の種類">オブジェクト権限</td><td data-label="この例で分かること">特定グループの説明欄を編集できる。</td><td data-label="この記録だけでは不明なこと">そのグループのメンバーを変更できるか。</td></tr>
+<tr id="c7-share"><td data-label="記録の種類">共有の存在</td><td data-label="この例で分かること">FS01にProjectsという共有がある。</td><td data-label="この記録だけでは不明なこと">中の全ファイルを閲覧・編集できるか。</td></tr>
+</tbody></table>
+<p id="c7-coverage" class="small">データの取得時点や調査範囲によって、表示内容は変わります。関係図から読み取った可能性と、実際に確認した操作結果は分けて記録します。</p>
+<details id="c7-membership"><summary>member・memberOf・プライマリグループの読み方</summary><p>グループの <code>member</code> は「このグループに誰が入っているか」、<code>memberOf</code> は「このオブジェクトはどのグループに直接入っているか」を示します。アキさん → 営業チーム → 閲覧者という関係なら、閲覧者への間接所属を確かめるには営業チームの行も見ます。</p><p>標準のプライマリグループは <code>memberOf</code> に現れません。利用者の <code>primaryGroupID</code> を同じドメイン内のグループのRID（SIDの末尾にある番号）と照合できます。</p><p class="small"><a href="https://learn.microsoft.com/en-us/windows/win32/ad/adding-members-to-groups-in-a-domain" target="_blank" rel="noopener noreferrer">Microsoft Learn · グループの所属を表す属性 ↗</a>　<a href="https://learn.microsoft.com/en-us/windows/win32/adschema/a-primarygroupid" target="_blank" rel="noopener noreferrer">primaryGroupID ↗</a></p></details>
+<details id="c7-search-scope"><summary>一覧の検索開始点と検索範囲</summary><p>営業部OUの直下に社員が5人いて、その中の大阪OUにも社員が3人いるとします。ユーザーを探す検索の開始点が営業部OUでも、<code>OneLevel</code>（直下のみ）なら大阪OUの中までは調べません。<code>Subtree</code> は開始点とその配下を再帰的に調べます。件数を引用するときは、開始点・範囲・抽出条件も記録します。</p><p class="small"><a href="https://learn.microsoft.com/en-us/windows/win32/ad/search-scope" target="_blank" rel="noopener noreferrer">Microsoft Learn · ディレクトリ検索の範囲 ↗</a></p></details>
+<h3>2　認証に関するリスクの名前</h3>
+<table class="double"><colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead><tr><th scope="col">用語</th><th scope="col">関係する仕組みとリスク</th></tr></thead><tbody>
+<tr id="c7-spray"><td data-label="用語">Password spraying</td><td data-label="関係する仕組みとリスク">複数のアカウントで推測されやすいパスワードが使われていると、組織全体にリスクが広がります。個別のアカウントに加え、複数人にまたがる認証失敗にも注意します。</td></tr>
+<tr id="c7-preauth"><td data-label="用語">AS-REP Roasting</td><td data-label="関係する仕組みとリスク">Kerberosの最初の認証段階に関係します。事前認証を不要にしたアカウントでは、応答データがパスワードの推測に悪用されるリスクがあります。</td></tr>
+<tr id="c7-service-risk"><td data-label="用語">Kerberoasting</td><td data-label="関係する仕組みとリスク">サービスチケットと、SPNに対応するサービス用アカウントの鍵に関係します。弱いパスワードのサービスアカウントが特に問題になります。SPNの登録自体は正常な設定です。</td></tr>
+<tr id="c7-hash"><td data-label="用語">Pass the Hash<br>Overpass the Hash</td><td data-label="関係する仕組みとリスク">前者はNTハッシュを利用したなりすまし、後者は漏えいした鍵情報がKerberosの認証に悪用される問題です。秘密情報は平文のパスワード以外も保護します。</td></tr>
+<tr id="c7-ticket-reuse"><td data-label="用語">Pass the Ticket</td><td data-label="関係する仕組みとリスク">漏えいした有効なKerberosチケットなどの不正利用です。チケットの偽造とは区別します。</td></tr>
+<tr id="c7-forged"><td data-label="用語">Silver Ticket<br>Golden Ticket</td><td data-label="関係する仕組みとリスク">Silverは特定のサービスチケットの偽造、GoldenはTGTの偽造です。後者はドメインのチケット発行を支えるkrbtgtアカウントの鍵に関わり、影響が広範囲です。</td></tr>
+<tr id="c7-replication"><td data-label="用語">DCSync</td><td data-label="関係する仕組みとリスク">DC間で変更を同期するための複製権限が、ドメインの秘密情報を不正に取得する目的で悪用される問題です。複製できる主体の管理が重要です。</td></tr>
+</tbody></table>
+<h3 id="c7-movement">3　端末をまたぐとき、何が変わるか</h3>
+<div class="pair"><div class="box"><h4>横展開　Lateral movement</h4><p>活動先がPC01から別の端末へ広がることです。移動先でも一般ユーザー権限のまま、という場合があります。</p></div><div class="box"><h4>権限昇格　Privilege escalation</h4><p>実行できる操作の範囲が広がることです。たとえばPC01上で一般ユーザーから管理者になる場合です。</p></div></div>
+<p><b>ネットワークの到達性</b>も別の軸です。あるPCからは通信できても、別のネットワークから同じ相手に通信できるとは限りません。教材の <b>pivoting</b> は別のマシンを経由して通信範囲が変わる話です。到達できること自体でアクセス権は増えません。</p>
+<table class="double"><colgroup><col style="width:31%"><col style="width:69%"></colgroup><thead><tr><th scope="col">教材で見る用語</th><th scope="col">本来の役割</th></tr></thead><tbody>
+<tr id="c7-wmi"><td data-label="教材で見る用語">WMI / DCOM</td><td data-label="本来の役割">WMIはWindowsの機器や設定を管理する仕組みです。DCOMは別のPC上のコンポーネントを呼び出す仕組みで、WMIの通信に使われる場合があります。</td></tr>
+<tr id="c7-winrs"><td data-label="教材で見る用語">WinRM / WinRS</td><td data-label="本来の役割">WinRMはリモート管理の仕組みで、WinRSはそれを利用してリモートシェルを扱う機能です。接続先での利用許可が必要です。</td></tr>
+<tr><td data-label="教材で見る用語">PsExec / RDP</td><td data-label="本来の役割">PsExecはリモートでプログラムを実行する管理ツール。RDPは離れたPCの画面を操作するためのプロトコルです。</td></tr>
+<tr id="c7-vss"><td data-label="教材で見る用語">Persistence / VSS</td><td data-label="本来の役割">永続化は、時間がたってもアクセスを維持できる状態にすること。VSSは復旧用にある時点のデータを保存する仕組みで、過去のコピーも保護対象になります。</td></tr>
+</tbody></table>
+<div class="note"><b>防御側からの読み方</b>　個々のアカウントに必要最小限の権限を設定し、管理作業用のIDを日常業務のIDと分けます。サービスアカウントの秘密情報を適切に管理し、特権グループや複製権限の変更を監査する理由を、上の表と対応付けてください。</div>
+<div class="review small"><a href="#q13">第7章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://help.offsec.com/hc/en-us/articles/38543335188756-OSCP-Body-of-knowledge" target="_blank" rel="noopener noreferrer">OffSecの詳細な学習目標 ↗</a><a href="https://learn.microsoft.com/ja-jp/defender-for-identity/alerts-xdr" target="_blank" rel="noopener noreferrer">Microsoft Defenderの検知項目 ↗</a><a href="https://learn.microsoft.com/ja-jp/defender-for-identity/alerts-mdi-classic" target="_blank" rel="noopener noreferrer">認証関連のアラート ↗</a><a href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/plan/security-best-practices/implementing-least-privilege-administrative-models" target="_blank" rel="noopener noreferrer">最小特権の管理 ↗</a></div></section>
+<section id="c8"><div class="kicker">08　/　Case review</div><h2>事例を読んで、分かることと仮説を分ける</h2><p class="lead">症状を一つ読んだら、接続先が見つかるか、通信が届くか、誰として認証されたか、どの操作を許されたか、の順で考えます。後の段階まで成功しているなら、すでに分かっている事実を使って絞り込みます。</p>
+<table id="c8-stages" class="triple"><colgroup><col style="width:30%"><col style="width:36%"><col style="width:34%"></colgroup><thead><tr><th scope="col">観察した事実</th><th scope="col">優先して考えること</th><th scope="col">この時点で断定できないこと</th></tr></thead><tbody>
+<tr><td data-label="観察した事実">社外で、以前使った会社のIDでPCに入れた。</td><td data-label="優先して考えること">キャッシュされたドメインログオン情報で端末に入れた可能性。</td><td data-label="この時点で断定できないこと">今もDCに通信でき、共有を利用できるとは限りません。</td></tr>
+<tr><td data-label="観察した事実">外部サイトは開くが、社内のサーバー名を解決できない。</td><td data-label="優先して考えること">社内DNSに問い合わせられる環境か。社内向けの名前の登録はあるか。</td><td data-label="この時点で断定できないこと">パスワードの正否。名前解決はその前の問題です。</td></tr>
+<tr id="c8-timeout"><td data-label="観察した事実">サーバーの名前は引けるが、接続がタイムアウトする。</td><td data-label="優先して考えること">サーバーの稼働、通信経路、ファイアウォール、サービスの状態。</td><td data-label="この時点で断定できないこと">グループから外されたとは判断できません。</td></tr>
+<tr><td data-label="観察した事実">Kerberosの認証が失敗する。</td><td data-label="優先して考えること">アカウントの状態、時刻差、接続名とSPN、DCへの到達性。</td><td data-label="この時点で断定できないこと">失敗がすべてパスワードの間違いによるとは限りません。</td></tr>
+<tr id="c8-save"><td data-label="観察した事実">同じ共有のファイルは読めるが変更できない。</td><td data-label="優先して考えること">共有とNTFSの両方の許可。さらにロックやアプリ側の制限。</td><td data-label="この時点で断定できないこと">DCが停止した、あるいはログオンに失敗したとはいえません。</td></tr>
+<tr id="c8-groups"><td data-label="観察した事実">閲覧グループに追加された直後も読めない。</td><td data-label="優先して考えること">既存のログオン状態やチケット、接続に以前の所属情報が残っている可能性。DC間の複製にも時間差があります。</td><td data-label="この時点で断定できないこと">グループの追加に失敗したとは限りません。</td></tr>
+</tbody></table>
+<details id="c8-security-log"><summary>4624と4663でログオンとファイル操作を照合する</summary><p><code>4624</code> は接続を受けたコンピューターにログオンセッションが作られた記録です。種類が <code>3</code> ならネットワークログオンです。<code>4663</code> は、監査対象になっているオブジェクトへのアクセス権が実際に使われたことを示します。ファイルであれば、<code>ReadData</code> は内容の読み取り、<code>WriteData</code> は内容の書き込みです。</p><p>まず記録したコンピューターと起動期間をそろえます。次に4624の「新しいログオン」のIDと4663の「主体」のログオンIDを照合し、対象ファイルと操作を読みます。同じ利用者でもログオンが複数あるため、名前や時刻だけで結び付けると別の操作を帰属させることがあります。</p><p class="small"><a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624" target="_blank" rel="noopener noreferrer">Microsoft Learn · イベント4624 ↗</a>　<a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663" target="_blank" rel="noopener noreferrer">イベント4663 ↗</a></p></details>
+<details id="c8-ticket-log"><summary>4769でサービスチケットの要求を読む</summary><p><code>4769</code> は、DC上のKDCがサービスチケットの要求を受けたときの記録です。結果、利用者、サービス、時刻を確認します。サービス名が対象サーバーのアカウント名で記録される場合もあります。</p><p>成功した要求と、その後に目的のファイルを読めたことは別々に記録されます。閲覧の裏付けには、ファイルサーバー側で対応するログオンや、対象ファイルに使われた操作も調べます。件数の増減を解釈するときは、同じ期間の再起動や業務処理の記録とも照合します。</p><p class="small"><a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769" target="_blank" rel="noopener noreferrer">Microsoft Learn · イベント4769 ↗</a></p></details>
+<h3 id="c8-report">実技練習で残す短い記録</h3>
+<div class="box"><span class="tag">例　/　共有ファイルの調査メモ</span><p><b>接続元・主体</b>　PC01上の <code>CORP\aki</code></p><p><b>対象</b>　<code>\\FS01\Projects\budget.xlsx</code></p><p><b>観察</b>　内容を読めた。上書き時にアクセス拒否が表示された。</p><p><b>仮説</b>　共有側またはNTFS側で書き込みが許可されていない。</p><p><b>追加の根拠</b>　共有側は読み取りのみ。NTFS側は変更可。</p><p><b>結論</b>　この共有経由では書き込みが許可されていない。この結果からPC01での管理者権限の有無は判断できない。</p></div>
+<details id="c8-timezone"><summary>UTCと日本時間をそろえて記録を並べる</summary><p>時刻の後ろの <code>UTC</code> は協定世界時、<code>JST</code> は日本標準時です。日本時間はUTCより9時間進んでいます。例として、2月3日18:15 UTCは2月4日03:15 JSTです。日付をまたぐこともあるため、元の表示と換算後の時刻を両方記録します。</p><p>時刻が近い2件が見つかったら、接続元、対象、利用者、セッションなど、共通する別の欄を照合します。時刻だけが一致するものは候補として扱います。</p></details>
+<p class="small">これは考え方を練習するための記録例です。試験の報告には、公式ガイドが定める画面証拠や再現手順などが別途必要です。試験中と試験報告書の作成中は、OffSecの規定でチャットボットの使用が禁止されています。</p>
+<h3>公式ラボへ進む目安</h3><ol><li><b>まず第1〜3章。</b> 紙にPC01・DC01・FS01を書き、それぞれの役割と、ドメインユーザーとローカルユーザーの違いを説明します。</li><li><b>続いて第4〜5章。</b>「TGTを見せる相手は誰か」「誰が上書きを拒否できるか」を図を見ずに答えます。権限の演習では設定を変える前に結果を予想します。</li><li><b>第6〜7章は教材と並行。</b> 用語が出てきたら、影響するアカウント、対象マシン、権限の範囲を言葉にします。細かな暗号形式や大規模なフォレスト設計は、初回は後回しで構いません。</li><li><b>OffSecで実習。</b> ADの3章と総合章 <i>Assembling the Pieces</i>、提供されたチャレンジラボで実技と記録を練習します。各課題について、自分が観察した事実と推測を分けて書けるか確かめます。</li></ol>
+<div class="note">この教材だけならWindows環境は不要です。Kali Linuxの仮想マシン1台だけではWindowsドメイン内の実際のやり取りは再現できません。実技にはOffSecの許可された演習環境を使えます。</div>
+<div class="review small"><a href="#q15">第8章の確認問題へ</a><a href="#top">目次に戻る ↑</a></div>
+<div class="sources"><span>公式資料</span><a href="https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ" target="_blank" rel="noopener noreferrer">公式のAD練習方法と試験規則 ↗</a><a href="https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide" target="_blank" rel="noopener noreferrer">提出・証拠要件 ↗</a><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/group-membership-changes-not-updating-over-some-vpn-connections" target="_blank" rel="noopener noreferrer">グループ変更とチケット ↗</a><a href="https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/windows-security/kerberos-authentication-troubleshooting-guidance" target="_blank" rel="noopener noreferrer">Kerberosの障害切り分け ↗</a></div></section>
+<section id="quiz"><div class="kicker">09　/　Knowledge check</div><h2>確認問題　16問</h2><p class="lead">各章から2問ずつ出題します。選択肢を選ぶと判定と解説が表示されます。間違えたときは設問上の章リンクから復習してください。</p>
+<div class="quizhead requires-js"><strong id="score" role="status" aria-live="polite"></strong><button id="resetQuiz" type="button">回答をリセット</button></div><progress class="requires-js" max="16" value="0" aria-label="回答済みの問題数" id="progress"></progress><noscript><p>この表示では自動採点が無効です。答えを考えたら「正解と解説」を開いて確認できます。</p></noscript>
+<div class="q" id="q1" data-correct="1" role="group" aria-labelledby="qtxt1"><div class="tag">Q01 / 16 <a href="#c1">第1章　ドメインとDC</a></div><p id="qtxt1">corp.example.test を担当する DC01 に加え、同じドメインにもう1台のドメインコントローラー（DC）を追加しました。ドメインとDCの数はどうなりますか？</p>
+<label><input type="radio" name="answer1" value="0"><span>A.　2ドメイン、2台のDC</span></label>
+<label><input type="radio" name="answer1" value="1"><span>B.　1ドメイン、2台のDC</span></label>
+<label><input type="radio" name="answer1" value="2"><span>C.　1ドメイン、1台のDC。追加したサーバーは障害時だけDCになる</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　B</b>　ドメインはアカウントなどを管理する単位で、DCはその仕組みを提供するサーバーです。同じドメインを複数のDCが担当し、情報を複製し合えます。</p></details></div>
+<div class="q" id="q2" data-correct="2" role="group" aria-labelledby="qtxt2"><div class="tag">Q02 / 16 <a href="#c1">第1章　ドメインとDC</a></div><p id="qtxt2">営業部と開発部の一部の社員だけに、共有フォルダー Projects の読み取りを許可したい。部署ごとのOUはそのままにします。どの方法が適切ですか？</p>
+<label><input type="radio" name="answer2" value="0"><span>A.　両部署のOUに、Projects のパスを表示する設定を配る</span></label>
+<label><input type="radio" name="answer2" value="1"><span>B.　対象の社員を配布グループに入れ、グループ宛てに共有先を通知する</span></label>
+<label><input type="radio" name="answer2" value="2"><span>C.　対象の社員をセキュリティグループに入れ、そのグループに読み取りを許可する</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　C</b>　OUはユーザーやPCを管理するための入れ物です。セキュリティグループなら、部署をまたいで利用者をまとめ、フォルダーへの権限を割り当てられます。</p></details></div>
+<div class="q" id="q3" data-correct="0" role="group" aria-labelledby="qtxt3"><div class="tag">Q03 / 16 <a href="#c2">第2章　アカウントとSID</a></div><p id="qtxt3">CORP はドメインの短い名前、PC01 は端末名です。CORP\aki のUPNが aki@corp.example.test のとき、同じアカウントを指す組み合わせはどれですか？</p>
+<label><input type="radio" name="answer3" value="0"><span>A.　CORP\aki と aki@corp.example.test</span></label>
+<label><input type="radio" name="answer3" value="1"><span>B.　PC01\aki と CORP\aki</span></label>
+<label><input type="radio" name="answer3" value="2"><span>C.　PC01\aki と aki@corp.example.test</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　A</b>　UPNはメールアドレスに似た形式のサインイン名です。PC01\aki はPC01で管理する別のアカウントで、名前が同じでも識別番号（SID）が異なります。</p></details></div>
+<div class="q" id="q4" data-correct="1" role="group" aria-labelledby="qtxt4"><div class="tag">Q04 / 16 <a href="#c2">第2章　アカウントとSID</a></div><p id="qtxt4">CORP\aki のSIDが、PC01のローカル Administrators グループに登録されています。この事実だけから判断できるのはどれですか？</p>
+<label><input type="radio" name="answer4" value="0"><span>A.　同じドメインのFS01でも管理者である</span></label>
+<label><input type="radio" name="answer4" value="1"><span>B.　PC01では管理者だが、FS01の管理権限は不明である</span></label>
+<label><input type="radio" name="answer4" value="2"><span>C.　CORPのドメイン管理者である</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　B</b>　SIDはアカウントを識別する番号です。そのSIDをPC01の管理者グループに登録しても、FS01やドメインの管理者グループには自動で追加されません。</p></details></div>
+<div class="q" id="q5" data-correct="0" role="group" aria-labelledby="qtxt5"><div class="tag">Q05 / 16 <a href="#c3">第3章　DNSと通信の役割</a></div><p id="qtxt5">PC01がDNSでドメインのサービスを提供するサーバーを探し、そのホスト名からIPv4アドレスを調べます。各段階で使うレコードはどれですか？</p>
+<label><input type="radio" name="answer5" value="0"><span>A.　サービスの所在はSRV、IPv4アドレスはA</span></label>
+<label><input type="radio" name="answer5" value="1"><span>B.　サービスの所在はA、IPv4アドレスはSRV</span></label>
+<label><input type="radio" name="answer5" value="2"><span>C.　サービスの所在はSRV、IPv4アドレスはAAAA</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　A</b>　SRVには、そのサービスを提供するホスト名やポート番号が記録されます。ホスト名からIPv4アドレスを得るのはA、IPv6アドレスを得るのはAAAAです。</p></details></div>
+<div class="q" id="q6" data-correct="2" role="group" aria-labelledby="qtxt6"><div class="tag">Q06 / 16 <a href="#c3">第3章　DNSと通信の役割</a></div><p id="qtxt6">① ADに登録されたグループの情報を検索する。② FS01の共有フォルダー Projects からファイルを読む。各操作に使う代表的な通信規約はどれですか？</p>
+<label><input type="radio" name="answer6" value="0"><span>A.　① SMB、② LDAP</span></label>
+<label><input type="radio" name="answer6" value="1"><span>B.　① Kerberos、② LDAP</span></label>
+<label><input type="radio" name="answer6" value="2"><span>C.　① LDAP、② SMB</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　C</b>　LDAPはディレクトリの情報を調べたり変更したりするために、SMBはネットワーク上のファイル共有などに使います。どちらの通信でも認証にKerberosを使えます。</p></details></div>
+<div class="q" id="q7" data-correct="1" role="group" aria-labelledby="qtxt7"><div class="tag">Q07 / 16 <a href="#c4">第4章　KerberosとNTLM</a></div><p id="qtxt7">PC01には、aki の有効なTGTだけがあります。Kerberosを使ってFS01のファイル共有を初めて利用する際、チケットはどう使われますか？</p>
+<label><input type="radio" name="answer7" value="0"><span>A.　TGTをFS01に提示し、FS01からサービスチケットを受け取る</span></label>
+<label><input type="radio" name="answer7" value="1"><span>B.　TGTをDC上のKDCに提示し、受け取ったサービスチケットをFS01に提示する</span></label>
+<label><input type="radio" name="answer7" value="2"><span>C.　サービスチケットをDC上のKDCに提示し、受け取ったTGTをFS01に提示する</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　B</b>　TGTはチケットの発行元であるKDCに、目的のサービス用のチケットを求めるために使います。ファイル共有のサービスに提示するのは、そのサービス用のチケットです。</p></details></div>
+<div class="q" id="q8" data-correct="0" role="group" aria-labelledby="qtxt8"><div class="tag">Q08 / 16 <a href="#c4">第4章　KerberosとNTLM</a></div><p id="qtxt8">Kerberosの説明に cifs/fs01.corp.example.test というSPNが出てきました。何を識別する名前ですか？</p>
+<label><input type="radio" name="answer8" value="0"><span>A.　FS01で提供されるファイル共有サービス</span></label>
+<label><input type="radio" name="answer8" value="1"><span>B.　FS01に接続する利用者のアカウント</span></label>
+<label><input type="radio" name="answer8" value="2"><span>C.　FS01の共有フォルダー Projects の読み取り権限</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　A</b>　SPNは、どのホストのどのサービスを利用するかを識別する名前です。ここではFS01のファイル共有を指します。個々のフォルダーに対する許可は別に判定されます。</p></details></div>
+<div class="q" id="q9" data-correct="2" role="group" aria-labelledby="qtxt9"><div class="tag">Q09 / 16 <a href="#c5">第5章　ファイルのアクセス権</a></div><p id="qtxt9">FS01が、aki にあるファイルの読み取りを許可するか判定します。アクセス・トークンとDACLの役割を正しく表すのはどれですか？</p>
+<label><input type="radio" name="answer9" value="0"><span>A.　トークンにファイルの許可一覧があり、DACLに現在の利用者の所属情報がある</span></label>
+<label><input type="radio" name="answer9" value="1"><span>B.　トークンに利用者のパスワードがあり、DACLにその照合用データがある</span></label>
+<label><input type="radio" name="answer9" value="2"><span>C.　トークンに本人や所属グループのSIDがあり、DACLにそのファイルの許可・拒否の規則がある</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　C</b>　Windowsは、利用者側の情報をまとめたトークンと、対象側の規則を並べたDACLを照合します。DACLの中で、誰に何を許可・拒否するかを記した各項目がACEです。</p></details></div>
+<div class="q" id="q10" data-correct="1" role="group" aria-labelledby="qtxt10"><div class="tag">Q10 / 16 <a href="#c5">第5章　ファイルのアクセス権</a></div><p id="qtxt10">aki はネットワーク経由で Projects にアクセスします。共有の権限は「読み取り」、NTFSの権限は「変更」です。他に制限がないとき、既存ファイルに何ができますか？</p>
+<label><input type="radio" name="answer10" value="0"><span>A.　読み取りと上書き保存ができる</span></label>
+<label><input type="radio" name="answer10" value="1"><span>B.　読み取りはできるが、上書き保存はできない</span></label>
+<label><input type="radio" name="answer10" value="2"><span>C.　両方の権限が一致しないため、読み取りもできない</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　B</b>　ネットワーク経由では、共有とNTFSの両方で許可された操作ができます。読み取りは両方で許可されていますが、書き込みは共有側で許可されていません。</p></details></div>
+<div class="q" id="q11" data-correct="0" role="group" aria-labelledby="qtxt11"><div class="tag">Q11 / 16 <a href="#c6">第6章　GPOと信頼関係</a></div><p id="qtxt11">PC01を含む端末用OUのPCに、画面ロックに関するコンピューター設定を配ります。グループポリシーオブジェクト（GPO）のリンク先はどれですか？</p>
+<label><input type="radio" name="answer11" value="0"><span>A.　PC01が入っている端末用OU</span></label>
+<label><input type="radio" name="answer11" value="1"><span>B.　PC01が所属するセキュリティグループ</span></label>
+<label><input type="radio" name="answer11" value="2"><span>C.　PC01のコンピューターアカウントそのもの</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　A</b>　ドメイン環境ではGPOをサイト、ドメイン、OUにリンクできます。セキュリティグループは、リンク先の範囲内で適用する相手をさらに絞るために使えます。</p></details></div>
+<div class="q" id="q12" data-correct="2" role="group" aria-labelledby="qtxt12"><div class="tag">Q12 / 16 <a href="#c6">第6章　GPOと信頼関係</a></div><p id="qtxt12">ドメインAがドメインBを一方向に信頼しています。この信頼関係を利用して、どのようなアクセスを設定できますか？</p>
+<label><input type="radio" name="answer12" value="0"><span>A.　Aの利用者に、Bの共有フォルダーへのアクセスを許可できる</span></label>
+<label><input type="radio" name="answer12" value="1"><span>B.　Bの利用者は、個別の許可がなくてもAの全共有を読める</span></label>
+<label><input type="radio" name="answer12" value="2"><span>C.　Bの利用者に、Aの共有フォルダーへのアクセスを許可できる</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　C</b>　信頼する側のAは、Bが認証した利用者の身元を受け入れられます。Aのどのフォルダーで何を許可するかは、A側のアクセス権で別に決めます。</p></details></div>
+<div class="q" id="q13" data-correct="1" role="group" aria-labelledby="qtxt13"><div class="tag">Q13 / 16 <a href="#c7">第7章　PEN-200の用語</a></div><p id="qtxt13">PC01に aki のログオンセッションがあります。aki は Projects の閲覧グループにも所属しています。これだけで、aki がファイルを読んだと判断できますか？</p>
+<label><input type="radio" name="answer13" value="0"><span>A.　判断できる。閲覧グループの所属記録は、実際に閲覧したときに作られる</span></label>
+<label><input type="radio" name="answer13" value="1"><span>B.　判断できない。実際の閲覧を確認するには、ファイルへのアクセス記録などが必要になる</span></label>
+<label><input type="radio" name="answer13" value="2"><span>C.　判断できる。PC01のログオンセッションは、共有上のファイルを開いたことを示す</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　B</b>　セッションはどこにログオンしているか、グループ所属はどの集団に属するかを示します。管理権限の有無や、実際にファイルを開いたかどうかは別の情報が必要です。</p></details></div>
+<div class="q" id="q14" data-correct="2" role="group" aria-labelledby="qtxt14"><div class="tag">Q14 / 16 <a href="#c7">第7章　PEN-200の用語</a></div><p id="qtxt14">セキュリティ上の事象を分類します。① PC01から別の端末へ活動範囲が広がった。② PC01だけで一般利用者から管理者に権限が上がった。それぞれ何と呼びますか？</p>
+<label><input type="radio" name="answer14" value="0"><span>A.　① 権限昇格、② 横展開</span></label>
+<label><input type="radio" name="answer14" value="1"><span>B.　① 横展開、② 横展開</span></label>
+<label><input type="radio" name="answer14" value="2"><span>C.　① 横展開、② 権限昇格</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　C</b>　横展開は活動先の端末やシステムが広がること、権限昇格はそれまで許されなかった操作が可能になることです。二つが同時に起きる場合もあります。</p></details></div>
+<div class="q" id="q15" data-correct="0" role="group" aria-labelledby="qtxt15"><div class="tag">Q15 / 16 <a href="#c8">第8章　事例と練習方法</a></div><p id="qtxt15">自宅で社内ネットワークに未接続のPC01に、以前使った CORP\aki でサインインできました。社内のFS01にはつながりません。最も自然な説明はどれですか？</p>
+<label><input type="radio" name="answer15" value="0"><span>A.　端末に保存された過去のログオン情報で入れたが、社内サーバーへの通信は別途必要になる</span></label>
+<label><input type="radio" name="answer15" value="1"><span>B.　サインインできたのでDC01とは通信できており、原因はFS01の権限設定に限られる</span></label>
+<label><input type="radio" name="answer15" value="2"><span>C.　社内ネットワークを離れると、ドメインアカウントは同名のローカルアカウントに切り替わる</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　A</b>　Windowsは、以前のログオン情報を端末に保存している場合、DCに接続できなくてもサインインできることがあります。社内の共有先に届くかは別に確認します。</p></details></div>
+<div class="q" id="q16" data-correct="2" role="group" aria-labelledby="qtxt16"><div class="tag">Q16 / 16 <a href="#c8">第8章　事例と練習方法</a></div><p id="qtxt16">aki はFS01の Projects でファイルを開けますが、どのファイルも上書き時に「アクセスが拒否されました」と表示されます。最初に調べるのはどれですか？</p>
+<label><input type="radio" name="answer16" value="0"><span>A.　DNSでFS01の名前をIPv4アドレスに変換できるか</span></label>
+<label><input type="radio" name="answer16" value="1"><span>B.　PC01でドメインにサインインできるか</span></label>
+<label><input type="radio" name="answer16" value="2"><span>C.　共有とNTFSの両方で、aki に必要な変更権限があるか</span></label>
+<div class="result" aria-live="polite"></div><details><summary>正解と解説</summary><p><b>正解　C</b>　同じ共有からファイルを読めているので、接続と読み取りは成功しています。書き込みだけ失敗するなら、まず共有側とファイル側のそれぞれで変更が許可されているかを調べます。</p></details></div>
+<p id="summary" class="requires-js"></p><div class="review"><a href="#top">↑ 目次に戻る</a><a href="#quiz">↑ 確認問題の先頭へ</a></div>
+<p class="foot">2026年12月17日確認。本文と設問は独自に作成した予習用資料です。各章末のリンクからOffSecまたはMicrosoftの公式資料を参照できます。学習中の回答は外部に送信されず、ページを閉じた後の保存は行いません。</p></section></article></main><script>(function(){
+"use strict";
+const id=x=>document.getElementById(x);
+const share=id("share"),ntfs=id("ntfs"),result=id("result");
+function permission(){
+ const x=+share.value,y=+ntfs.value,v=Math.min(x,y);
+ let message=["閲覧も上書きもできません","閲覧できます。上書きはできません","閲覧も上書きもできます"][v];
+ const limit=x===y?"共有とNTFSの両方":x<y?"共有側":"NTFS側";
+ const why=v===2?"共有とNTFSの両方で変更を許可しています。":v===1?limit+"で読み取りだけを許可しています。":limit+"で読み取りも許可されていません。";
+ const small=document.createElement('small');small.textContent=why;
+ result.replaceChildren(document.createTextNode(message),small);
+}
+share.addEventListener("change",permission);ntfs.addEventListener("change",permission);
+id("resetLab").addEventListener("click",()=>{share.value="1";ntfs.value="2";permission()});
+const qs=[...document.querySelectorAll(".q")];
+function grade(q){
+ const a=q.querySelector("input:checked"),feedback=q.querySelector(".result");
+ const good=a&&a.value===q.dataset.correct;
+ q.querySelectorAll('label').forEach(label=>{
+  const input=label.querySelector("input");
+  label.classList.toggle("good",!!a&&input.value===q.dataset.correct);
+  label.classList.toggle("bad",!!a&&input===a&&!good);
+ });
+ feedback.classList.toggle("wrong",!!a&&!good);
+ feedback.textContent=a?(good?"正解です。":"不正解です。正解は "+"ABC"[+q.dataset.correct]+" です。"):"";
+ q.querySelector("details").open=!!a;
+}
+function score(){
+ const answered=qs.filter(q=>q.querySelector("input:checked"));
+ const right=answered.filter(q=>q.querySelector("input:checked").value===q.dataset.correct).length;
+ const msg="回答 "+answered.length+" / "+qs.length+" 問　正解 "+right+" 問";
+ id('score').textContent=msg;id('progress').value=answered.length;
+ const summary=id("summary");summary.textContent=msg;
+ const missed=answered.filter(q=>q.querySelector("input:checked").value!==q.dataset.correct);
+ if(missed.length){summary.append("　復習する問題　");missed.forEach(q=>{const a=document.createElement("a");a.href="#"+q.id;a.textContent=q.id.toUpperCase();summary.append(a,"　")})}
+ if(right===qs.length)summary.append("　全問正解です。アキさんの例を、今度は図を見ずに説明してみましょう。");
+}
+qs.forEach(q=>q.addEventListener('change',()=>{grade(q);score()}));
+id("resetQuiz").addEventListener("click",()=>{qs.forEach(q=>{q.querySelectorAll("input").forEach(i=>i.checked=false);grade(q)});score()});
+id("print").addEventListener("click",()=>window.print());
+let printState=[];
+window.addEventListener("beforeprint",()=>{printState=[...document.querySelectorAll("details:not([open])")];printState.forEach(d=>d.open=true)});
+window.addEventListener("afterprint",()=>{printState.forEach(d=>d.open=false);printState=[]});
+const chapters=[...document.querySelectorAll("section")],toc=[...document.querySelectorAll(".toc a")];
+function highlight(){
+ let cur=0;chapters.forEach((s,i)=>{if(s.getBoundingClientRect().top<=120)cur=i});
+ toc.forEach((a,i)=>{a.classList.toggle("active",i===cur);if(i===cur)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")});
+}
+window.addEventListener("scroll",highlight,{passive:true});
+function openReviewSection(){
+ const target=document.getElementById(location.hash.slice(1));
+ if(target && target.matches('details[id]') && !target.open){
+  target.open=true;
+  target.scrollIntoView({block:'start'});
+ }
+}
+window.addEventListener('hashchange',openReviewSection);
+openReviewSection();
+permission();qs.forEach(grade);score();document.documentElement.classList.add("js");highlight();
+})();
+</script></body></html>
