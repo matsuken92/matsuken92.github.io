@@ -25,6 +25,8 @@ h2 a{text-decoration-color:var(--ac);text-decoration-thickness:2px;text-underlin
 h2 a::after{content:"";position:absolute;inset:0}
 article:hover h2 a{color:var(--ac)}article p{margin:0}
 .t{margin-top:10px!important;font-size:14px;color:var(--mut)}
+.pic{display:grid;gap:18px}.pic img{width:100%;height:auto;border:1px solid var(--ln)}
+@media(min-width:700px){.pic{grid-template-columns:260px 1fr;gap:28px}}
 </style></head><body><main>
 <h1>LLMリサーチ</h1>
 <p>LLM・AIに関する調査レポートの一覧。<span id="n"></span></p>
@@ -33,9 +35,19 @@ article:hover h2 a{color:var(--ac)}article p{margin:0}
 <noscript>一覧の表示にはJavaScriptが必要です。</noscript>
 </main>
 <script>
-// レポートを追加するとき：HTMLをこのフォルダに置き、下の配列に1件足す。
+// レポートを追加するとき：HTMLか画像をこのフォルダに置き、下の配列に1件足す。
+// 一覧に縮小画像を出すときは image（画像のファイル名）と alt（その説明）も書く。省略可。
 // 並び順は日付の新しい順に自動で決まる。検索とタグは2件以上になると表示される。
 const REPORTS = [
+  {
+    file: "2026-12-22-ai-conference-calendar-2027.png",
+    date: "2026-12-22",
+    title: "AIトップ学会カレンダー 2027（画像）",
+    summary: "対象学会の2027年の会期・開催都市と論文締切を、月別カレンダー1枚にまとめた画像。日本開催は東京と京都の4件。NeurIPSやEMNLPなど日程が未発表の学会は「未確定」と表示。",
+    tags: ["学会", "日程", "画像"],
+    image: "2026-12-22-ai-conference-calendar-2027-thumb.png",
+    alt: "2027年の学会カレンダーの冒頭。1月と2月の会期と論文締切"
+  },
   {
     file: "2026-12-22-ai-conference-map.html",
     date: "2026-12-22",
@@ -57,8 +69,8 @@ const REPORTS = [
     const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
     const hit = all.filter(r => (!tag || r.tags.includes(tag)) &&
       words.every(w => [r.title, r.summary, r.date, ...r.tags].join(" ").toLowerCase().includes(w)));
-    $("list").innerHTML = hit.map(r => `<article><time datetime="${esc(r.date)}">${esc(r.date.replaceAll("-", "/"))}</time>
-      <h2><a href="${encodeURI(r.file)}">${esc(r.title)}</a></h2><p>${esc(r.summary)}</p><p class="t">${r.tags.map(esc).join("・")}</p></article>`).join("")
+    $("list").innerHTML = hit.map(r => `<article${r.image ? ' class="pic"' : ""}>${r.image ? `<img src="${encodeURI(r.image)}" alt="${esc(r.alt || "")}" width="640" height="480">` : ""}<div><time datetime="${esc(r.date)}">${esc(r.date.replaceAll("-", "/"))}</time>
+      <h2><a href="${encodeURI(r.file)}">${esc(r.title)}</a></h2><p>${esc(r.summary)}</p><p class="t">${r.tags.map(esc).join("・")}</p></div></article>`).join("")
       || "<article>該当するレポートはありません。</article>";
     for (const b of $("tags").children) b.setAttribute("aria-pressed", b.dataset.t === tag);
   }
