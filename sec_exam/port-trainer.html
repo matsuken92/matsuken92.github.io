@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ポート番号トレーニング | Port Lab</title>
+  <meta name="description" content="PEN-200 でよく見る12のサービスとポート番号を、ポート→サービス／サービス→ポートの両方向で覚えるドリル。">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f5ef;
+      --paper: #fffefa;
+      --ink: #182e32;
+      --muted: #516568;
+      --line: #d5ddda;
+      --navy: #17373b;
+      --accent: #aa3f21;
+      --peach: #faece1;
+      --ok: #2f7262;
+      --ok-bg: #e5f2ec;
+      --ng: #9c3f22;
+      --ng-bg: #fbeae2;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.65 var(--sans); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button, input { border-radius: 6px; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #c4642f; outline-offset: 3px; }
+    [tabindex="-1"]:focus { outline: none; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
+    .mast { background: var(--navy); color: #fff; }
+    .mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 12px; font: 700 17px/1 var(--mono); letter-spacing: .08em; }
+    .brand a { text-decoration: none; display: flex; align-items: center; gap: 12px; }
+    .logo { display: grid; grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; transform: rotate(-1deg); }
+    .logo i { border-radius: 1px; background: #d9ebe2; }
+    .logo i:nth-child(2) { background: #ff966b; }
+    .mast small { font: 500 12px/1.3 var(--mono); color: #d0e0db; letter-spacing: .06em; }
+    a { color: inherit; }
+
+    main { padding: clamp(28px, 5vw, 56px) 0 56px; }
+    .heading { margin-bottom: 26px; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.3; letter-spacing: -.05em; }
+    .heading p { margin: 8px 0 0; color: var(--muted); font-size: .93rem; max-width: 52em; }
+
+    .quiet, .primary { border: 1px solid var(--line); min-height: 44px; padding: 9px 16px; font-weight: 650; }
+    .quiet { background: var(--paper); }
+    .quiet:hover { background: #e9eeea; border-color: #a6b5b0; }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .primary:hover { background: #8e361d; }
+
+    .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+
+    /* settings */
+    .settings { padding: 20px 14px 16px; display: grid; gap: 20px; }
+    .settings h2 { font-size: .8rem; color: var(--muted); margin: 0 6px 8px; letter-spacing: .02em; }
+    .opts { display: grid; gap: 4px; }
+    .opt { display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 1px solid transparent; min-height: 44px; padding: 7px 10px; font-weight: 600; font-size: .93rem; }
+    .opt:hover { background: #f1f3ed; }
+    .opt[aria-pressed="true"] { color: #8e361d; background: var(--peach); border-color: #edcdbb; }
+    .opt span { width: 34px; flex-shrink: 0; height: 24px; display: grid; place-items: center; font: 600 13px/1 var(--mono); }
+    .check { display: flex; align-items: flex-start; gap: 10px; padding: 4px 8px; font-size: .9rem; font-weight: 600; cursor: pointer; }
+    .check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+    .check small { display: block; color: var(--muted); font-weight: 500; font-size: .78rem; line-height: 1.5; }
+    .start { width: 100%; }
+
+    /* quiz */
+    .quiz { padding: clamp(16px, 3vw, 32px); min-width: 0; }
+    .q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topic-name { display: flex; align-items: center; gap: 9px; margin: 0; font-weight: 700; }
+    .topic-name::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: #be5833; }
+    .counter { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+    .counter b { font: 700 1.05rem/1 var(--mono); color: var(--ink); }
+    .steps { display: flex; gap: 3px; margin: 12px 0 22px; }
+    .steps i { height: 5px; flex: 1; border-radius: 2px; background: #e3e8e3; }
+    .steps .current { background: #ce7448; }
+    .steps .ok { background: #387a69; }
+    .steps .miss { background: #9c563c; }
+
+    .stimulus {
+      position: relative; isolation: isolate; overflow: hidden;
+      display: grid; align-content: center; gap: 6px;
+      min-height: clamp(130px, 15vw, 170px); padding: 24px clamp(18px, 3.4vw, 38px);
+      color: #fcfcf2; background-color: var(--navy); border-radius: 8px;
+    }
+    .stimulus::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image: linear-gradient(90deg, #17373bf0, transparent), linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+      background-size: 100% 100%, 18px 18px, 18px 18px;
+    }
+    .stim-label { font: 600 12px/1.3 var(--mono); letter-spacing: .12em; color: #b9d3cb; }
+    .stim-main { font: 700 clamp(2.4rem, 7vw, 4rem)/1.1 var(--mono); letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .stim-main.text { font-family: var(--sans); font-size: clamp(2rem, 5.5vw, 3.2rem); letter-spacing: -.03em; }
+    .stim-sub { color: #d7e6e0; font-size: .95rem; }
+
+    #prompt { font-size: 1.12rem; margin: 22px 0 14px; letter-spacing: -.01em; }
+
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .choice {
+      width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+      min-height: 60px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--line);
+      font-weight: 650; font-size: 1.05rem;
+    }
+    .choice:hover:not(:disabled) { background: #f1f3ed; border-color: #a6b5b0; }
+    .choice:disabled { cursor: default; }
+    .choice kbd { flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 5px; font: 600 12px/1 var(--mono); color: var(--muted); background: #f4f5f0; }
+    .choice .val.mono { font-family: var(--mono); font-size: 1.2rem; }
+    .choice.correct { background: var(--ok-bg); border-color: #8fc0ae; color: #1f5547; }
+    .choice.wrong { background: var(--ng-bg); border-color: #e0a58c; color: #7d311a; }
+    .choice.dim { opacity: .55; }
+
+    .fields { display: flex; gap: 10px; }
+    .fields input { flex: 1; min-width: 0; min-height: 52px; padding: 10px 14px; border: 1px solid #a6b5b0; background: #fff; font: 600 1.2rem/1 var(--mono); }
+    .fields input.ok { border-color: var(--ok); background: var(--ok-bg); }
+    .fields input.ng { border-color: var(--ng); background: var(--ng-bg); }
+    .input-help { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+    .error { color: var(--ng); font-size: .86rem; margin: 8px 0 0; }
+
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .link-btn { background: none; border: 0; padding: 6px 2px; color: var(--accent); font-weight: 650; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+    .hint-text { margin: 4px 0 0; padding: 10px 14px; background: #f1f3ed; border-radius: 6px; font-size: .92rem; }
+
+    .feedback { margin-top: 18px; padding: 16px 18px; border-radius: 8px; border: 1px solid; }
+    .feedback.ok { background: var(--ok-bg); border-color: #b5d8ca; }
+    .feedback.ng { background: var(--ng-bg); border-color: #edc4b2; }
+    .verdict { display: block; font-size: 1.05rem; }
+    .feedback.ok .verdict { color: #1f5547; }
+    .feedback.ng .verdict { color: #7d311a; }
+    .fact { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: .92rem; }
+    .fact dt { color: var(--muted); font-weight: 600; }
+    .fact dd { margin: 0; }
+    .fact code { font: 600 .95em var(--mono); }
+    .next-row { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+    .next-row small { color: var(--muted); font-size: .8rem; }
+
+    .result { text-align: left; }
+    .result h2 { margin: 0; font-size: 1.3rem; }
+    .score { font: 700 clamp(2.4rem, 6vw, 3.4rem)/1.1 var(--mono); margin: 14px 0 4px; }
+    .score small { font-size: .45em; color: var(--muted); }
+    .result-note { color: var(--muted); margin: 0; }
+    .miss-list { margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .miss-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: .93rem; }
+    .miss-list .yours { color: var(--ng); font-size: .82rem; }
+    .miss-list b { font-family: var(--mono); }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    /* reference */
+    .ref { margin-top: 28px; padding: clamp(16px, 3vw, 28px); }
+    .ref-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .ref-head h2 { margin: 0; font-size: 1.15rem; }
+    .ref-head p { margin: 4px 0 0; color: var(--muted); font-size: .86rem; max-width: 46em; }
+    .ref-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ref-toggles button { min-height: 38px; padding: 6px 12px; font-size: .85rem; }
+    .ref-toggles button[aria-pressed="true"] { color: #8e361d; background: var(--peach); border-color: #edcdbb; }
+    .table-scroll { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: .93rem; min-width: 640px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: #eef1ea; font-size: .82rem; color: #3f5457; }
+    td.svc { font-weight: 700; color: #1f5547; white-space: nowrap; }
+    td.port { font: 600 1rem var(--mono); white-space: nowrap; }
+    td.note { color: var(--muted); font-size: .83rem; }
+    .mask { display: inline-block; min-width: 4.5em; padding: 1px 8px; border: 1px dashed #a6b5b0; border-radius: 5px; background: #f1f3ed; color: transparent; cursor: pointer; user-select: none; font: inherit; }
+    .mask:hover { background: #e6eae2; }
+    .mastery { display: inline-flex; gap: 3px; vertical-align: middle; }
+    .mastery i { width: 9px; height: 9px; border-radius: 50%; background: #e3e8e3; }
+    .mastery i.on { background: #387a69; }
+    .ref-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 14px; color: var(--muted); font-size: .82rem; }
+    .ref-foot button { min-height: 34px; padding: 4px 12px; font-size: .8rem; }
+
+    .back { display: inline-block; margin-top: 26px; color: var(--muted); font-size: .88rem; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .settings { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 28px); }
+      .choices { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast"><div class="wrap">
+    <div class="brand" lang="en"><a href="index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>PORT LAB</a></div>
+    <small>PEN-200 / Well-known ports</small>
+  </div></header>
+
+  <main class="wrap">
+    <div class="heading">
+      <h1>ポート番号トレーニング</h1>
+      <p>用途ごとに覚える12項目を、「ポート → サービス」「サービス → ポート」の両方向から出題します。数字キー <kbd>1</kbd>〜<kbd>4</kbd> で選択、<kbd>Enter</kbd> で次の問題へ進めます。</p>
+    </div>
+    <noscript><p>出題と採点には、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+    <div class="layout">
+      <aside class="panel settings" aria-label="出題設定">
+        <div>
+          <h2>出題の向き</h2>
+          <div class="opts" data-group="dir">
+            <button type="button" class="opt" data-value="mix" aria-pressed="true"><span aria-hidden="true">⇄</span>両方向ミックス</button>
+            <button type="button" class="opt" data-value="p2s" aria-pressed="false"><span aria-hidden="true">#→A</span>ポート → サービス</button>
+            <button type="button" class="opt" data-value="s2p" aria-pressed="false"><span aria-hidden="true">A→#</span>サービス → ポート</button>
+          </div>
+        </div>
+        <div>
+          <h2>答え方</h2>
+          <div class="opts" data-group="style">
+            <button type="button" class="opt" data-value="choice" aria-pressed="true"><span aria-hidden="true">4</span>4択で選ぶ</button>
+            <button type="button" class="opt" data-value="input" aria-pressed="false"><span aria-hidden="true">⌨</span>自分で入力する</button>
+          </div>
+        </div>
+        <div>
+          <h2>出題数</h2>
+          <div class="opts" data-group="count">
+            <button type="button" class="opt" data-value="10" aria-pressed="true"><span aria-hidden="true">10</span>10問</button>
+            <button type="button" class="opt" data-value="all" aria-pressed="false"><span aria-hidden="true">all</span>全問</button>
+          </div>
+          <label class="check" style="margin-top:10px">
+            <input type="checkbox" id="weak">
+            <span>苦手を優先<small>間違えた問題・まだ解いていない問題が出やすくなります</small></span>
+          </label>
+        </div>
+        <button type="button" class="primary start" id="start">この設定で始める</button>
+      </aside>
+
+      <section class="panel quiz" aria-label="演習">
+        <div class="q-head"><p class="topic-name" id="topic-name"></p><span class="counter" id="counter"></span></div>
+        <div class="steps" id="steps" aria-hidden="true"></div>
+
+        <div id="question-view">
+          <div class="stimulus">
+            <span class="stim-label" id="stim-label"></span>
+            <span class="stim-main" id="stim-main"></span>
+            <span class="stim-sub" id="stim-sub" hidden></span>
+          </div>
+          <h2 id="prompt" tabindex="-1"></h2>
+
+          <ul class="choices" id="choices"></ul>
+
+          <form id="answer-form" novalidate hidden>
+            <label for="answer" class="sr-label" style="font-size:.85rem;color:var(--muted);font-weight:600">あなたの答え</label>
+            <div class="fields">
+              <input id="answer" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go">
+              <button type="submit" class="primary" id="grade">答え合わせ</button>
+            </div>
+            <p class="input-help" id="input-help"></p>
+            <p id="error" class="error" role="alert" hidden>答えを入力してください。</p>
+          </form>
+
+          <div class="tools">
+            <button type="button" class="link-btn" id="hint" aria-expanded="false" aria-controls="hint-text">ヒントを見る</button>
+            <button type="button" class="link-btn" id="giveup">わからない（答えを見る）</button>
+          </div>
+          <p class="hint-text" id="hint-text" hidden></p>
+
+          <div id="feedback" class="feedback" hidden aria-live="polite">
+            <strong class="verdict" id="verdict"></strong>
+            <dl class="fact" id="fact"></dl>
+          </div>
+          <div class="next-row" id="next-row" hidden>
+            <button type="button" class="primary" id="next">次の問題へ →</button>
+            <small>Enter でも進めます</small>
+          </div>
+        </div>
+
+        <div id="result" class="result" hidden>
+          <h2 id="result-title" tabindex="-1">今回の結果</h2>
+          <p class="score" id="score"></p>
+          <p class="result-note" id="result-note"></p>
+          <ul class="miss-list" id="miss-list"></ul>
+          <div class="result-actions">
+            <button class="primary" id="review" type="button">間違えた問題だけ解き直す</button>
+            <button class="quiet" id="restart" type="button">新しいセットを解く</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel ref" aria-labelledby="ref-title">
+      <div class="ref-head">
+        <div>
+          <h2 id="ref-title">用途ごとに覚える12項目</h2>
+          <p>まず用途を読み、次に番号を隠して思い出してください。表の番号は標準的な設定です。たとえば TCP 22 という記録だけでは、実際の通信が SSH かどうかまでは確定しません。</p>
+        </div>
+        <div class="ref-toggles">
+          <button type="button" class="quiet" id="hide-port" aria-pressed="false">ポートを隠す</button>
+          <button type="button" class="quiet" id="hide-svc" aria-pressed="false">サービスを隠す</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">サービス</th><th scope="col">ポート</th><th scope="col">通信方式</th><th scope="col">どんなときに使う？</th><th scope="col">覚え方・補足</th><th scope="col">習熟</th></tr></thead>
+          <tbody id="ref-body"></tbody>
+        </table>
+      </div>
+      <div class="ref-foot">
+        <span>※ HTTPS は通常 TCP。HTTP/3（QUIC）では UDP 443 を使います。隠したセルはクリックで表示されます。習熟は直近の連続正解数（最大3）です。</span>
+        <button type="button" class="quiet" id="reset-stats">学習記録をリセット</button>
+      </div>
+    </section>
+
+    <a class="back" href="index.html">← 学習ポータルに戻る</a>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---- data ---------------------------------------------------------------
+  const ITEMS = [
+    { id: 'http', name: 'HTTP', ports: [{ p: 80 }], proto: 'TCP', use: 'Webページを取得する',
+      tip: 'Web の基本は 80。代替ポートとして 8080 もよく見かけます。', alias: ['http', 'web'] },
+    { id: 'https', name: 'HTTPS', ports: [{ p: 443 }], proto: 'TCP※', use: 'TLSで保護してWebを使う',
+      tip: 'HTTP(80) の TLS 版が 443。HTTP/3（QUIC）では UDP 443。', alias: ['https', 'tls', 'ssl', 'httpstls'] },
+    { id: 'ssh', name: 'SSH', ports: [{ p: 22 }], proto: 'TCP', use: '遠隔でコマンドを実行する',
+      tip: '21 FTP → 22 SSH → 23 Telnet と連番で覚えます。', alias: ['ssh', 'sftp', 'scp'] },
+    { id: 'rdp', name: 'RDP', ports: [{ p: 3389 }], proto: '両方', use: 'Windowsの画面を操作する',
+      tip: 'リモートデスクトップ。「33・89」と2桁ずつ区切ると覚えやすいです。TCP と UDP の両方を使います。', alias: ['rdp', 'リモートデスクトップ', 'remotedesktop', 'mstsc', 'ms-wbt-server', 'mswbtserver'] },
+    { id: 'winrm', name: 'WinRM', ports: [{ p: 5985, label: 'HTTP' }, { p: 5986, label: 'HTTPS' }], proto: 'TCP', use: 'Windowsを遠隔管理する',
+      tip: 'HTTP が 5985、HTTPS が 5986（S が付くと +1）。PowerShell Remoting や evil-winrm の接続先です。', alias: ['winrm', 'wsman', 'psremoting', 'powershellremoting'] },
+    { id: 'ftp', name: 'FTP', ports: [{ p: 21 }], proto: 'TCP', use: 'ファイル転送を指示する',
+      tip: '21 は制御（コマンド）用。アクティブモードのデータ転送は 20 を使います。', alias: ['ftp'] },
+    { id: 'smb', name: 'SMB', ports: [{ p: 445 }], proto: 'TCP', use: '共有フォルダーを使う',
+      tip: 'TCP 上で直接 SMB を話すのが 445。NetBIOS を経由する旧来の方式は 139。', alias: ['smb', 'cifs', 'microsoftds', 'ファイル共有'] },
+    { id: 'netbios', name: 'NetBIOS-SSN', ports: [{ p: 139 }], proto: 'TCP', use: '従来のSMB通信などに使う',
+      tip: 'NetBIOS は 137（名前・UDP）、138（データグラム・UDP）、139（セッション・TCP）。', alias: ['netbiosssn', 'netbios', 'nbss', 'netbiossession', 'nbt'] },
+    { id: 'dns', name: 'DNS', ports: [{ p: 53 }], proto: '両方', use: '名前やサービスの場所を調べる',
+      tip: '通常の問い合わせは UDP。応答が大きいときやゾーン転送では TCP を使います。', alias: ['dns', 'domain'] },
+    { id: 'kerberos', name: 'Kerberos', ports: [{ p: 88 }], proto: '両方', use: '認証用チケットを受け取る',
+      tip: 'DC の KDC が 88 で待ち受け。AS-REQ / TGS-REQ の宛先です。パスワード変更（kpasswd）は 464。', alias: ['kerberos', 'krb5', 'krb', 'kdc', 'ケルベロス'] },
+    { id: 'ldap', name: 'LDAP系', ports: [{ p: 389 }], proto: '両方', use: '登録情報の検索やDCの検出',
+      tip: 'UDP 389 は CLDAP（DC の検出）。LDAPS は 636、グローバルカタログは 3268 / 3269。', alias: ['ldap', 'cldap', 'ldap系'] },
+    { id: 'rpc', name: 'RPC接続先案内', ports: [{ p: 135 }], proto: 'TCP', use: '遠隔処理の接続先を調べる',
+      tip: 'RPC エンドポイントマッパー（epmap）。ここで動的ポート（49152〜65535）の接続先を教わります。', alias: ['rpc', 'msrpc', 'epmap', 'rpc接続先案内', 'エンドポイントマッパー', 'rpcエンドポイントマッパー', 'endpointmapper', 'rpcendpointmapper'] },
+  ];
+
+  // Easily confused partners → used as preferred distractors
+  const CONFUSE = {
+    http: ['https'], https: ['http'], ssh: ['ftp', 'rdp'], ftp: ['ssh'],
+    rdp: ['winrm', 'ssh'], winrm: ['rdp', 'rpc'], smb: ['netbios'], netbios: ['smb', 'rpc'],
+    dns: ['ldap', 'kerberos'], kerberos: ['ldap', 'rpc'], ldap: ['kerberos', 'dns'], rpc: ['netbios', 'winrm'],
+  };
+
+  const byId = Object.fromEntries(ITEMS.map(it => [it.id, it]));
+  const ALL_PORTS = ITEMS.flatMap(it => it.ports.map(v => ({ item: it, p: v.p, label: v.label })));
+
+  // Every (direction × port variant) combination is one card
+  const CARDS = [];
+  for (const dir of ['p2s', 's2p']) {
+    for (const v of ALL_PORTS) {
+      CARDS.push({ key: `${dir}:${v.item.id}:${v.p}`, dir, item: v.item, port: v.p, label: v.label });
+    }
+  }
+
+  // ---- storage ------------------------------------------------------------
+  const STORE_KEY = 'sec-exam-port-trainer-v1';
+  let stats = {};
+  try { stats = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { stats = {}; }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch { /* ignore */ } };
+  const statOf = key => stats[key] || { ok: 0, ng: 0, streak: 0 };
+  function record(key, correct) {
+    const s = { ...statOf(key) };
+    if (correct) { s.ok++; s.streak++; } else { s.ng++; s.streak = 0; }
+    stats[key] = s; save();
+  }
+
+  // ---- helpers ------------------------------------------------------------
+  const $ = id => document.getElementById(id);
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const norm = s => s.normalize('NFKC').toLowerCase().replace(/[\s\-_・/()（）「」"'.,]/g, '');
+  const svcLabel = c => c.label ? `${c.item.name}（${c.label}）` : c.item.name;
+  const portText = it => it.ports.map(v => v.p).join('・');
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  function weightedPick(pool, n) {
+    const items = pool.map(c => {
+      const s = statOf(c.key);
+      const seen = s.ok + s.ng;
+      let w = seen === 0 ? 3 : 1 + s.ng * 1.5 - Math.min(s.streak, 3) * 0.6;
+      if (s.streak === 0 && s.ng > 0) w += 2;
+      return { c, w: Math.max(w, 0.15) };
+    });
+    const out = [];
+    while (out.length < n && items.length) {
+      const total = items.reduce((a, b) => a + b.w, 0);
+      let r = Math.random() * total, idx = 0;
+      while (idx < items.length - 1 && (r -= items[idx].w) > 0) idx++;
+      out.push(items.splice(idx, 1)[0].c);
+    }
+    return out;
+  }
+
+  function buildChoices(card) {
+    if (card.dir === 'p2s') {
+      const others = ITEMS.filter(it => it.id !== card.item.id);
+      const conf = shuffle((CONFUSE[card.item.id] || []).map(id => byId[id]));
+      const picked = conf.slice(0, 1);
+      for (const it of shuffle(others)) { if (picked.length >= 3) break; if (!picked.includes(it)) picked.push(it); }
+      return shuffle([card.item, ...picked]).map(it => ({ text: it.name, mono: false, correct: it.id === card.item.id, itemId: it.id }));
+    }
+    const sibling = card.item.ports.filter(v => v.p !== card.port).map(v => v.p);
+    const confPorts = (CONFUSE[card.item.id] || []).flatMap(id => byId[id].ports.map(v => v.p));
+    const pref = shuffle([...sibling, ...shuffle(confPorts).slice(0, 1)]);
+    const picked = [];
+    for (const p of [...pref, ...shuffle(ALL_PORTS.map(v => v.p))]) {
+      if (picked.length >= 3) break;
+      if (p !== card.port && !picked.includes(p)) picked.push(p);
+    }
+    return shuffle([card.port, ...picked]).map(p => ({ text: String(p), mono: true, correct: p === card.port }));
+  }
+
+  function judgeInput(card, raw) {
+    const v = norm(raw);
+    if (card.dir === 's2p') {
+      const digits = v.replace(/^(tcp|udp)/, '');
+      return /^\d+$/.test(digits) && Number(digits) === card.port;
+    }
+    const names = [card.item.name, ...card.item.alias].map(norm);
+    return names.includes(v) || (v.length >= 3 && names.some(n => n === v.replace(/系$/, '')));
+  }
+
+  // ---- settings -----------------------------------------------------------
+  const settings = { dir: 'mix', style: 'choice', count: '10' };
+  document.querySelectorAll('.opts').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('.opt'); if (!btn) return;
+      group.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      settings[group.dataset.group] = btn.dataset.value;
+      startSession();
+    });
+  });
+  $('weak').addEventListener('change', startSession);
+  $('start').addEventListener('click', startSession);
+
+  // ---- session ------------------------------------------------------------
+  let queue = [], idx = 0, results = [], current = null, answered = false, usedHint = false;
+
+  function poolForSettings() {
+    return CARDS.filter(c => settings.dir === 'mix' || c.dir === settings.dir);
+  }
+
+  function startSession(fromCards) {
+    const pool = Array.isArray(fromCards) ? fromCards : poolForSettings();
+    const n = Array.isArray(fromCards) || settings.count === 'all' ? pool.length : Math.min(10, pool.length);
+    queue = !Array.isArray(fromCards) && $('weak').checked ? weightedPick(pool, n) : shuffle(pool).slice(0, n);
+    idx = 0; results = [];
+    $('result').hidden = true; $('question-view').hidden = false;
+    renderSteps(); showQuestion();
+  }
+
+  function renderSteps() {
+    $('steps').innerHTML = queue.map((_, i) => {
+      const r = results[i];
+      const cls = r ? (r.correct ? 'ok' : 'miss') : (i === idx ? 'current' : '');
+      return `<i class="${cls}"></i>`;
+    }).join('');
+    $('counter').innerHTML = `<b>${Math.min(idx + 1, queue.length)}</b> / ${queue.length}`;
+  }
+
+  function showQuestion() {
+    current = queue[idx]; answered = false; usedHint = false;
+    const c = current;
+    $('topic-name').textContent = c.dir === 'p2s' ? 'ポート → サービス' : 'サービス → ポート';
+    const main = $('stim-main'), sub = $('stim-sub');
+    if (c.dir === 'p2s') {
+      $('stim-label').textContent = 'PORT';
+      main.textContent = c.port; main.classList.remove('text');
+      sub.hidden = true;
+      $('prompt').textContent = 'このポート番号を標準で使うサービスは？';
+      $('hint-text').textContent = `用途：${c.item.use}`;
+    } else {
+      $('stim-label').textContent = 'SERVICE';
+      main.textContent = svcLabel(c); main.classList.add('text');
+      sub.textContent = c.item.use; sub.hidden = false;
+      $('prompt').textContent = c.label
+        ? `${c.label} で接続するときの標準ポート番号は？`
+        : 'このサービスの標準ポート番号は？';
+      $('hint-text').textContent = hintForPort(c);
+    }
+    $('hint-text').hidden = true; $('hint').setAttribute('aria-expanded', 'false'); $('hint').hidden = false;
+    $('giveup').hidden = false;
+    $('feedback').hidden = true; $('next-row').hidden = true; $('error').hidden = true;
+
+    const choices = $('choices'), form = $('answer-form');
+    if (settings.style === 'choice') {
+      form.hidden = true; choices.hidden = false;
+      const opts = buildChoices(c);
+      choices.innerHTML = opts.map((o, i) =>
+        `<li><button type="button" class="choice" data-i="${i}" data-correct="${o.correct}"><kbd>${i + 1}</kbd><span class="val${o.mono ? ' mono' : ''}">${esc(o.text)}</span></button></li>`).join('');
+      choices.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => answerChoice(btn)));
+      $('prompt').focus({ preventScroll: true });
+    } else {
+      choices.hidden = true; form.hidden = false;
+      const input = $('answer');
+      input.value = ''; input.className = ''; input.disabled = false; $('grade').disabled = false;
+      input.inputMode = c.dir === 's2p' ? 'numeric' : 'text';
+      input.placeholder = c.dir === 's2p' ? '例：8080' : '例：Telnet';
+      $('input-help').textContent = c.dir === 's2p'
+        ? '数字だけを入力してください。'
+        : 'サービス名を入力（大文字・小文字やハイフンは区別しません。RPC接続先案内は「RPC」「epmap」、LDAP系は「LDAP」でも正解）。';
+      input.focus({ preventScroll: true });
+    }
+    renderSteps();
+  }
+
+  function hintForPort(c) {
+    const p = String(c.port);
+    return `${p.length} 桁の番号です。先頭の数字は「${p[0]}」。`;
+  }
+
+  function answerChoice(btn) {
+    if (answered) return;
+    const correct = btn.dataset.correct === 'true';
+    $('choices').querySelectorAll('.choice').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.correct === 'true') b.classList.add('correct');
+      else if (b === btn) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+    finish(correct, btn.querySelector('.val').textContent);
+  }
+
+  $('answer-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (answered) { next(); return; }
+    const raw = $('answer').value.trim();
+    if (!raw) { $('error').hidden = false; return; }
+    $('error').hidden = true;
+    const correct = judgeInput(current, raw);
+    $('answer').classList.add(correct ? 'ok' : 'ng');
+    $('answer').disabled = true; $('grade').disabled = true;
+    finish(correct, raw);
+  });
+
+  $('hint').addEventListener('click', () => {
+    usedHint = true;
+    $('hint-text').hidden = false; $('hint').setAttribute('aria-expanded', 'true');
+  });
+
+  $('giveup').addEventListener('click', () => {
+    if (answered) return;
+    if (settings.style === 'choice') {
+      $('choices').querySelectorAll('.choice').forEach(b => {
+        b.disabled = true; b.classList.add(b.dataset.correct === 'true' ? 'correct' : 'dim');
+      });
+    } else {
+      $('answer').disabled = true; $('grade').disabled = true; $('answer').classList.add('ng');
+    }
+    finish(false, '（わからない）');
+  });
+
+  function finish(correct, yours) {
+    answered = true;
+    const c = current;
+    record(c.key, correct);
+    results[idx] = { card: c, correct, yours };
+    const fb = $('feedback');
+    fb.className = 'feedback ' + (correct ? 'ok' : 'ng');
+    const answerText = c.dir === 'p2s' ? c.item.name : String(c.port);
+    $('verdict').textContent = correct
+      ? `正解！ ${c.dir === 'p2s' ? `${c.port} は ${svcLabel(c)}` : `${svcLabel(c)} は ${c.port}`}`
+      : `不正解　正解は「${answerText}」`;
+    const portsDetail = c.item.ports.map(v => v.label ? `${v.p}（${v.label}）` : v.p).join('、');
+    $('fact').innerHTML =
+      `<dt>サービス</dt><dd>${esc(c.item.name)}</dd>` +
+      `<dt>ポート</dt><dd><code>${esc(portsDetail)}</code></dd>` +
+      `<dt>通信方式</dt><dd>${esc(c.item.proto === '両方' ? 'TCP / UDP の両方' : c.item.proto)}</dd>` +
+      `<dt>用途</dt><dd>${esc(c.item.use)}</dd>` +
+      `<dt>覚え方</dt><dd>${esc(c.item.tip)}</dd>`;
+    fb.hidden = false;
+    $('hint').hidden = true; $('giveup').hidden = true;
+    $('next-row').hidden = false;
+    $('next').textContent = idx + 1 < queue.length ? '次の問題へ →' : '結果を見る →';
+    $('next').focus({ preventScroll: true });
+    renderSteps(); renderRef();
+  }
+
+  function next() {
+    if (!answered) return;
+    idx++;
+    if (idx >= queue.length) showResult(); else showQuestion();
+  }
+  $('next').addEventListener('click', next);
+
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ($('question-view').hidden || settings.style !== 'choice') return;
+    const ae = document.activeElement;
+    if (ae && ae.tagName === 'INPUT') return;
+    if (ae && ae.tagName === 'BUTTON' && !$('question-view').contains(ae)) return;
+    if (!answered && /^[1-4]$/.test(e.key)) {
+      const btn = $('choices').querySelector(`.choice[data-i="${Number(e.key) - 1}"]`);
+      if (btn) { e.preventDefault(); answerChoice(btn); }
+    } else if (answered && e.key === 'Enter' && document.activeElement !== $('next')) {
+      e.preventDefault(); next();
+    }
+  });
+
+  function showResult() {
+    $('question-view').hidden = true; $('result').hidden = false;
+    const ok = results.filter(r => r.correct).length;
+    const misses = results.filter(r => !r.correct);
+    $('topic-name').textContent = '結果';
+    $('counter').innerHTML = `<b>${queue.length}</b> / ${queue.length}`;
+    $('score').innerHTML = `${ok}<small> / ${queue.length} 問正解</small>`;
+    const rate = ok / queue.length;
+    $('result-note').textContent = rate === 1 ? '全問正解です。向きを変えるか、入力式でも試してみましょう。'
+      : rate >= 0.8 ? 'あと少しです。間違えた問題を解き直して定着させましょう。'
+      : '下の表で用途とセットで見直してから、間違えた問題を解き直しましょう。';
+    $('miss-list').innerHTML = misses.map(r => {
+      const c = r.card;
+      const q = c.dir === 'p2s' ? `<b>${c.port}</b> → ${esc(svcLabel(c))}` : `${esc(svcLabel(c))} → <b>${c.port}</b>`;
+      return `<li><span>${q}</span><span class="yours">あなたの答え：${esc(r.yours)}</span></li>`;
+    }).join('');
+    $('miss-list').hidden = misses.length === 0;
+    $('review').hidden = misses.length === 0;
+    renderSteps();
+    $('counter').innerHTML = `<b>${queue.length}</b> / ${queue.length}`;
+    $('result-title').focus({ preventScroll: true });
+  }
+  $('review').addEventListener('click', () => startSession(results.filter(r => !r.correct).map(r => r.card)));
+  $('restart').addEventListener('click', () => startSession());
+
+  // ---- reference table ----------------------------------------------------
+  const hide = { port: false, svc: false };
+  function itemMastery(it) {
+    const keys = CARDS.filter(c => c.item.id === it.id).map(c => c.key);
+    return Math.min(...keys.map(k => Math.min(statOf(k).streak, 3)));
+  }
+  function maskCell(text, hidden) {
+    return hidden ? `<button type="button" class="mask" aria-label="クリックで表示">${esc(text)}</button>` : esc(text);
+  }
+  function renderRef() {
+    $('ref-body').innerHTML = ITEMS.map(it => {
+      const m = itemMastery(it);
+      const dots = [0, 1, 2].map(i => `<i class="${i < m ? 'on' : ''}"></i>`).join('');
+      return `<tr>
+        <td class="svc">${maskCell(it.name, hide.svc)}</td>
+        <td class="port">${maskCell(portText(it), hide.port)}</td>
+        <td>${esc(it.proto)}</td>
+        <td>${esc(it.use)}</td>
+        <td class="note">${esc(it.tip)}</td>
+        <td><span class="mastery" role="img" aria-label="習熟 ${m} / 3">${dots}</span></td>
+      </tr>`;
+    }).join('');
+  }
+  $('ref-body').addEventListener('click', e => {
+    const m = e.target.closest('.mask'); if (!m) return;
+    m.replaceWith(document.createTextNode(m.textContent));
+  });
+  for (const [btnId, key] of [['hide-port', 'port'], ['hide-svc', 'svc']]) {
+    $(btnId).addEventListener('click', () => {
+      hide[key] = !hide[key];
+      $(btnId).setAttribute('aria-pressed', String(hide[key]));
+      renderRef();
+    });
+  }
+  $('reset-stats').addEventListener('click', () => {
+    if (!confirm('ポート番号トレーニングの学習記録をすべて消去します。よろしいですか？')) return;
+    stats = {}; save(); renderRef();
+  });
+
+  renderRef();
+  startSession();
+})();
+</script>
+</body>
+</html>
