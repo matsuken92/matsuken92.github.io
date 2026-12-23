@@ -1,0 +1,75 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章｜主要サービスとポート番号 · PEN-200</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#19314a;font:16px/1.85 system-ui,"Hiragino Sans",sans-serif}main{max-width:830px;margin:auto;background:white}header,section,footer{padding:clamp(19px,5vw,48px)}header{background:#112f46;color:white;border-top:7px solid #28bcaa}section{border-bottom:1px solid #d7e2e7}h1,h2,h3{line-height:1.45;margin:.6em 0}h1{font-size:clamp(24px,4vw,35px)}h2{font-size:1.45em}h3{margin-top:1.6em;font-size:1.1em}small{font-weight:bold;letter-spacing:.1em;color:#087669}header small,header a{color:#91e6db}a{color:#075b80;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}table{border-collapse:collapse;width:100%;font-size:.93em}td,th{padding:9px;text-align:left;border-bottom:1px solid #dbe5eb}th{background:#eef3f7}td:first-child{font-weight:bold;color:#07685e}aside,details{padding:14px 18px;background:#edf8f6;margin:15px 0;border-radius:6px}summary{cursor:pointer;font-weight:650}details p{margin-bottom:0}code{font: .95em/1.7 monospace;overflow-wrap:anywhere}button{border:1px solid #176460;color:#095851;border-radius:6px;background:white;padding:9px 13px;font:inherit;cursor:pointer}.hide td:nth-child(2) span{visibility:hidden}.hide td:nth-child(2){background:#e4eef2}ol{padding-left:1.5em}li{padding:6px 0}footer{font-size:.86em}p:last-child{margin-bottom:0}@media(max-width:530px){td,th{padding:7px 4px;font-size:13px}section{padding:24px 15px}}@media print{button,nav{display:none}section,header,footer{padding:12px}body{font-size:11pt}header,header small{color:#173144;background:white}details,aside,tr{break-inside:avoid}.hide td:nth-child(2) span{visibility:visible}h2,h3{break-after:avoid}}
+</style>
+<main><header><small>PEN-200　 /　 TCP/IP　 /　 CHAPTER 11</small>
+<h1>主要サービスとポート番号</h1>
+<p>会社の共有フォルダーで、資料は開けるのに保存できない。<br>このとき、どこまで通信に成功したと言えるでしょうか。</p>
+<nav><a href="#ports">① ポート 10分</a><a href="#ad">② AD 10分</a><a href="#auth">③ 権限 7分</a><a href="#test">④ 確認 8分</a></nav></header>
+<section id="ports"><small>01　 /　 10 MIN</small><h2>ポート番号から通信の目的を読む</h2>
+<p>まず、MacからLinuxサーバーへSSHで接続したときの通信記録を見てみましょう。左が送信元、右が宛先です。</p>
+<aside><code>TCP　192.0.2.10:52134 → 192.0.2.20:22</code></aside>
+<p>宛先の <b>192.0.2.20</b> は接続先のIPアドレス、末尾の <b>22</b> はそのサーバーが接続を待ち受けているポートです。同じサーバーでWebサイトも運営していれば、ブラウザーは通常、別のポートを使います。</p>
+<p>左側の <b>52134</b> は、この例ではMacが今回の接続用に選んだ一時的な番号です。返事はサーバーの22番からMacの52134番に届きます。<b>どちらが接続を始めたか</b>を意識すると、返信の記録も読めます。</p>
+<h3>用途ごとに覚える12項目</h3>
+<p>まず用途を読み、次に番号を隠して思い出してください。表の番号は標準的な設定です。たとえば、TCP 22という記録だけでは、実際の通信がSSHかどうかまでは確定しません。</p>
+<button id="toggle" hidden>番号を隠す</button>
+<table id="list"><thead><tr><th>サービス</th><th>ポート</th><th>通信方式</th><th>どんなときに使う？</th></tr></thead><tbody>
+<tr><td>HTTP</td><td><span>80</span></td><td>TCP</td><td>Webページを取得する</td></tr>
+<tr><td>HTTPS</td><td><span>443</span></td><td>TCP※</td><td>TLSで保護してWebを使う</td></tr>
+<tr><td>SSH</td><td><span>22</span></td><td>TCP</td><td>遠隔でコマンドを実行する</td></tr>
+<tr><td>RDP</td><td><span>3389</span></td><td>両方</td><td>Windowsの画面を操作する</td></tr>
+<tr><td>WinRM</td><td><span>5985・5986</span></td><td>TCP</td><td>Windowsを遠隔管理する</td></tr>
+<tr><td>FTP</td><td><span>21</span></td><td>TCP</td><td>ファイル転送を指示する</td></tr>
+<tr><td>SMB</td><td><span>445</span></td><td>TCP</td><td>共有フォルダーを使う</td></tr>
+<tr><td>NetBIOS-SSN</td><td><span>139</span></td><td>TCP</td><td>従来のSMB通信などに使う</td></tr>
+<tr><td>DNS</td><td><span>53</span></td><td>両方</td><td>名前やサービスの場所を調べる</td></tr>
+<tr><td>Kerberos</td><td><span>88</span></td><td>両方</td><td>認証用チケットを受け取る</td></tr>
+<tr><td>LDAP系</td><td><span>389</span></td><td>両方</td><td>登録情報の検索やDCの検出</td></tr>
+<tr><td>RPC接続先案内</td><td><span>135</span></td><td>TCP</td><td>遠隔処理の接続先を調べる</td></tr>
+</tbody></table>
+<p style="font-size:.86em">「両方」はTCPとUDP。※ HTTPSではHTTP/3の場合はUDP 443を使います。389番は通常、ディレクトリ検索にTCP、ドメインコントローラー（DC）の検出などにUDPを使います。</p>
+<h3>似ているサービスは、操作の違いで区別する</h3>
+<p><b>遠隔操作なら</b>、Linuxの端末で作業する例がSSH、Windowsの画面をマウスで操作するのがRDP、PowerShellから複数台のWindowsを管理する例がWinRMです。WinRMの既定はHTTPが5985、HTTPSが5986です。</p>
+<p><b>ファイルなら</b>、FTPは転送を指示する接続と、ファイル本体を運ぶ接続が別です。21番は指示用です。SMBでは共有フォルダーを開き、そこにあるファイルを直接読み書きできます。現在のWindowsではまず445番を覚えましょう。</p>
+<details><summary>練習　TCP 192.0.2.20:443 → 192.0.2.10:52135 は何の通信？</summary><p>通常のWeb閲覧なら、WebサーバーからブラウザーへのHTTPSの返信と推測できます。今回は送信元が443番です。52135番を新しいサービスとして暗記する必要はありません。</p></details>
+</section>
+<section id="ad"><small>02　 /　 10 MIN</small><h2>共有ファイルを開くまでをたどる</h2>
+<p>Active Directory（AD）は、会社のユーザー、グループ、コンピューターなどをまとめて管理する仕組みです。管理の中心となるサーバーを<b>ドメインコントローラー（DC）</b>と呼びます。</p>
+<p>会社のWindows PCにサインイン済みの社員が、エクスプローラーで次の資料を開くとします。</p>
+<aside><code>\\files.example.com\営業部\予算.xlsx</code></aside>
+<p>先頭の <code>files.example.com</code> はファイルサーバー名、「営業部」は共有名です。DCとファイルサーバーは別のコンピューターでも構いません。ここではKerberosを利用し、必要な情報がまだキャッシュされていない場合を考えます。</p>
+<ol><li><b>DNS（53）で場所を調べる。</b><br>PCはファイルサーバー名からIPアドレスを調べます。ADでは、認証を担当するサーバーを探すときにもDNSを使います。</li>
+<li><b>Kerberos（88）で本人だと示す準備をする。</b><br>PCはサインイン時に取得したチケットを使い、DC上の認証機関にファイルサービス用のチケットを要求します。これを使えば、共有を開くたびにパスワードを入力せずに済みます。</li>
+<li><b>SMB（445）で共有に接続する。</b><br>PCはファイルサーバーとのSMB通信の中で、チケットを使って本人であることを示します。サーバーは要求された操作が許可されているか確認し、許可されていればファイルを返します。</li></ol>
+<h3>LDAP（389）はどこに登場する？</h3>
+<p>たとえば、社内アプリが「この社員が所属するグループを一覧表示したい」とき、LDAPを使ってADの登録情報を検索できます。Kerberosが扱うのは本人確認、LDAPで取り出せるのはユーザーやグループの情報です。</p>
+<p><b>ファイルを開くたびに、PCがLDAPで所属を問い合わせるわけではありません。</b> サーバーは認証時に得たグループ情報などを使って権限を判断できます。すでに有効なチケットがあれば、88番の通信がその場で発生しない場合もあります。</p>
+<details><summary>練習　表を見ずに、53・88・445・389の役割を声に出す</summary><p>「53で接続先を調べ、88で利用するサービスのチケットを取得し、445で共有ファイルを読む。389は社員の所属などを調べるときに使う」と説明できれば十分です。</p></details>
+</section>
+<section id="auth"><small>03　 /　 7 MIN</small><h2>「使えない」を3段階に分ける</h2>
+<p>「共有フォルダーが使えない」とだけ言われたら、まず何ができたかを確認します。成功した操作がわかると、次に確認する範囲を絞れます。</p>
+<table><tr><th>段階</th><th>確認すること</th><th>成功した例</th></tr>
+<tr><td>接続</td><td>相手と通信できるか</td><td>TCP 445の接続が成立した</td></tr>
+<tr><td>認証</td><td>誰として利用するか</td><td>サーバーが社員本人と確認した</td></tr>
+<tr><td>認可</td><td>その人に何を許すか</td><td>予算表の読み取りが許可された</td></tr></table>
+<h3>冒頭のケースを解く</h3>
+<p>社員本人として共有フォルダーに接続し、サーバー上の予算表を開けました。ところが上書きすると「アクセスが拒否されました」と表示されます。</p>
+<p>この時点で、接続・認証・読み取りの認可は成功しています。<b>読み取りと書き込みは別の許可</b>なので、まず書き込み権限を確認します。Windowsでは共有の権限とファイル側の権限の両方が関係します。権限に問題がなければ、読み取り専用の設定や他の人によるファイルのロックなども候補です。</p>
+<aside><b>判断のコツ</b><br>「どこまで成功したか」と「まだ確認できていないこと」を分けて答えましょう。タイムアウトだけでパスワードの誤りを判断することはできません。</aside>
+<details><summary>練習　SSHの接続後にパスワードが拒否された。どこまで成功？</summary><p>SSHサーバーと通信し、認証を試す段階まで進んでいます。本人確認にはまだ成功していません。認証方式やアカウントの状態も関係するため、パスワードの入力ミスとは断定できません。</p></details></section>
+<section id="test"><small>04　 /　 8 MIN</small><h2>確認問題</h2><p>答えを口に出してから、各問を開いて採点してください。各1点、全6問です。</p>
+<details><summary>1　Web閲覧で使う80番と443番は何が違う？</summary><p>通常、80番はHTTP、443番はHTTPSです。HTTPSではTLSで通信内容を保護します。番号だけで暗号化の有無は確定できません。</p></details>
+<details><summary>2　SSH、RDP、WinRMの標準ポートと操作方法は？</summary><p>SSHは22で端末操作、RDPは3389で画面操作、WinRMは5985・5986でWindowsの遠隔管理です。</p></details>
+<details><summary>3　FTPの21番に接続できた。ファイル本体も転送できると言える？</summary><p>まだ言えません。21番は制御用で、データ転送には別の接続を使います。</p></details>
+<details><summary>4　共有資料を開く例で、DNS、Kerberos、SMBはそれぞれ何を担当する？</summary><p>DNS（53）は場所の確認、Kerberos（88）はチケットによる本人確認、SMB（445）は共有ファイルの読み書きを担当します。</p></details>
+<details><summary>5　社内アプリで社員の所属グループを検索する。使えるプロトコルとポートは？</summary><p>LDAP、通常はTCP 389です。ADに登録されたユーザーやグループの情報を検索できます。</p></details>
+<details><summary>6　社員本人として資料を読めるが、削除が拒否された。何がわかる？</summary><p>接続、認証、読み取りの認可は成功しています。削除の権限は別なので、まず削除が許可されているか確認します。</p></details>
+<aside><b>第12章へ進む目安</b><br>4〜6問目を説明でき、合計5点以上なら次へ。間違えたら該当箇所だけ読み直し、もう一度説明してください。これは自主学習用の目安です。</aside>
+<a href="#ports">↑ ポート表へ戻る</a></section>
+<footer>学習時間は練習を含めて約35分。優先順位は受講準備向けの提案です。<br>参考資料　<a href="https://manage.offsec.com/app/uploads/2026/03/PEN-200_Syllabus.pdf">OffSec シラバス</a> ／ <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts">Microsoft ADの通信ポート</a> ／ <a href="https://www.iana.org/assignments/service-names-port-numbers/">IANA ポート登録表</a></footer></main>
+<script>
+const b=document.getElementById('toggle'),t=document.getElementById('list');b.hidden=false;b.onclick=()=>{b.textContent=t.classList.toggle('hide')?'番号を表示する':'番号を隠す'};
+let opened=[];onbeforeprint=()=>{opened=[...document.querySelectorAll('details:not([open])')];opened.forEach(d=>d.open=true)};onafterprint=()=>opened.forEach(d=>d.open=false)
+</script></html>
