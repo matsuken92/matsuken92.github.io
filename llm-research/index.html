@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>LLMリサーチ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="LLM・AIに関する調査レポートの一覧">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#e7e4df;--ink:#14120f;--mut:#5b554c;--pan:#fff;--ln:#c9c3b8;--ac:#c8371e}
+@media(prefers-color-scheme:dark){:root{--bg:#171513;--ink:#f0ece5;--mut:#aba397;--pan:#221f1c;--ln:#3b3631;--ac:#f0694d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Schibsted Grotesk","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(28px,6vw,72px) max(5vw,16px)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.25;margin:0}
+h1+p{margin:10px 0 28px;color:var(--mut)}
+a{color:inherit}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#tools{display:grid;gap:12px;margin-bottom:24px}#tools[hidden]{display:none}
+input{font:inherit;width:100%;min-height:48px;padding:0 14px;border:1.5px solid var(--ink);background:var(--pan);color:inherit;border-radius:0}
+#tags{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#list{border-top:3px solid var(--ink)}
+article{position:relative;background:var(--pan);border-bottom:1px solid var(--ln);padding:clamp(18px,3vw,28px)}
+article time{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+h2{font-size:22px;line-height:1.45;margin:4px 0 6px}
+h2 a{text-decoration-color:var(--ac);text-decoration-thickness:2px;text-underline-offset:5px}
+h2 a::after{content:"";position:absolute;inset:0}
+article:hover h2 a{color:var(--ac)}article p{margin:0}
+.t{margin-top:10px!important;font-size:14px;color:var(--mut)}
+.pic{display:grid;gap:18px}.pic img{width:100%;height:auto;border:1px solid var(--ln)}
+@media(min-width:700px){.pic{grid-template-columns:260px 1fr;gap:28px}}
+</style></head><body><main>
+<h1>LLMリサーチ</h1>
+<p>LLM・AIに関する調査レポートの一覧。<span id="n"></span></p>
+<div id="tools" hidden><input id="q" type="search" placeholder="題名・概要・タグで検索" aria-label="レポートを検索"><div id="tags" role="group" aria-label="タグで絞り込み"></div></div>
+<div id="list" aria-live="polite"></div>
+<noscript>一覧の表示にはJavaScriptが必要です。</noscript>
+</main>
+<script>
+// レポートを追加するとき：HTMLか画像をこのフォルダに置き、下の配列に1件足す。
+// 一覧に縮小画像を出すときは image（画像のファイル名）と alt（その説明）も書く。省略可。
+// 並び順は日付の新しい順に自動で決まる。検索とタグは2件以上になると表示される。
+const REPORTS = [
+  {
+    file: "2026-12-22-ai-conference-calendar-2027.png",
+    date: "2026-12-22",
+    title: "AIトップ学会カレンダー 2027（画像）",
+    summary: "対象学会の2027年の会期・開催都市と論文締切を、月別カレンダー1枚にまとめた画像。日本開催は東京と京都の4件。NeurIPSやEMNLPなど日程が未発表の学会は「未確定」と表示。",
+    tags: ["学会", "日程", "画像"],
+    image: "2026-12-22-ai-conference-calendar-2027-thumb.png",
+    alt: "2027年の学会カレンダーの冒頭。1月と2月の会期と論文締切"
+  },
+  {
+    file: "2026-12-22-ai-conference-map.html",
+    date: "2026-12-22",
+    title: "AIトップ学会マップ",
+    summary: "AI分野のトップ学会38件のランク・採択数・公式URLと、2026年の採択論文から見た研究動向。学会別の注目論文、業界ごとの応用の空白、研究を事業に移す12案。",
+    tags: ["学会", "研究動向", "応用"]
+  }
+];
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const all = [...REPORTS].sort((a, b) => b.date.localeCompare(a.date));
+  let tag = "";
+  $("n").textContent = "全" + all.length + "件";
+  $("tools").hidden = all.length < 2;
+  const names = [...new Set(all.flatMap(r => r.tags))];
+  $("tags").innerHTML = ["", ...names].map(t => `<button type="button" data-t="${esc(t)}">${esc(t || "すべて")}</button>`).join("");
+  function draw() {
+    const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hit = all.filter(r => (!tag || r.tags.includes(tag)) &&
+      words.every(w => [r.title, r.summary, r.date, ...r.tags].join(" ").toLowerCase().includes(w)));
+    $("list").innerHTML = hit.map(r => `<article${r.image ? ' class="pic"' : ""}>${r.image ? `<img src="${encodeURI(r.image)}" alt="${esc(r.alt || "")}" width="640" height="480">` : ""}<div><time datetime="${esc(r.date)}">${esc(r.date.replaceAll("-", "/"))}</time>
+      <h2><a href="${encodeURI(r.file)}">${esc(r.title)}</a></h2><p>${esc(r.summary)}</p><p class="t">${r.tags.map(esc).join("・")}</p></div></article>`).join("")
+      || "<article>該当するレポートはありません。</article>";
+    for (const b of $("tags").children) b.setAttribute("aria-pressed", b.dataset.t === tag);
+  }
+  $("q").addEventListener("input", draw);
+  $("tags").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tag = b.dataset.t; draw(); } });
+  draw();
+}
+</script></body></html>
